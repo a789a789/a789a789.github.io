@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>日系風台灣火車展示</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  /* ============ design tokens ============ */
+  :root{
+    --paper:#F5F1E4; --paper2:#ECE5D0; --card:#FFFDF4;
+    --ink:#1D2733; --ink2:#4A5568;
+    --indigo:#22355E; --indigo-deep:#131E36; --indigo-ink:#E9EDF6;
+    --shu:#BC3F27; --shu-soft:#F3D9D2;
+    --gold:#A97F24; --matcha:#5B7350;
+    --line:#D9D0B8; --line2:#B4A983;
+    --board:#101418; --amber:#FFB43A; --green:#7FE3A0;
+    --shadow:0 10px 28px rgba(20,31,56,.14);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#0F1524; --paper2:#0B101D; --card:#1A2338;
+      --ink:#EDE9DB; --ink2:#A9B2C3;
+      --indigo:#2C4474; --indigo-deep:#090F1D;
+      --shu:#E0684C; --shu-soft:#3A2620;
+      --gold:#D3A94F; --matcha:#93B184;
+      --line:#2C3852; --line2:#44537A;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+      color-scheme:dark;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Noto Sans TC","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, select, [role="button"]{ min-height:2.25rem; }
+  img{ max-width:100%; display:block; }
+  a{ color:var(--indigo); }
+  @media (prefers-color-scheme: dark){ a{ color:#9DB4DE; } }
+  .serif{ font-family:"Shippori Mincho B1","Noto Serif TC",serif; }
+  .wrap{ max-width:1120px; margin:0 auto; padding-left:1rem; padding-right:1rem; }
+
+  /* ============ station sign bar ============ */
+  .signbar{ background:var(--indigo); color:var(--indigo-ink); border-bottom:4px solid var(--shu); }
+  .signbar .wrap{ display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; padding-top:.55rem; padding-bottom:.55rem; }
+  .sign-name{ display:flex; align-items:center; gap:.6rem; font-weight:700; letter-spacing:.14em; font-family:"Shippori Mincho B1","Noto Serif TC",serif; font-size:1.05rem; white-space:nowrap; }
+  .sign-badge{ background:#FFFDF4; color:var(--indigo); border-radius:6px; padding:.05rem .5rem; font-size:.8rem; letter-spacing:.05em; font-weight:700; }
+  .sign-jp{ font-size:.78rem; opacity:.85; letter-spacing:.3em; }
+  .sign-nav{ margin-left:auto; display:flex; gap:.25rem; flex-wrap:wrap; }
+  .sign-nav a{ color:var(--indigo-ink); text-decoration:none; font-size:.88rem; font-weight:500; padding:.45rem .7rem; border-radius:8px; min-height:2.25rem; display:inline-flex; align-items:center; }
+  .sign-nav a:hover, .sign-nav a:focus-visible{ background:rgba(255,255,255,.16); }
+
+  /* ============ hero ============ */
+  .hero{ position:relative; background:var(--indigo-deep); color:#F2EEE1; overflow:hidden; }
+  .hero-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .hero-shade{ position:absolute; inset:0; background:linear-gradient(100deg, rgba(9,14,27,.85) 0%, rgba(9,14,27,.55) 48%, rgba(9,14,27,.10) 80%); }
+  .hero .wrap{ position:relative; }
+  .hero-main{ max-width:620px; padding:3.1rem 0 1.6rem; }
+  .hero-kicker{ display:inline-flex; align-items:center; gap:.5rem; border:1px solid rgba(242,238,225,.55); border-radius:999px; padding:.3rem .85rem; font-size:.82rem; letter-spacing:.22em; margin-bottom:1.1rem; background:rgba(9,14,27,.35); }
+  .hero-kicker i{ width:.5rem; height:.5rem; border-radius:50%; background:var(--shu); flex:none; }
+  h1{ font-family:"Shippori Mincho B1","Noto Serif TC",serif; font-weight:800; font-size:clamp(2.3rem,7vw,4rem); line-height:1.18; margin:0 0 .4rem; letter-spacing:.04em; }
+  h1 .accent{ color:#FF8A70; }
+  .hero-jp{ font-size:clamp(1rem,2.6vw,1.3rem); letter-spacing:.34em; opacity:.92; margin:.2rem 0 1rem; font-family:"Noto Sans JP",sans-serif; font-weight:500; }
+  .hero-lede{ font-size:1.02rem; opacity:.94; margin:0 0 1.4rem; max-width:34em; }
+  .hero-cta{ display:flex; gap:.6rem; flex-wrap:wrap; }
+  .btn{ display:inline-flex; align-items:center; gap:.45rem; text-decoration:none; cursor:pointer; border-radius:10px; padding:.6rem 1.15rem; font-weight:700; font-size:.95rem; min-height:2.75rem; border:1px solid transparent; font-family:inherit; }
+  .btn-shu{ background:var(--shu); color:#FFF6EC; }
+  .btn-shu:hover{ filter:brightness(1.08); }
+  .btn-ghost{ background:rgba(9,14,27,.35); color:#F2EEE1; border-color:rgba(242,238,225,.55); }
+  .btn-ghost:hover{ background:rgba(9,14,27,.55); }
+  .hero-vertical{ position:absolute; right:1.4rem; top:2.6rem; writing-mode:vertical-rl; font-family:"Shippori Mincho B1",serif; font-size:clamp(1rem,2.4vw,1.35rem); letter-spacing:.42em; opacity:.95; border-right:1px solid rgba(242,238,225,.4); padding-right:.9rem; line-height:2; display:none; }
+  @media (min-width:820px){ .hero-vertical{ display:block; } }
+
+  /* departure board */
+  .board{ position:relative; background:var(--board); color:#E8E8E8; border-radius:14px; padding:1rem 1.1rem 1.1rem; box-shadow:var(--shadow); border:1px solid #2A3138; margin-bottom:2.2rem; }
+  .board-head{ display:flex; align-items:baseline; gap:1rem; flex-wrap:wrap; border-bottom:1px solid #2E353D; padding-bottom:.55rem; margin-bottom:.6rem; }
+  .board-title{ font-family:"Noto Sans JP",sans-serif; font-weight:700; letter-spacing:.3em; font-size:.85rem; color:#C9D2DC; }
+  .board-title b{ color:#fff; letter-spacing:.12em; }
+  .board-clock{ margin-left:auto; font-variant-numeric:tabular-nums; color:var(--amber); font-weight:700; font-size:1.15rem; letter-spacing:.08em; }
+  .board-clock small{ color:#8B96A1; font-size:.72rem; letter-spacing:.2em; margin-right:.5rem; }
+  .board-rows{ display:grid; grid-template-columns:1fr; gap:.15rem; }
+  @media (min-width:760px){ .board-rows{ grid-template-columns:1fr 1fr; column-gap:2rem; } }
+  .board-row{ display:flex; align-items:center; gap:.7rem; padding:.42rem .3rem; border-radius:6px; font-size:.92rem; width:100%; background:none; border:none; color:inherit; cursor:pointer; text-align:left; font-family:inherit; }
+  .board-row:hover, .board-row:focus-visible{ background:#1C232B; }
+  .board-row .no{ color:var(--amber); font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap; }
+  .board-row .dest{ font-weight:700; color:#fff; white-space:nowrap; }
+  .board-row .type{ color:#9FB0BF; font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .board-row .status{ margin-left:auto; color:var(--green); font-size:.8rem; letter-spacing:.18em; white-space:nowrap; }
+
+  /* ============ sections ============ */
+  .section{ padding:2.6rem 0 .6rem; }
+  .sec-head{ margin-bottom:1.2rem; }
+  .sec-mark{ width:2.6rem; height:.45rem; background:var(--shu); border-radius:3px; margin-bottom:.7rem; }
+  .sec-head .jp{ font-family:"Noto Sans JP",sans-serif; letter-spacing:.34em; font-size:.8rem; color:var(--shu); font-weight:700; }
+  .sec-head h2{ font-family:"Shippori Mincho B1","Noto Serif TC",serif; font-size:clamp(1.5rem,4vw,2rem); margin:.15rem 0 0; letter-spacing:.05em; line-height:1.3; }
+  .sec-head p{ margin:.35rem 0 0; color:var(--ink2); font-size:.94rem; max-width:46em; }
+
+  /* filters */
+  .filters{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.3rem; }
+  .chip{ border:1.5px solid var(--line2); background:var(--card); color:var(--ink); border-radius:999px; padding:.5rem 1.05rem; font-size:.92rem; font-weight:700; cursor:pointer; font-family:inherit; min-height:2.5rem; }
+  .chip .jp{ font-family:"Noto Sans JP",sans-serif; font-size:.74rem; letter-spacing:.14em; margin-left:.4rem; opacity:.75; font-weight:500; }
+  .chip[aria-pressed="true"]{ background:var(--indigo); border-color:var(--indigo); color:#fff; }
+  .chip:hover{ border-color:var(--indigo); }
+
+  /* ticket cards */
+  .grid{ display:grid; grid-template-columns:1fr; gap:1.3rem; }
+  @media (min-width:640px){ .grid{ grid-template-columns:1fr 1fr; } }
+  @media (min-width:980px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+  .ticket{ background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 3px 14px rgba(20,31,56,.08); display:flex; flex-direction:column; }
+  .ticket[hidden]{ display:none; }
+  .ticket-photo{ position:relative; aspect-ratio:16/10; overflow:hidden; background:var(--paper2); }
+  .ticket-photo img{ width:100%; height:100%; object-fit:cover; }
+  .ticket-photo .origin{ position:absolute; left:.7rem; top:.7rem; background:rgba(13,20,36,.85); color:#FFF3E2; font-size:.74rem; font-weight:700; letter-spacing:.08em; padding:.28rem .6rem; border-radius:6px; }
+  .ticket-photo .origin.kr{ background:rgba(43,64,32,.9); }
+  .ticket-photo .origin.tw{ background:rgba(120,52,20,.9); }
+  .ticket-body{ padding:1rem 1.05rem .4rem; flex:1; }
+  .ticket-name{ display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap; }
+  .ticket-name h3{ font-family:"Shippori Mincho B1","Noto Serif TC",serif; font-size:1.35rem; margin:0; letter-spacing:.03em; }
+  .ticket-name .jpname{ font-family:"Noto Sans JP",sans-serif; color:var(--shu); font-weight:700; font-size:.86rem; letter-spacing:.12em; }
+  .ticket-model{ color:var(--ink2); font-size:.82rem; letter-spacing:.05em; margin:.15rem 0 .55rem; font-variant-numeric:tabular-nums; }
+  .ticket-desc{ font-size:.93rem; margin:0 0 .8rem; }
+  .specrow{ display:flex; gap:.45rem; flex-wrap:wrap; }
+  .spec{ border:1px solid var(--line); border-radius:8px; padding:.3rem .55rem; font-size:.78rem; background:var(--paper); color:var(--ink2); white-space:nowrap; }
+  .spec b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+  .perf{ border-top:2px dashed var(--line2); margin:.7rem 0 0; position:relative; }
+  .perf::before, .perf::after{ content:""; position:absolute; top:-11px; width:20px; height:20px; border-radius:50%; background:var(--paper); border:1px solid var(--line); }
+  .perf::before{ left:-22px; } .perf::after{ right:-22px; }
+  .ticket-foot{ display:flex; align-items:center; gap:.6rem; padding:.75rem 1.05rem 1rem; }
+  .stamp-mini{ width:2.5rem; height:2.5rem; flex:none; border-radius:50%; display:grid; place-items:center; border:2px solid var(--line2); color:var(--line2); font-family:"Shippori Mincho B1",serif; font-weight:700; font-size:.95rem; transform:rotate(-8deg); }
+  .stamp-mini.got{ border-color:var(--shu); color:var(--shu); background:var(--shu-soft); }
+  .view3d-btn{ margin-left:auto; background:transparent; color:var(--indigo); border:1.5px solid var(--indigo); border-radius:9px; padding:.55rem .8rem; font-weight:700; font-size:.88rem; cursor:pointer; font-family:inherit; min-height:2.5rem; white-space:nowrap; }
+  @media (prefers-color-scheme: dark){ .view3d-btn{ color:#9DB4DE; border-color:#9DB4DE; } }
+  .view3d-btn:hover{ background:var(--indigo); color:#fff; }
+  .open-btn{ background:var(--shu); color:#FFF6EC; border:none; border-radius:9px; padding:.55rem .95rem; font-weight:700; font-size:.9rem; cursor:pointer; font-family:inherit; min-height:2.5rem; white-space:nowrap; }
+  .open-btn:hover{ filter:brightness(1.08); }
+
+  /* ============ 3D stage ============ */
+  .stage-card{ background:var(--indigo-deep); color:var(--indigo-ink); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); }
+  .stage-view{ position:relative; height:340px; background:#131E36; }
+  @media (min-width:760px){ .stage-view{ height:440px; } }
+  .stage-view canvas{ display:block; width:100%; height:100%; touch-action:none; }
+  .stage-hint{ position:absolute; left:.8rem; bottom:.7rem; font-size:.76rem; letter-spacing:.06em; background:rgba(8,12,22,.55); color:#E9EDF6; padding:.3rem .65rem; border-radius:999px; pointer-events:none; z-index:2; }
+  .stage-fallback{ padding:2.2rem 1.4rem; font-size:.95rem; color:#CBD5E8; }
+  .anno-layer{ position:absolute; inset:0; overflow:hidden; pointer-events:none; display:none; z-index:3; }
+  .anno-layer.on{ display:block; }
+  .anno-dot{ position:absolute; width:7px; height:7px; border-radius:50%; background:#FFB59F; transform:translate(-50%,-50%); box-shadow:0 0 0 2px rgba(8,12,22,.55); }
+  .anno-label{ position:absolute; transform:translate(-50%,-160%); background:rgba(8,12,22,.87); color:#FFF3E2; font-size:.72rem; font-weight:700; letter-spacing:.05em; padding:.22rem .55rem; border-radius:999px; border:1px solid rgba(255,181,159,.75); white-space:nowrap; }
+  .anno-label::after{ content:""; position:absolute; left:50%; top:100%; width:1.5px; height:11px; background:rgba(255,181,159,.85); transform:translateX(-50%); }
+  .stage-panel{ padding:1.1rem 1.2rem 1.3rem; border-top:1px solid rgba(255,255,255,.12); }
+  .stage-now{ display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; }
+  .stage-now h3{ margin:0; font-family:"Shippori Mincho B1","Noto Serif TC",serif; font-size:1.4rem; letter-spacing:.05em; color:#fff; }
+  .stage-now .jpname{ font-family:"Noto Sans JP",sans-serif; color:#FFB59F; font-weight:700; font-size:.85rem; letter-spacing:.12em; }
+  .stage-now .model{ color:#93A7CC; font-size:.82rem; }
+  .stage-specs{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.55rem 0 1rem; }
+  .stage-specs .spec{ background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.18); color:#CBD5E8; }
+  .stage-specs .spec b{ color:#fff; }
+  .stage-controls{ display:flex; gap:.55rem; flex-wrap:wrap; align-items:stretch; }
+  .stage-controls + .stage-controls{ margin-top:.55rem; align-items:center; }
+  .stage-controls select{ background:var(--card); color:var(--ink); border:1.5px solid var(--line2); border-radius:9px; padding:.5rem .7rem; font-family:inherit; font-size:.92rem; font-weight:700; min-height:2.6rem; max-width:100%; }
+  .sbtn{ background:rgba(255,255,255,.08); color:#FFF3E2; border:1.5px solid rgba(255,255,255,.28); border-radius:9px; padding:.55rem .95rem; font-weight:700; font-size:.9rem; cursor:pointer; font-family:inherit; min-height:2.6rem; white-space:nowrap; }
+  .sbtn:hover{ background:rgba(255,255,255,.16); }
+  .sbtn[aria-pressed="true"]{ background:var(--shu); border-color:var(--shu); color:#FFF6EC; }
+  .sbtn.primary{ background:var(--shu); border-color:var(--shu); color:#FFF6EC; }
+  .sbtn.primary:hover{ filter:brightness(1.1); }
+  .view-btn[aria-pressed="true"]{ background:#2C4474; border-color:#8FA5CC; color:#fff; }
+  .stage-label{ font-size:.78rem; letter-spacing:.16em; color:#93A7CC; font-weight:700; }
+
+  /* ============ route ============ */
+  .route-card{ background:var(--indigo-deep); color:var(--indigo-ink); border-radius:18px; padding:1.4rem 1.2rem 1.5rem; box-shadow:var(--shadow); }
+  .route-line{ display:flex; flex-direction:column; margin-top:.4rem; }
+  @media (min-width:820px){ .route-line{ flex-direction:row; align-items:flex-start; } }
+  .station{ display:flex; gap:.9rem; align-items:flex-start; text-align:left; background:none; border:none; color:inherit; cursor:pointer; font-family:inherit; padding:.55rem .4rem; border-radius:10px; flex:1; min-height:3rem; }
+  @media (min-width:820px){ .station{ flex-direction:column; align-items:center; text-align:center; gap:.45rem; padding:.4rem .2rem; } }
+  .station .dotwrap{ display:flex; align-items:center; gap:.9rem; flex:none; }
+  @media (min-width:820px){ .station .dotwrap{ flex-direction:column; gap:0; width:100%; } }
+  .station .rail-cell{ display:none; }
+  @media (min-width:820px){ .station .rail-cell{ display:flex; align-items:center; width:100%; } .station .rail-cell .rail{ flex:1; height:3px; background:#3D5486; } }
+  .station .dot{ width:1.15rem; height:1.15rem; border-radius:50%; background:var(--indigo-deep); border:3.5px solid #8FA5CC; flex:none; margin:0 auto; }
+  .station[aria-pressed="true"] .dot{ background:var(--shu); border-color:#FFD9CF; box-shadow:0 0 0 5px rgba(188,63,39,.35); }
+  .station .sname{ font-weight:700; font-size:1.02rem; letter-spacing:.14em; font-family:"Shippori Mincho B1","Noto Serif TC",serif; white-space:nowrap; }
+  .station .sjp{ font-size:.7rem; letter-spacing:.24em; color:#93A7CC; font-family:"Noto Sans JP",sans-serif; white-space:nowrap; }
+  .station:hover .sname{ color:#FFB59F; }
+  .route-info{ margin-top:1.1rem; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:1rem 1.1rem; min-height:5.2rem; }
+  .route-info h3{ margin:0 0 .3rem; font-family:"Shippori Mincho B1","Noto Serif TC",serif; font-size:1.15rem; letter-spacing:.08em; }
+  .route-info h3 .tag{ font-family:"Noto Sans TC",sans-serif; font-size:.74rem; background:var(--shu); color:#FFF3E6; border-radius:6px; padding:.15rem .5rem; margin-left:.55rem; letter-spacing:.06em; vertical-align:.18em; }
+  .route-info p{ margin:0; font-size:.93rem; color:#CBD5E8; }
+
+  /* ============ timeline ============ */
+  .timeline{ border-left:3px solid var(--line2); margin-left:.5rem; padding-left:1.4rem; display:grid; gap:1.5rem; }
+  .tl-item{ position:relative; }
+  .tl-item::before{ content:""; position:absolute; left:calc(-1.4rem - 8.5px); top:.42rem; width:14px; height:14px; border-radius:50%; background:var(--paper); border:3.5px solid var(--shu); }
+  .tl-year{ font-family:"Shippori Mincho B1",serif; font-weight:800; font-size:1.3rem; color:var(--indigo); letter-spacing:.06em; }
+  @media (prefers-color-scheme: dark){ .tl-year{ color:#9DB4DE; } }
+  .tl-item h3{ margin:.1rem 0 .25rem; font-size:1.02rem; }
+  .tl-item p{ margin:0; color:var(--ink2); font-size:.93rem; max-width:46em; }
+
+  /* ============ stamps ============ */
+  .stampbook{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:1.3rem 1.2rem 1.4rem; box-shadow:0 3px 14px rgba(20,31,56,.08); }
+  .stamp-progress{ font-size:.94rem; color:var(--ink2); margin:0; }
+  .stamp-progress b{ color:var(--shu); font-size:1.1rem; }
+  .stamp-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1rem .6rem; margin-top:1rem; }
+  @media (min-width:760px){ .stamp-grid{ grid-template-columns:repeat(6,1fr); } }
+  .stamp-cell{ text-align:center; }
+  .stamp-big{ width:5.2rem; height:5.2rem; margin:0 auto .45rem; border-radius:50%; border:2.5px dashed var(--line2); display:grid; place-items:center; color:var(--line2); font-family:"Shippori Mincho B1",serif; font-weight:800; font-size:1.5rem; transform:rotate(-8deg); background:var(--paper); }
+  .stamp-cell.got .stamp-big{ border:2.5px solid var(--shu); color:var(--shu); background:var(--shu-soft); box-shadow:inset 0 0 0 3px var(--card), inset 0 0 0 5px rgba(188,63,39,.45); }
+  .stamp-cell .slabel{ font-size:.82rem; font-weight:700; }
+  .stamp-cell .sstate{ font-size:.74rem; color:var(--ink2); }
+
+  /* ============ notes ============ */
+  .notes{ display:grid; gap:1rem; grid-template-columns:1fr; }
+  @media (min-width:760px){ .notes{ grid-template-columns:repeat(3,1fr); } }
+  .note{ border:1px solid var(--line); border-top:5px solid var(--indigo); border-radius:12px; background:var(--card); padding:1rem 1.05rem; }
+  .note h3{ margin:.1rem 0 .35rem; font-size:1rem; font-family:"Shippori Mincho B1","Noto Serif TC",serif; letter-spacing:.05em; }
+  .note h3 .jp{ color:var(--shu); font-family:"Noto Sans JP",sans-serif; font-size:.72rem; letter-spacing:.22em; margin-left:.5rem; }
+  .note p{ margin:0; font-size:.9rem; color:var(--ink2); }
+
+  /* ============ footer / modal / toast ============ */
+  footer{ margin-top:3rem; background:var(--indigo-deep); color:#AEBBD6; padding:1.8rem 0 2.2rem; font-size:.83rem; }
+  footer .f-title{ color:#fff; font-family:"Shippori Mincho B1",serif; letter-spacing:.2em; font-size:.95rem; margin-bottom:.5rem; }
+  footer ul{ margin:.3rem 0 0; padding-left:1.1rem; }
+  footer li{ margin:.15rem 0; }
+  .modal-back{ position:fixed; inset:0; background:rgba(8,12,22,.62); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+  .modal-back.open{ display:flex; }
+  .modal{ background:var(--card); color:var(--ink); width:100%; max-width:640px; max-height:92dvh; overflow-y:auto; border-radius:20px 20px 0 0; box-shadow:var(--shadow); }
+  @media (min-width:700px){ .modal-back{ align-items:center; padding:1.2rem; } .modal{ border-radius:20px; } }
+  .modal-photo{ position:relative; aspect-ratio:16/9; }
+  .modal-photo img{ width:100%; height:100%; object-fit:cover; }
+  .modal-close{ position:absolute; right:.7rem; top:.7rem; width:2.6rem; height:2.6rem; border-radius:50%; border:none; background:rgba(10,16,28,.78); color:#fff; font-size:1.15rem; cursor:pointer; line-height:1; }
+  .modal-body{ padding:1.2rem 1.25rem 1.5rem; }
+  .modal-body h3{ font-family:"Shippori Mincho B1","Noto Serif TC",serif; font-size:1.6rem; margin:0; }
+  .modal-body .jpname{ color:var(--shu); font-family:"Noto Sans JP",sans-serif; font-weight:700; letter-spacing:.14em; font-size:.9rem; }
+  .modal-table{ width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; }
+  .modal-table th, .modal-table td{ text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+  .modal-table th{ width:6.2rem; color:var(--ink2); font-weight:500; white-space:nowrap; }
+  .modal-table td{ font-weight:500; }
+  .modal-story{ background:var(--paper); border-radius:12px; padding:.9rem 1rem; font-size:.93rem; margin:0 0 1rem; }
+  .stamp-note{ font-size:.85rem; color:var(--matcha); font-weight:700; display:none; }
+  .stamp-note.show{ display:inline; }
+  .toast{ position:fixed; left:50%; transform:translateX(-50%) translateY(20px); bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px); background:var(--indigo-deep); color:#FFF3E2; padding:.7rem 1.2rem; border-radius:999px; font-weight:700; font-size:.92rem; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:60; box-shadow:var(--shadow); border:1.5px solid var(--shu); white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } .toast{ transition:none; } }
+</style>
+</head>
+<body>
+
+<header class="signbar">
+  <div class="wrap">
+    <div class="sign-name">
+      <span class="sign-badge">台鐵・高鐵</span>
+      台灣鐵道圖鑑
+      <span class="sign-jp">タイワン テツドウ</span>
+    </div>
+    <nav class="sign-nav" aria-label="頁面導覽">
+      <a href="#trains">列車圖鑑</a>
+      <a href="#stage3d">3D展示</a>
+      <a href="#route">環島路線</a>
+      <a href="#story">日台緣分</a>
+      <a href="#stamps">集章冊</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <img class="hero-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="普悠瑪號 TEMU2000 紅白列車行駛於宜蘭線，遠方是層疊的青山" />
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <div class="hero-main">
+      <span class="hero-kicker"><i></i>日本生まれ、台湾を走る</span>
+      <h1>台灣火車<br /><span class="accent">日系</span>圖鑑</h1>
+      <p class="hero-jp">タイワンの列車たち</p>
+      <p class="hero-lede">你知道嗎？台灣最具代表性的列車，有許多是在日本出生、跨海來台的——源自新幹線的高鐵 700T、來自 JR 九州血統的太魯閣號、日立打造的新自強號。這一頁，用日系車站與車票的美學，收藏十三列最值得認識的台灣列車，還有一座可以動手轉的 3D 展示台。</p>
+      <div class="hero-cta">
+        <a class="btn btn-shu" href="#trains">開始看列車 ↓</a>
+        <a class="btn btn-ghost" href="#stamps">我的集章冊</a>
+      </div>
+    </div>
+    <div class="hero-vertical" aria-hidden="true">台湾の鉄道を旅する</div>
+    <div class="board" role="region" aria-label="展示列車發車標">
+      <div class="board-head">
+        <span class="board-title"><b>展示中の列車</b>　本日展示列車</span>
+        <span class="board-clock"><small>現在時刻</small><span id="clock">--:--:--</span></span>
+      </div>
+      <div class="board-rows" id="boardRows"></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="section wrap" id="trains">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <span class="jp">列車図鑑</span>
+      <h2>十三列車，十三種台灣風景</h2>
+      <p>點開任一張車票，看它的身世、規格與小故事，還能蓋下專屬紀念章。用上方分類，依旅行方式找車。</p>
+    </div>
+    <div class="filters" role="group" aria-label="列車分類篩選">
+      <button class="chip" data-filter="all" aria-pressed="true">全部列車<span class="jp">すべて</span></button>
+      <button class="chip" data-filter="express" aria-pressed="false">特急・自強<span class="jp">特急</span></button>
+      <button class="chip" data-filter="local" aria-pressed="false">區間通勤<span class="jp">普通</span></button>
+      <button class="chip" data-filter="hsr" aria-pressed="false">高速鐵道<span class="jp">新幹線系</span></button>
+      <button class="chip" data-filter="forest" aria-pressed="false">森林鐵道<span class="jp">森林鉄道</span></button>
+      <button class="chip" data-filter="tour" aria-pressed="false">觀光列車<span class="jp">観光列車</span></button>
+    </div>
+    <div class="grid" id="trainGrid"></div>
+  </section>
+
+  <section class="section wrap" id="stage3d">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <span class="jp">3D展示</span>
+      <h2>3D 展示台：把列車轉一圈看</h2>
+      <p>日系車站月台上的精細展示台：用手指或滑鼠拖曳就能 360° 旋轉、縮放看車。十三列車各依真車特徵建模——擋風玻璃與雨刷、頭尾燈、逐扇車門與側窗、塗裝色帶與車側標誌、雙集電弓（絕緣子與碳滑板）、車頂冷氣、車下設備箱與風缸、轉向架的輪對／軸箱／彈簧／煞車碟、連結風擋與連結器，傾斜式流線、高鐵長鼻、機關車方頭各有輪廓。用「特寫鏡頭」貼近看車頭、車頂與轉向架，打開「零件標註」對照部位，也能開門、鳴笛、讓它出發。</p>
+    </div>
+    <div class="stage-card">
+      <div class="stage-view" id="stageView">
+        <span class="stage-hint">拖曳旋轉 ・ 滾輪／雙指縮放</span>
+        <div class="anno-layer" id="annoLayer" aria-hidden="true"></div>
+      </div>
+      <div class="stage-panel">
+        <div class="stage-now">
+          <h3 id="stageName">普悠瑪號</h3>
+          <span class="jpname" id="stageJp"></span>
+          <span class="model" id="stageModel"></span>
+        </div>
+        <div class="stage-specs" id="stageSpecs"></div>
+        <div class="stage-controls">
+          <button class="sbtn" type="button" id="stagePrev" aria-label="上一列">← 上一列</button>
+          <select id="stageSelect" aria-label="選擇展示列車"></select>
+          <button class="sbtn" type="button" id="stageNext" aria-label="下一列">下一列 →</button>
+          <button class="sbtn" type="button" id="stageDoor" aria-pressed="false">開門</button>
+          <button class="sbtn" type="button" id="stageHorn">鳴笛</button>
+          <button class="sbtn primary" type="button" id="stageGo">出發 →</button>
+          <button class="sbtn" type="button" id="stageSpin" aria-pressed="true">自動旋轉</button>
+        </div>
+        <div class="stage-controls">
+          <span class="stage-label">特寫鏡頭</span>
+          <button class="sbtn view-btn" type="button" data-view="front" aria-pressed="false">車頭</button>
+          <button class="sbtn view-btn" type="button" data-view="side" aria-pressed="false">側面</button>
+          <button class="sbtn view-btn" type="button" data-view="roof" aria-pressed="false">車頂</button>
+          <button class="sbtn view-btn" type="button" data-view="bogie" aria-pressed="false">轉向架</button>
+          <button class="sbtn view-btn" type="button" data-view="full" aria-pressed="false">全景</button>
+          <button class="sbtn" type="button" id="stageAnno" aria-pressed="false">零件標註</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="route">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <span class="jp">環島路線図</span>
+      <h2>一圈台灣，約 940 公里</h2>
+      <p>台鐵環島幹線把西部平原、東部縱谷與海岸線串成一圈。點一點站牌，看看每一站的風景與會遇到的列車。</p>
+    </div>
+    <div class="route-card">
+      <div class="route-line" id="routeLine" role="group" aria-label="環島車站選擇"></div>
+      <div class="route-info" id="routeInfo" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="story">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <span class="jp">日台の絆</span>
+      <h2>台灣鐵道與日本的百年緣分</h2>
+      <p>從日本時代修築的阿里山林鐵，到今天仍持續跨海來台的新車——這條緣分，超過一百年還在延伸。</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-year">1912</div>
+        <h3>阿里山林業鐵路通車</h3>
+        <p>日本時代為運送檜木而修築的 762mm 窄軌登山鐵道，從海拔 30 公尺的嘉義一路爬升到 2,216 公尺的阿里山，用螺旋與之字形折返征服山勢，如今是世界級的林業文化資產。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">1995</div>
+        <h3>EMU500 上路，西部幹線告別無空調普通車</h3>
+        <p>台鐵向韓國大宇重工訂購 344 輛不鏽鋼電聯車 EMU500，是台鐵第一批不鏽鋼電聯車、也是第一款 GTO-VVVF 變頻控制列車。1998 年全數投入後，西部幹線普通車走入歷史，藍色車頭與不鏽鋼車身成為區間車的經典樣貌。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2007</div>
+        <h3>高鐵 700T 與太魯閣號，同年登場</h3>
+        <p>高鐵 700T 以新幹線 700 系為基礎、由日本車輛聯盟製造，台灣自此進入時速 300 公里的時代；同年，日立製作所打造的太魯閣號投入東部幹線，車體技術源自 JR 九州 885 系「白鷗號」。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2013</div>
+        <h3>普悠瑪號，日本車輛製造來台</h3>
+        <p>由日本車輛製造（Nippon Sharyo）打造的傾斜式電聯車，以卑南族語「Puyuma」（團結、集合之意）命名，大幅縮短台北到台東的時間，紅白車身成為宜蘭線與花東縱谷的招牌風景。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2020</div>
+        <h3>鳴日號與藍皮解憂號，觀光列車時代</h3>
+        <p>黑橘塗裝的鳴日號以台灣日出意象設計，拿下日本 Good Design 獎；退役的藍皮普快車換上「解憂號」之名，2021 年在南迴線復駛——不開冷氣、能開窗，慢速沿著太平洋跑。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2021</div>
+        <h3>EMU3000 新自強號，「靜謐移動」美學</h3>
+        <p>日立製作所笠戶事業所製造的城際列車，以黑白極簡設計與「靜謐的移動」為概念，還設有商務車廂「騰雲座艙」。同年，被稱為「最美區間車」的 EMU900 也投入營運——它來自韓國現代 Rotem，是這段故事裡的特別嘉賓。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="stamps">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <span class="jp">駅スタンプ</span>
+      <h2>我的紀念章冊</h2>
+      <p>日本車站有「駅スタンプ」的集章文化。這裡也一樣：打開任一列車的車票詳情，就能蓋下它的紀念章，集滿十三枚完成你的台灣鐵道圖鑑。</p>
+    </div>
+    <div class="stampbook">
+      <p class="stamp-progress" id="stampProgress"></p>
+      <div class="stamp-grid" id="stampGrid"></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="notes">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <span class="jp">旅のメモ</span>
+      <h2>上車前的小筆記</h2>
+    </div>
+    <div class="notes">
+      <div class="note">
+        <h3>台鐵便當<span class="jp">駅弁</span></h3>
+        <p>排骨便當是台版「駅弁」的代表，福隆、池上、關山各有擁護者。長途列車上吃便當，是台灣鐵道旅行最有味道的儀式之一。</p>
+      </div>
+      <div class="note">
+        <h3>東部幹線要早訂<span class="jp">予約</span></h3>
+        <p>普悠瑪、太魯閣與 EMU3000 都是全車對號，假日往花東的車票常常提早售完，行程確定就先訂票，別到了車站才碰運氣。</p>
+      </div>
+      <div class="note">
+        <h3>阿里山要查班次<span class="jp">登山鉄道</span></h3>
+        <p>阿里山林鐵本線與祝山、神木等支線班次會隨季節與天候調整，出發前先到阿里山林業鐵路官方管道確認當日運行資訊。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-title">台灣鐵道圖鑑　タイワン テツドウ ズカン</div>
+    <p style="margin:.2rem 0 .6rem;">本頁為靜態展示，列車規格為公開資料整理，實際營運資訊請以台鐵、高鐵與阿里山林業鐵路官方公告為準。</p>
+    <p style="margin:0;">照片來源：</p>
+    <ul>
+      <li>普悠瑪號、EMU3000、EMU900、高鐵 700T、太魯閣號、阿里山林鐵、PP 推拉式自強號、EMU700、EMU500 照片，取自 Wikimedia Commons 公開授權圖庫。</li>
+      <li>莒光號（FreedomTrain）、藍皮解憂號（KKday 部落格）、EMU800 微笑號（NOWnews）、鳴日號（Livedoor News）照片，取自各來源公開新聞與旅遊圖文頁面。</li>
+      <li>3D 展示台的列車模型為本站以 Three.js 即時繪製，依各車型真車比例、塗裝與特徵建模（車頭輪廓、門窗排列、集電弓、冷氣機組、轉向架與車下設備等），細節經適度簡化，非精確比例。</li>
+    </ul>
+  </div>
+</footer>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-photo">
+      <img id="modalImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+      <button class="modal-close" id="modalClose" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <span class="jpname" id="modalJp"></span>
+      <h3 id="modalTitle"></h3>
+      <table class="modal-table" id="modalTable"></table>
+      <p class="modal-story" id="modalStory"></p>
+      <div><span class="stamp-note" id="stampNote">✓ 已蓋下這列車的紀念章，去集章冊看看 →</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/lib.js"></script>
+<script src="assets/images.js"></script>
+<script>document.querySelector(".hero-img").src=window.TRAIN_IMGS.hero;document.getElementById("modalImg").src=window.TRAIN_IMGS.hero;</script>
+<script>
+"use strict";
+/* ================= 資料 ================= */
+var TRAINS = [
+  { id:"puyuma", name:"普悠瑪號", jp:"プユマ号", model:"TEMU2000 型 ・ 傾斜式電聯車", cat:"express", origin:"日本製", originClass:"", img:window.TRAIN_IMGS.hero,
+    alt:"普悠瑪號 TEMU2000 紅白列車行駛於山巒前的鐵道上",
+    desc:"紅白車身、會「過彎傾斜」的東部快車，以卑南族語命名，是台北往返花東最具代表性的列車。",
+    route:"台北 ⇄ 花蓮・台東", speed:"140 km/h", cars:"8 輛編成", maker:"日本車輛製造",
+    specs:[["製造商","日本車輛製造（Nippon Sharyo）"],["投入營運","2013 年"],["編成","8 輛"],["最高營運速度","140 km/h"],["特色","傾斜式車體，過彎不減速感更平穩"],["主要路線","宜蘭線・北迴線・台東線（台北—花蓮—台東）"]],
+    story:"「Puyuma」在卑南族語裡有團結、集合之意。普悠瑪號引進後，台北到台東最快約 3.5 小時，紅白流線車身穿過宜蘭平原與花東縱谷，是許多人心中東部旅行的起點。", stamp:"普" },
+  { id:"taroko", name:"太魯閣號", jp:"タロコ号", model:"TEMU1000 型 ・ 傾斜式電聯車", cat:"express", origin:"日本製", originClass:"", img:window.TRAIN_IMGS.temu1000,
+    alt:"太魯閣號 TEMU1000 白色車頭停靠在花蓮站月台，車身有橘色線條",
+    desc:"台灣第一代傾斜式列車，技術源自 JR 九州 885 系「白鷗號」，為東部幹線開啟高速時代。",
+    route:"台北 ⇄ 花蓮", speed:"130 km/h", cars:"8 輛編成", maker:"日立製作所",
+    specs:[["製造商","日立製作所（Hitachi）"],["投入營運","2007 年"],["編成","8 輛"],["最高營運速度","130 km/h"],["特色","台灣首款傾斜式列車，源自 JR 九州 885 系"],["主要路線","宜蘭線・北迴線（台北—花蓮）"]],
+    story:"太魯閣號以太魯閣族與太魯閣峽谷命名。2007 年上路時，台北到花蓮首度壓進 2 小時上下，白色車身配橘色線條，是北迴線隧道與海岸之間最熟悉的身影。", stamp:"魯" },
+  { id:"emu3000", name:"新自強號", jp:"新型特急", model:"EMU3000 型 ・ 城際電聯車", cat:"express", origin:"日本製", originClass:"", img:window.TRAIN_IMGS.emu3000,
+    alt:"EMU3000 新自強號黑白車頭列車行駛於鐵道上",
+    desc:"黑白極簡的當代旗艦，日立以「靜謐的移動」為概念設計，還有商務車廂騰雲座艙。",
+    route:"環島幹線主力", speed:"130 km/h", cars:"12 輛編成", maker:"日立製作所",
+    specs:[["製造商","日立製作所 笠戶事業所"],["投入營運","2021 年"],["編成","12 輛"],["最高營運速度","130 km/h"],["特色","黑白極簡設計・設有商務車廂「騰雲座艙」"],["主要路線","西部幹線・東部幹線環島運用"]],
+    story:"EMU3000 是台鐵新一代城際主力，車頭以大面積黑色玻璃與純白車身構成，像一列安靜滑過島嶼的影子。第 6 車是商務車廂「騰雲座艙」，附飲品與點心，是長途移動的新選擇。", stamp:"強" },
+  { id:"emu900", name:"最美區間車", jp:"区間車", model:"EMU900 型 ・ 通勤電聯車", cat:"local", origin:"韓國製", originClass:"kr", img:window.TRAIN_IMGS.emu900,
+    alt:"EMU900 區間車銀灰色車身配綠色線條，行駛於市區鐵道彎道上",
+    desc:"銀灰車身點一抹螢光綠，站站停靠日常通勤路，被許多鐵道迷稱為「最美區間車」。",
+    route:"西部幹線區間車", speed:"140 km/h（設計）", cars:"10 輛編成", maker:"現代 Rotem",
+    specs:[["製造商","現代 Rotem（Hyundai Rotem，韓國）"],["投入營運","2021 年"],["編成","10 輛"],["設計最高速度","140 km/h"],["特色","無障礙車廂・自行車放置區・孕婦優先席設計"],["主要路線","西部幹線區間車為主"]],
+    story:"EMU900 是這本圖鑑裡唯一的韓國嘉賓。它的車頭 LED 行先顯示、寬敞的無障礙空間與明亮內裝，重新定義了「區間車」的日常質感——通勤，也可以很好看。", stamp:"間" },
+  { id:"thsr", name:"台灣高鐵", jp:"台湾新幹線", model:"700T 型 ・ 高速電聯車", cat:"hsr", origin:"日本製", originClass:"", img:window.TRAIN_IMGS.hsr700t,
+    alt:"台灣高鐵 700T 橘白列車夜晚停靠在台中站月台",
+    desc:"以新幹線 700 系為基礎的高速列車，時速 300 公里，把台北到高雄壓進一個半小時上下。",
+    route:"南港 ⇄ 左營", speed:"300 km/h", cars:"12 輛編成", maker:"川崎重工・日立・日本車輛",
+    specs:[["製造商","川崎重工・日立製作所・日本車輛聯盟"],["投入營運","2007 年"],["編成","12 輛"],["最高營運速度","300 km/h"],["特色","以日本新幹線 700 系為基礎開發"],["主要路線","南港—台北—台中—左營等 12 站"]],
+    story:"700T 是台灣向日本新幹線技術學習的成果：車頭的長鼻造型為台灣隧道微氣壓波量身調整。台北到左營直達車約 96 分鐘，「一日生活圈」從這列車開始成為日常。", stamp:"高" },
+  { id:"alishan", name:"阿里山小火車", jp:"阿里山森林鉄道", model:"阿里山林業鐵路 ・ 窄軌登山鐵道", cat:"forest", origin:"台灣山林", originClass:"tw", img:window.TRAIN_IMGS.alishan,
+    alt:"阿里山林業鐵路紅色柴油機關車 DL-43 行駛於高聳檜木林間",
+    desc:"紅色小火車穿行檜木林，762mm 窄軌從嘉義平原一路爬上 2,216 公尺的阿里山。",
+    route:"嘉義 ⇄ 阿里山", speed:"登山慢行", cars:"柴油機關車牽引", maker:"百年林鐵",
+    specs:[["路線","阿里山林業鐵路本線"],["軌距","762 mm 窄軌"],["海拔落差","嘉義 30 m → 阿里山 2,216 m"],["通車年份","1912 年"],["特色","螺旋路線・之字形折返・檜木車廂"],["主要車站","嘉義・奮起湖・神木・阿里山・祝山"]],
+    story:"這條鐵路原本為運送檜木而建，如今載的是雲海、日出與神木。紅色機關車在林間慢行，奮起湖便當與老街，是中途最值得停留的一站——慢，本身就是這趟旅行的目的。", stamp:"森" },
+  { id:"pp", name:"PP 自強號", jp:"プッシュプル", model:"E1000 型 ・ 推拉式自強號", cat:"express", origin:"南非・韓國", originClass:"kr", img:window.TRAIN_IMGS.e1000,
+    alt:"PP 推拉式自強號 E1000 型電力機車銀橘車頭行駛於鐵道上",
+    desc:"兩端各一台流線機車、中間夾客車的「推拉式」自強號，三十年來是縱貫線最常見的長途身影。",
+    route:"縱貫線等幹線", speed:"130 km/h", cars:"機車 2 + 客車 12", maker:"UCW・現代精工",
+    specs:[["製造商","機車：UCW（南非）／客車：現代精工（韓國）"],["投入營運","1996 年"],["編成","兩端 E1000 型機車 + 12 輛客車"],["最高營運速度","130 km/h"],["特色","推拉式設計，終點免調頭換向"],["主要路線","西部幹線為主，環島運用"]],
+    story:"PP 是 Push-Pull 的縮寫：一台機車在前拉、一台在後推，到站不用調頭就能反向開走。它是 1990 年代台鐵現代化的主力，銀灰車身配橘紅線條，陪台灣人南北往返近三十年，如今正逐步交棒給 EMU3000。", stamp:"推" },
+  { id:"juguang", name:"莒光號", jp:"ジューグァン号", model:"E200／E400 型電力機車 + 客車", cat:"express", origin:"美國製機車", originClass:"", img:window.TRAIN_IMGS.e200,
+    alt:"莒光號 E403 電力機車橘色車頭掛著莒光號圓形頭牌，牽引橘色客車過彎",
+    desc:"橘色車身、車頭一塊圓形頭牌，1970 年開行的台鐵經典長途列車，名字來自「毋忘在莒」。",
+    route:"環島幹線", speed:"110 km/h", cars:"電力機車牽引客車", maker:"GE 通用電氣",
+    specs:[["製造商","GE 通用電氣（E200／E400 型電力機車）"],["開行年份","1970 年"],["編成","電力機車 + 莒光號客車"],["最高營運速度","110 km/h"],["特色","橘色塗裝・摺疊門客車曾是正字標記"],["主要路線","環島幹線，現行班次逐漸減少"]],
+    story:"莒光號曾是台鐵最高級的對號列車，橘色車身是幾代台灣人的共同記憶。車頭那塊寫著「莒光號」的圓形頭牌，只在特定班次掛上，是鐵道迷爭相拍攝的畫面。隨著新車加入，它的班次正慢慢變少——想搭，要趁早。", stamp:"莒" },
+  { id:"emu700", name:"阿福號", jp:"アーフー号", model:"EMU700 型 ・ 通勤電聯車", cat:"local", origin:"台日合作", originClass:"", img:window.TRAIN_IMGS.emu700,
+    alt:"EMU700 阿福號銀色車身藍色線條，行駛於西部幹線鐵道上",
+    desc:"台灣第一款國產化量產電聯車，圓潤車頭被鐵道迷暱稱「阿福號」，是區間車世代的開端。",
+    route:"全台區間車", speed:"110 km/h", cars:"8 輛編成", maker:"日本車輛・台灣車輛",
+    specs:[["製造商","日本車輛製造設計・台灣車輛組裝"],["投入營運","2007 年"],["編成","8 輛"],["最高營運速度","110 km/h"],["特色","首款國產化電聯車・車頭設貫通門"],["主要路線","全台各線區間車"]],
+    story:"EMU700 是台鐵電聯車國產化的起點：日本車輛的設計、台灣車輛的組裝。它圓潤的車頭與置中的貫通門，讓鐵道迷給了它「阿福號」的暱稱。之後的 EMU800、EMU900，都是踩著它的腳步長大的。", stamp:"福" },
+  { id:"emu800", name:"微笑號", jp:"スマイル号", model:"EMU800 型 ・ 通勤電聯車", cat:"local", origin:"台日合作", originClass:"", img:window.TRAIN_IMGS.emu800,
+    alt:"EMU800 微笑號黃色車頭配藍色弧線，停靠於軌道上",
+    desc:"黃色車頭下緣一道上揚的弧線，像一張笑臉——「微笑號」是北部通勤族最熟悉的早安。",
+    route:"區間車・區間快", speed:"130 km/h", cars:"8 輛編成", maker:"日本車輛・台灣車輛",
+    specs:[["製造商","日本車輛製造設計・台灣車輛組裝"],["投入營運","2014 年"],["編成","8 輛"],["最高營運速度","130 km/h"],["特色","黃色微笑車頭・加速性能優於前代"],["主要路線","北部與中部區間車、區間快車"]],
+    story:"EMU800 車頭的黃色塗裝一路彎到車窗下方，弧線像微微上揚的嘴角，「微笑號」的名字就這樣來的。它跑得比前輩阿福號更快，是基隆到新竹通勤線上最常見的身影。", stamp:"笑" },
+  { id:"emu500", name:"EMU500", jp:"EMU500", model:"EMU500 型 ・ 通勤電聯車", cat:"local", origin:"韓國製", originClass:"kr", img:window.TRAIN_IMGS.emu500,
+    alt:"EMU500 型 EM578 藍色車頭與不鏽鋼波紋車身，車頭有大宇重工銘牌，行駛於宜蘭線區間車班次",
+    desc:"藍色車頭、不鏽鋼波紋車身，1995 年起跑遍全台區間車，是陪台灣人通勤近三十年的老將。",
+    route:"全台區間車", speed:"110 km/h", cars:"4 輛編成", maker:"大宇重工",
+    specs:[["製造商","大宇重工（Daewoo，韓國）"],["投入營運","1995 年"],["編成","4 輛（EMC-EP-ET-EM）"],["最高營運速度","110 km/h"],["特色","不鏽鋼車體・台鐵首款 GTO-VVVF 電聯車・西門子牽引系統"],["主要路線","全台電化區間的區間車班次"]],
+    story:"1995 年，台鐵透過「810 購車計畫」向韓國大宇重工訂購 86 組共 344 輛 EMU500，全面取代西部幹線的無空調普通車——1998 年，普通車正式走入歷史。它是台鐵第一批不鏽鋼電聯車、第一款 GTO-VVVF 變頻控制列車，西門子牽引系統帶來的起步加速，至今仍是台鐵車款中的佼佼者。藍色車頭正中央那塊橢圓形的「DAEWOO」銘牌，是它最容易認出的正字標記。", stamp:"五" },
+  { id:"breezyblue", name:"藍皮解憂號", jp:"ブルートレイン", model:"藍皮客車 ・ 南迴觀光列車", cat:"tour", origin:"台灣經典", originClass:"tw", img:window.TRAIN_IMGS.blue,
+    alt:"藍皮解憂號 R123 深藍色柴電機車停靠月台，車頭有白色 V 形線條與黃黑警戒紋",
+    desc:"深藍車身、能開窗的老客車，沿著南迴線貼著太平洋慢行——全台最有名的「解憂」路線。",
+    route:"枋寮 ⇄ 台東", speed:"慢行賞景", cars:"柴電機車 + 藍皮客車", maker:"R100 型柴電機車",
+    specs:[["牽引機車","R100 型柴電機車（如 R123）"],["復駛年份","2021 年（原藍皮普快車整修）"],["編成","柴電機車 + 藍皮客車"],["特色","可開窗・電風扇・無冷氣的復古車廂"],["主要路線","南迴線（枋寮—台東）"]],
+    story:"它原本是台鐵最普通的藍皮普快車，2020 年底普快走入歷史後，車廂被整修成觀光列車「藍皮解憂號」。沒有冷氣、窗戶能整片推開，海風直接吹進車廂——在南迴線上貼著太平洋慢行，憂愁真的會被吹散一點。", stamp:"藍" },
+  { id:"narito", name:"鳴日號", jp:"ミンリー号", model:"E400 型電力機車 + 觀光客車", cat:"tour", origin:"台灣設計", originClass:"tw", img:window.TRAIN_IMGS.e400tour,
+    alt:"鳴日號 E417 電力機車黑橘塗裝停靠在台北站月台，發車標顯示往花蓮",
+    desc:"黑橘塗裝的高級觀光列車，以台灣的日出為意象設計，還拿下日本 Good Design 獎。",
+    route:"環島觀光行程", speed:"110 km/h", cars:"電力機車牽引觀光編成", maker:"台鐵 × 柏成設計",
+    specs:[["設計","柏成設計（JC Studio）"],["投入營運","2020 年"],["編成","E400 型電力機車 + 觀光客車"],["最高營運速度","110 km/h"],["特色","黑橘塗裝・觀景客廳車・鳴日廚房餐車"],["主要路線","環島與花東等觀光行程"]],
+    story:"鳴日號的名字來自「鳴」放與「日」出：車頭的橘，是太陽升起時的光。它不只是交通工具，車上有客廳車、吧台與後來的「鳴日廚房」餐車，把在地食材端上移動的餐桌——是台灣鐵道旅遊走向精品化的代表作。", stamp:"鳴" }
+];
+
+var STATIONS = [
+  { name:"台北", jp:"タイペイ", tag:"北部起點", text:"全台最大交通樞紐，台鐵、高鐵、捷運共構。普悠瑪、太魯閣與 EMU3000 往東部的列車多從這裡出發，站內的台鐵便當本舖是旅程的第一站。" },
+  { name:"宜蘭", jp:"イーラン", tag:"東部玄關", text:"列車穿過雪山隧道後的第一片平原風景。從這裡開始，海在右邊、山在左邊，普悠瑪與太魯閣沿著海岸一路向南。" },
+  { name:"花蓮", jp:"ホワリエン", tag:"峽谷之門", text:"太魯閣號的終點、普悠瑪的中途大站。出站往北是太魯閣峽谷，往南進花東縱谷——台灣最壯麗的一段鐵道從這裡展開。" },
+  { name:"台東", jp:"タイトウ", tag:"縱谷盡頭", text:"普悠瑪號的南端終點。池上便當、伯朗大道與太平洋，都在這站之後。南迴線列車從這裡沿著海岸往屏東、高雄而去。" },
+  { name:"高雄", jp:"カオシュン", tag:"南國港都", text:"高鐵左營站與台鐵高雄站串起南台灣。環島列車在這裡從東部海岸轉進西部平原，鳳山、屏東的暖風迎面而來。" },
+  { name:"台南", jp:"タイナン", tag:"古都慢行", text:"台灣最老的城市，EMU3000 與區間車在此停靠。擔仔麵與老街巷弄，適合下車慢慢走一段，再接下一班車。" },
+  { name:"嘉義", jp:"チアイー", tag:"林鐵起點", text:"阿里山小火車從嘉義站出發，海拔 30 公尺的第一哩路。火雞肉飯吃飽了，就上車往 2,216 公尺的山裡去。" },
+  { name:"台中", jp:"タイチョン", tag:"中部心臟", text:"高鐵與台鐵在此交會，山線與海線分岔。夜晚的高鐵台中站月台，是拍 700T 最有氣氛的角度之一。" }
+];
+
+function trainById(id){ for(var i=0;i<TRAINS.length;i++) if(TRAINS[i].id===id) return TRAINS[i]; return null; }
+function el(id){ return document.getElementById(id); }
+
+/* ================= 時鐘 ================= */
+function tickClock(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  var c = el("clock");
+  if(c) c.textContent = p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ================= 發車標 ================= */
+(function buildBoard(){
+  var wrap = el("boardRows");
+  TRAINS.forEach(function(t, i){
+    var b = document.createElement("button");
+    b.className = "board-row"; b.type = "button";
+    b.innerHTML = '<span class="no">'+(i+1)+'</span><span class="dest"></span><span class="type"></span><span class="status">展示中</span>';
+    b.querySelector(".dest").textContent = t.name;
+    b.querySelector(".type").textContent = t.route;
+    b.addEventListener("click", function(){ openModal(t.id); });
+    wrap.appendChild(b);
+  });
+})();
+
+/* ================= 圖鑑卡片 ================= */
+(function buildCards(){
+  var grid = el("trainGrid");
+  TRAINS.forEach(function(t){
+    var card = document.createElement("article");
+    card.className = "ticket"; card.dataset.cat = t.cat; card.dataset.id = t.id;
+    card.innerHTML =
+      '<div class="ticket-photo"><img loading="lazy" /><span class="origin"></span></div>' +
+      '<div class="ticket-body">' +
+        '<div class="ticket-name"><h3></h3><span class="jpname"></span></div>' +
+        '<p class="ticket-model"></p><p class="ticket-desc"></p>' +
+        '<div class="specrow">' +
+          '<span class="spec">最高速度 <b class="s-speed"></b></span>' +
+          '<span class="spec"><b class="s-cars"></b></span>' +
+          '<span class="spec">路線 <b class="s-route"></b></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="perf"></div>' +
+      '<div class="ticket-foot">' +
+        '<span class="stamp-mini" aria-hidden="true"></span>' +
+        '<button class="view3d-btn" type="button">3D展示</button>' +
+        '<button class="open-btn" type="button">看車票詳情 →</button>' +
+      '</div>';
+    var img = card.querySelector("img");
+    img.src = t.img; img.alt = t.alt;
+    var org = card.querySelector(".origin");
+    org.textContent = t.origin + " ・ " + t.maker;
+    if(t.originClass) org.classList.add(t.originClass);
+    card.querySelector("h3").textContent = t.name;
+    card.querySelector(".jpname").textContent = t.jp;
+    card.querySelector(".ticket-model").textContent = t.model;
+    card.querySelector(".ticket-desc").textContent = t.desc;
+    card.querySelector(".s-speed").textContent = t.speed;
+    card.querySelector(".s-cars").textContent = t.cars;
+    card.querySelector(".s-route").textContent = t.route;
+    var mini = card.querySelector(".stamp-mini");
+    mini.textContent = t.stamp; mini.dataset.mini = t.id;
+    card.querySelector(".open-btn").addEventListener("click", function(){ openModal(t.id); });
+    card.querySelector(".view3d-btn").addEventListener("click", function(){
+      if(window.showTrain3D) window.showTrain3D(t.id);
+      var st = el("stage3d");
+      if(st) st.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+    grid.appendChild(card);
+  });
+})();
+
+/* ================= 篩選 ================= */
+document.querySelectorAll(".chip").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    document.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+    chip.setAttribute("aria-pressed","true");
+    var f = chip.dataset.filter;
+    document.querySelectorAll(".ticket").forEach(function(card){
+      card.hidden = !(f === "all" || card.dataset.cat === f);
+    });
+  });
+});
+
+/* ================= 集章 ================= */
+var collected = {};
+function renderStamps(){
+  var g = el("stampGrid");
+  g.textContent = "";
+  var n = 0;
+  TRAINS.forEach(function(t){
+    var got = !!collected[t.id]; if(got) n++;
+    var cell = document.createElement("div");
+    cell.className = "stamp-cell" + (got ? " got" : "");
+    cell.innerHTML = '<div class="stamp-big"></div><div class="slabel"></div><div class="sstate"></div>';
+    cell.querySelector(".stamp-big").textContent = t.stamp;
+    cell.querySelector(".slabel").textContent = t.name;
+    cell.querySelector(".sstate").textContent = got ? "已集章" : "尚未集章";
+    g.appendChild(cell);
+    var mini = document.querySelector('[data-mini="'+t.id+'"]');
+    if(mini) mini.classList.toggle("got", got);
+  });
+  el("stampProgress").innerHTML = (n === TRAINS.length)
+    ? "全圖鑑制霸！你集滿了 <b>" + n + " / " + TRAINS.length + "</b> 枚紀念章，台灣鐵道之旅大完成。"
+    : "已收集 <b>" + n + " / " + TRAINS.length + "</b> 枚紀念章" + (n === 0 ? "——打開任一列車的車票詳情，蓋下第一枚章吧。" : "，繼續打開其他列車的車票來集章。");
+}
+renderStamps();
+
+var toastTimer = null;
+function showToast(text){
+  var t = el("toast");
+  t.textContent = text; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+
+/* ================= 詳情彈窗 ================= */
+var modalBack = el("modalBack");
+var lastFocus = null;
+function openModal(id){
+  var t = trainById(id);
+  if(!t) return;
+  lastFocus = document.activeElement;
+  var img = el("modalImg");
+  img.src = t.img; img.alt = t.alt;
+  el("modalJp").textContent = t.jp + " ・ " + t.model;
+  el("modalTitle").textContent = t.name;
+  var rows = "";
+  t.specs.forEach(function(s){
+    var tr = document.createElement("tr");
+    var th = document.createElement("th"); th.textContent = s[0];
+    var td = document.createElement("td"); td.textContent = s[1];
+    tr.appendChild(th); tr.appendChild(td);
+    rows += tr.outerHTML;
+  });
+  el("modalTable").innerHTML = rows;
+  el("modalStory").textContent = t.story;
+  var isNew = !collected[t.id];
+  collected[t.id] = true;
+  renderStamps();
+  el("stampNote").classList.add("show");
+  modalBack.classList.add("open");
+  document.body.style.overflow = "hidden";
+  el("modalClose").focus();
+  if(isNew) showToast("集章成功！「" + t.name + "」紀念章（" + Object.keys(collected).length + " / " + TRAINS.length + "）");
+}
+function closeModal(){
+  modalBack.classList.remove("open");
+  document.body.style.overflow = "";
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+el("modalClose").addEventListener("click", closeModal);
+modalBack.addEventListener("click", function(e){ if(e.target === modalBack) closeModal(); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && modalBack.classList.contains("open")) closeModal(); });
+
+/* ================= 環島路線 ================= */
+(function buildRoute(){
+  var line = el("routeLine");
+  var info = el("routeInfo");
+  function select(idx){
+    line.querySelectorAll(".station").forEach(function(b, i){ b.setAttribute("aria-pressed", i === idx ? "true" : "false"); });
+    var s = STATIONS[idx];
+    info.innerHTML = "";
+    var h = document.createElement("h3");
+    h.textContent = s.name + "站";
+    var tag = document.createElement("span");
+    tag.className = "tag"; tag.textContent = s.tag;
+    h.appendChild(tag);
+    var p = document.createElement("p");
+    p.textContent = s.text;
+    info.appendChild(h); info.appendChild(p);
+  }
+  STATIONS.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.className = "station"; b.type = "button";
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.innerHTML = '<span class="dotwrap"><span class="dot"></span></span>' +
+      '<span class="rail-cell"><span class="rail"></span></span>' +
+      '<span><span class="sname"></span><br /><span class="sjp"></span></span>';
+    if(i === STATIONS.length - 1) b.querySelector(".rail").style.opacity = "0";
+    b.querySelector(".sname").textContent = s.name;
+    b.querySelector(".sjp").textContent = s.jp;
+    b.addEventListener("click", function(){ select(i); });
+    line.appendChild(b);
+  });
+  select(0);
+})();
+</script>
+<script>
+/* ================================================================
+   3D 展示台（全新架構）
+   - 腳本位於 body 末端，DOM 已就緒：載入當下即建立場景並同步繪出首幀，
+     不依賴捲動或 IntersectionObserver 觸發初始化。
+   - renderer 保留繪圖緩衝（preserveDrawingBuffer），離開視口時只暫停
+     動畫迴圈，首幀永遠留在畫布上，全頁截圖／分享預覽不會空白。
+   - 時間差以 performance.now() 計算，不使用已棄用的時鐘物件。
+   ================================================================ */
+(function initStage(){
+  "use strict";
+  var view = document.getElementById("stageView");
+  if(!view) return;
+  function showFallback(msg){
+    var d = document.createElement("div");
+    d.className = "stage-fallback"; d.textContent = msg;
+    view.appendChild(d);
+  }
+  if(typeof THREE === "undefined"){ showFallback("3D 展示台載入失敗（Three.js 未就緒），圖鑑、集章與路線圖不受影響。"); return; }
+
+  /* ---------- 車型視覺參數 ---------- */
+  var LOOK = {
+    puyuma:    { body:0xF2EFE9, stripe:0xC8102E, nose:"tilt",   label:"TEMU2000", doors:2, windows:6 },
+    taroko:    { body:0xF4F4F1, stripe:0xE8720C, nose:"tilt",   label:"TEMU1000", doors:2, windows:6 },
+    emu3000:   { body:0xE9EAEC, stripe:0x2A2E33, nose:"tilt",   noseColor:0x191D22, label:"EMU3000", doors:2, windows:6 },
+    emu900:    { body:0xC7CBD1, stripe:0x79B34A, nose:"flat",   label:"EMU900", doors:3, windows:5 },
+    thsr:      { body:0xF2F2EF, stripe:0xE85D04, nose:"bullet", label:"700T", doors:2, windows:7 },
+    alishan:   { body:0xB23A30, stripe:0xE8DCC3, nose:"narrow", label:"阿里山林鐵", labelColor:"#F8F3E4", widthScale:0.78, gauge:0.30, coachBody:0xE7DCC4, coachStripe:0xB23A30, doors:1, windows:5 },
+    pp:        { body:0xD9D9D9, stripe:0xE8720C, nose:"power",  label:"E1000", doors:2, windows:6 },
+    juguang:   { body:0xE8762C, stripe:0xF3E3C2, nose:"loco",   electric:true, label:"莒光號", doors:2, windows:6, coachBody:0xE8762C, coachStripe:0xF3E3C2 },
+    emu700:    { body:0xC7CBD1, stripe:0x2B59A2, nose:"flat",   gangway:true, label:"EMU700", doors:3, windows:5 },
+    emu800:    { body:0xD3D6D9, stripe:0x2B59A2, nose:"flat",   front:0xF2C41C, label:"EMU800", doors:3, windows:5 },
+    emu500:    { body:0xC9CCD2, stripe:0x2B59A2, nose:"flat",   front:0x2B59A2, gangway:true, hazard:true, stainless:true, label:"EMU500", doors:3, windows:5 },
+    breezyblue:{ body:0x20456E, stripe:0xEDEEF0, nose:"loco",   label:"R123", labelColor:"#F5F1E4", doors:2, windows:6, coachBody:0x20456E, coachStripe:0xEDEEF0 },
+    narito:    { body:0x26262B, stripe:0xE85D04, nose:"loco",   electric:true, label:"E417", labelColor:"#F5F1E4", doors:2, windows:5, coachBody:0x26262B, coachStripe:0xE85D04 }
+  };
+
+  var darkMode = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var SKY = darkMode ? 0x141F38 : 0xCFE0EE;
+
+  /* ---------- renderer / scene / camera（立即建立） ---------- */
+  var renderer;
+  try{
+    renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true, powerPreference:"high-performance" });
+  }catch(e){ showFallback("這個裝置無法啟用 WebGL，3D 展示台暫時無法顯示。"); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if(THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  view.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(SKY);
+  scene.fog = new THREE.Fog(SKY, 38, 105);
+
+  var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+  camera.position.set(11.5, 5.6, 12.5);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 1.4, 0);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.minDistance = 3.2;
+  controls.maxDistance = 30;
+  controls.maxPolarAngle = 1.52;
+  controls.autoRotate = !reducedMotion;
+  controls.autoRotateSpeed = 1.1;
+
+  /* ---------- 燈光 ---------- */
+  scene.add(new THREE.HemisphereLight(0xEAF2FF, 0x5A6B4A, 0.95));
+  var keyLight = new THREE.DirectionalLight(0xFFF2DC, 1.8);
+  keyLight.position.set(14, 20, 9);
+  keyLight.castShadow = true;
+  var shadowRes = (Math.min(window.innerWidth || 999, view.clientWidth || 999) < 760) ? 1024 : 2048;
+  keyLight.shadow.mapSize.set(shadowRes, shadowRes);
+  keyLight.shadow.camera.left = -18; keyLight.shadow.camera.right = 18;
+  keyLight.shadow.camera.top = 18; keyLight.shadow.camera.bottom = -18;
+  keyLight.shadow.camera.far = 60;
+  keyLight.shadow.bias = -0.0004;
+  scene.add(keyLight);
+  var fillLight = new THREE.DirectionalLight(0xBFD4FF, 0.45);
+  fillLight.position.set(-12, 8, -10); scene.add(fillLight);
+  var rimLight = new THREE.DirectionalLight(0xFFD9B0, 0.5);
+  rimLight.position.set(-16, 6, -14); scene.add(rimLight);
+
+  /* ---------- 材質與幾何小工具 ---------- */
+  function stdMat(color, rough, metal){
+    return new THREE.MeshStandardMaterial({ color:color, roughness:(rough == null ? 0.8 : rough), metalness:(metal || 0) });
+  }
+  var M = {
+    glass:  stdMat(0x10161F, 0.08, 0.85),
+    dark:   stdMat(0x22262B, 0.85, 0.25),
+    under:  stdMat(0x2E3238, 0.90, 0.20),
+    steel:  stdMat(0x777D85, 0.35, 0.85),
+    wheel:  stdMat(0x3A3E44, 0.45, 0.80),
+    rubber: stdMat(0x17191C, 0.95, 0.00),
+    ceramic:stdMat(0xE6DFCE, 0.40, 0.05),
+    chrome: stdMat(0xC9CDD2, 0.22, 0.90),
+    roof:   stdMat(0xCFCFD2, 0.65, 0.15),
+    lampOn: new THREE.MeshStandardMaterial({ color:0xFFF3C4, emissive:0xFFCE6B, emissiveIntensity:1.5, roughness:0.3 }),
+    lampTail:new THREE.MeshStandardMaterial({ color:0x7A1408, emissive:0xD42A12, emissiveIntensity:1.2, roughness:0.3 })
+  };
+  var geoCache = {};
+  function boxGeo(w, h, d){
+    var k = "b|" + w.toFixed(3) + "|" + h.toFixed(3) + "|" + d.toFixed(3);
+    if(!geoCache[k]) geoCache[k] = new THREE.BoxGeometry(w, h, d);
+    return geoCache[k];
+  }
+  function cylGeo(rt, rb, h, seg){
+    var k = "c|" + rt + "|" + rb + "|" + h + "|" + seg;
+    if(!geoCache[k]) geoCache[k] = new THREE.CylinderGeometry(rt, rb, h, seg);
+    return geoCache[k];
+  }
+  function box(parent, w, h, d, material, x, y, z, shadow){
+    var m = new THREE.Mesh(boxGeo(w, h, d), material);
+    m.position.set(x || 0, y || 0, z || 0);
+    if(shadow){ m.castShadow = true; m.receiveShadow = true; }
+    parent.add(m);
+    return m;
+  }
+  function cyl(parent, rt, rb, h, material, x, y, z, seg){
+    var m = new THREE.Mesh(cylGeo(rt, rb, h, seg || 12), material);
+    m.position.set(x || 0, y || 0, z || 0);
+    parent.add(m);
+    return m;
+  }
+
+  /* 每列車專屬資源（切換時釋放） */
+  var disposables = [];
+  function track(x){ disposables.push(x); return x; }
+  function disposeTrain(){
+    disposables.forEach(function(x){ if(x && x.dispose) x.dispose(); });
+    disposables = [];
+  }
+  function trainMat(color, rough, metal){ return track(stdMat(color, rough, metal)); }
+  function canvasTexture(w, h, draw){
+    var cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    draw(cv.getContext("2d"), w, h);
+    var tex = new THREE.CanvasTexture(cv);
+    if(THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return track(tex);
+  }
+  function textPlate(text, width, color){
+    var tex = canvasTexture(512, 96, function(c){
+      c.clearRect(0, 0, 512, 96);
+      c.font = "700 54px 'Noto Sans TC','Noto Sans JP',sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillStyle = color;
+      c.fillText(text, 256, 52);
+    });
+    var m = track(new THREE.MeshStandardMaterial({ map:tex, transparent:true, roughness:0.5, metalness:0.05 }));
+    var g = track(new THREE.PlaneGeometry(width, width * 0.1875));
+    return new THREE.Mesh(g, m);
+  }
+  function destSign(text, width){
+    var tex = canvasTexture(256, 64, function(c){
+      c.fillStyle = "#0D1117"; c.fillRect(0, 0, 256, 64);
+      c.font = "700 32px 'Noto Sans TC','Noto Sans JP',sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillStyle = "#FFB43A";
+      c.fillText(text, 128, 34);
+    });
+    var m = track(new THREE.MeshBasicMaterial({ map:tex }));
+    var g = track(new THREE.PlaneGeometry(width, width * 0.25));
+    return new THREE.Mesh(g, m);
+  }
+  function hazardMat(){
+    var tex = canvasTexture(128, 128, function(c){
+      c.fillStyle = "#E8C33A"; c.fillRect(0, 0, 128, 128);
+      c.fillStyle = "#17181A";
+      for(var i = -2; i < 6; i++){
+        c.beginPath();
+        c.moveTo(i * 42, 128); c.lineTo(i * 42 + 64, 0); c.lineTo(i * 42 + 85, 0); c.lineTo(i * 42 + 21, 128);
+        c.closePath(); c.fill();
+      }
+    });
+    tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = 3;
+    return track(new THREE.MeshStandardMaterial({ map:tex, roughness:0.7, metalness:0.05 }));
+  }
+
+  /* ---------- 場景：地面、軌道、月台、站牌、山丘、樹 ---------- */
+  (function buildWorld(){
+    var ground = new THREE.Mesh(new THREE.CircleGeometry(90, 48), stdMat(darkMode ? 0x1C2A1E : 0x9DB08A, 1, 0));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    var ballast = box(scene, 110, 0.22, 3.6, stdMat(0x8B8B90, 1, 0), 0, 0.11, 0);
+    ballast.receiveShadow = true;
+    var sleeperGeo = new THREE.BoxGeometry(0.3, 0.09, 2.7);
+    var sleepers = new THREE.InstancedMesh(sleeperGeo, stdMat(0x5C4A38, 1, 0), 120);
+    var dummy = new THREE.Object3D();
+    for(var i = 0; i < 120; i++){
+      dummy.position.set(-52 + i * 0.88, 0.26, 0);
+      dummy.updateMatrix();
+      sleepers.setMatrixAt(i, dummy.matrix);
+    }
+    sleepers.receiveShadow = true;
+    scene.add(sleepers);
+    var railMat = stdMat(0xB9BEC6, 0.32, 0.45);
+    box(scene, 110, 0.14, 0.1, railMat, 0, 0.37, -0.75);
+    box(scene, 110, 0.14, 0.1, railMat, 0, 0.37,  0.75);
+
+    var platMat = stdMat(darkMode ? 0x2A3852 : 0xCFC8B4, 0.9, 0);
+    box(scene, 34, 0.95, 3.4, platMat, 0, 0.475, 3.55, true);
+    box(scene, 34, 0.04, 0.28, stdMat(0xF5F1E4, 0.8, 0), 0, 0.97, 2.02);
+    box(scene, 34, 0.04, 0.50, stdMat(0xE8C33A, 0.8, 0), 0, 0.97, 2.50);
+    var postMat = stdMat(0x22355E, 0.6, 0.3);
+    [-13, -4.5, 4.5, 13].forEach(function(x){
+      var p = cyl(scene, 0.09, 0.09, 3.6, postMat, x, 2.75, 4.6, 10);
+      p.castShadow = true;
+    });
+    box(scene, 30, 0.16, 3.4, stdMat(0x22355E, 0.6, 0.2), 0, 4.6, 3.9, true);
+    box(scene, 30, 0.30, 0.10, stdMat(0xBC3F27, 0.6, 0.1), 0, 4.42, 2.25);
+    box(scene, 2.4, 0.10, 0.55, stdMat(0x7A5C3E, 0.9, 0), -6, 1.35, 4.3);
+    box(scene, 2.4, 0.50, 0.09, stdMat(0x7A5C3E, 0.9, 0), -6, 1.70, 4.55);
+    [-10, 10].forEach(function(x){
+      cyl(scene, 0.06, 0.06, 3.4, postMat, x, 2.6, 4.7, 8);
+      var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10),
+        new THREE.MeshStandardMaterial({ color:0xFFF3C4, emissive:0xFFD98A, emissiveIntensity: darkMode ? 1.6 : 0.5 }));
+      lamp.position.set(x, 4.35, 4.7);
+      scene.add(lamp);
+    });
+    /* 站名牌 */
+    var signTex = canvasTexture(1024, 256, function(c){
+      c.fillStyle = "#22355E"; c.fillRect(0, 0, 1024, 256);
+      c.strokeStyle = "#F5F1E4"; c.lineWidth = 10; c.strokeRect(14, 14, 996, 228);
+      c.fillStyle = "#FFFFFF"; c.textAlign = "center";
+      c.font = "700 104px 'Noto Sans TC', sans-serif";
+      c.fillText("展 示 台", 512, 128);
+      c.font = "500 52px 'Noto Sans JP', sans-serif"; c.fillStyle = "#FFB59F";
+      c.fillText("てんじだい ・ 3D展示駅", 512, 208);
+    });
+    /* 站牌貼圖屬於常駐場景，不列入每列車釋放清單 */
+    disposables.pop();
+    var signFace = new THREE.MeshStandardMaterial({ map:signTex, roughness:0.6 });
+    var signFrame = stdMat(0x22355E, 0.6, 0.1);
+    var sign = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.15, 0.12),
+      [signFrame, signFrame, signFrame, signFrame, signFace, signFace]);
+    sign.position.set(9.5, 3.1, 4.85);
+    sign.castShadow = true;
+    scene.add(sign);
+    [7.6, 11.4].forEach(function(x){ cyl(scene, 0.06, 0.06, 2.2, postMat, x, 1.9, 4.85, 8); });
+
+    var hillMat = stdMat(darkMode ? 0x24382A : 0x7A9A6E, 1, 0);
+    [[-34, -30, 16], [8, -42, 22], [38, -26, 13], [-8, -52, 26]].forEach(function(h){
+      var hill = new THREE.Mesh(new THREE.SphereGeometry(h[2], 20, 14), hillMat);
+      hill.scale.y = 0.32;
+      hill.position.set(h[0], 0, h[1]);
+      scene.add(hill);
+    });
+    var trunkMat = stdMat(0x6B4E33, 1, 0), leafMat = stdMat(darkMode ? 0x2E4A2C : 0x4E7A3E, 1, 0);
+    [[-16, -7], [18, -9], [-24, 6], [26, 8], [-13, 10], [15, 12]].forEach(function(p){
+      var t = new THREE.Group();
+      var trunk = new THREE.Mesh(cylGeo(0.14, 0.2, 1.4, 8), trunkMat);
+      trunk.position.y = 0.7; trunk.castShadow = true; t.add(trunk);
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.2, 10), leafMat);
+      cone.position.y = 3; cone.castShadow = true; t.add(cone);
+      t.position.set(p[0], 0, p[1]);
+      scene.add(t);
+    });
+  })();
+
+  /* ---------- 列車建模 ---------- */
+  var CAR_L = 3.4, CAR_H = 1.9, CAR_D = 1.9, FLOOR = 0.62;
+  var doorPanels = [], doorTarget = 0, doorAmount = 0;
+  var metrics = { headFront: 8, midCx: 0 };
+
+  function bodyMat(cfg, coach){
+    if(coach && cfg.coachBody) return trainMat(cfg.coachBody, 0.36, 0.32);
+    if(cfg.stainless && !coach) return trainMat(0xC9CCD2, 0.28, 0.78);
+    return trainMat(cfg.body, 0.36, 0.32);
+  }
+  function stripeMat(cfg, coach){
+    return trainMat((coach && cfg.coachStripe) ? cfg.coachStripe : cfg.stripe, 0.42, 0.3);
+  }
+
+  /* 轉向架：構架、側梁、軸箱、彈簧、空氣彈簧、輪對、煞車碟 */
+  function makeBogie(parent, cx, gaugeHalf){
+    var g = new THREE.Group();
+    g.position.x = cx;
+    parent.add(g);
+    box(g, 1.5, 0.18, gaugeHalf * 2 + 0.2, M.dark, 0, 0.44, 0, true);
+    [-gaugeHalf, gaugeHalf].forEach(function(z){ box(g, 1.55, 0.26, 0.1, M.dark, 0, 0.3, z); });
+    cyl(g, 0.36, 0.36, 0.13, M.rubber, 0, 0.56, 0, 16).rotation.x = 0; /* 空氣彈簧（橫置圓盤近似） */
+    [-0.5, 0.5].forEach(function(dx){
+      var axle = cyl(g, 0.055, 0.055, gaugeHalf * 2 + 0.08, M.steel, dx, 0.21, 0, 10);
+      axle.rotation.x = Math.PI / 2;
+      var disc = cyl(g, 0.15, 0.15, 0.04, M.steel, dx, 0.21, 0, 16);
+      disc.rotation.x = Math.PI / 2;
+      [-gaugeHalf, gaugeHalf].forEach(function(z){
+        var w = cyl(g, 0.21, 0.21, 0.09, M.wheel, dx, 0.21, z, 20);
+        w.rotation.x = Math.PI / 2;
+        var hub = cyl(g, 0.08, 0.08, 0.115, M.steel, dx, 0.21, z, 12);
+        hub.rotation.x = Math.PI / 2;
+        box(g, 0.2, 0.16, 0.14, M.dark, dx, 0.3, z * 1.12);           /* 軸箱 */
+        cyl(g, 0.07, 0.07, 0.16, M.rubber, dx * 1.1, 0.52, z, 8);     /* 軸彈簧 */
+      });
+    });
+    return g;
+  }
+
+  /* 集電弓：基座、絕緣子、菱形臂、集電舟與碳滑板 */
+  function makePantograph(parent, cx, baseY){
+    var g = new THREE.Group();
+    g.position.set(cx, baseY, 0);
+    parent.add(g);
+    var armMat = stdMat(0x2C3138, 0.4, 0.7);
+    box(g, 0.55, 0.05, 0.95, M.dark, 0, 0.03, 0);
+    [[-0.2, -0.35], [0.2, -0.35], [-0.2, 0.35], [0.2, 0.35]].forEach(function(p){
+      cyl(g, 0.04, 0.05, 0.13, M.ceramic, p[0], 0.11, p[1], 8);
+    });
+    [[-0.3, 0.5], [0.3, 0.5], [-0.3, -0.5], [0.3, -0.5]].forEach(function(cfg2){
+      var a = box(g, 0.05, 0.85, 0.05, armMat, cfg2[0] > 0 ? 0.19 : -0.19, 0.52, cfg2[0]);
+      a.rotation.z = cfg2[1];
+    });
+    box(g, 0.05, 0.05, 0.66, armMat, -0.4, 0.88, 0);
+    box(g, 0.05, 0.05, 0.66, armMat,  0.4, 0.88, 0);
+    box(g, 0.5, 0.04, 0.06, armMat, 0, 0.94, -0.28);
+    box(g, 0.5, 0.04, 0.06, armMat, 0, 0.94,  0.28);
+    box(g, 0.07, 0.05, 1.3, M.dark, 0, 1.02, 0);       /* 集電舟 */
+    box(g, 0.09, 0.025, 1.36, M.rubber, 0, 1.06, 0);   /* 碳滑板 */
+    return g;
+  }
+
+  /* 車頂冷氣機組 */
+  function makeAC(parent, cx, roofY, w){
+    box(parent, 1.15, 0.17, w, M.roof, cx, roofY + 0.085, 0, true);
+    for(var i = 0; i < 3; i++) box(parent, 0.95, 0.03, 0.12, M.dark, cx, roofY + 0.185, -0.32 + i * 0.32);
+    cyl(parent, 0.14, 0.14, 0.04, M.dark, cx + 0.3, roofY + 0.19, 0.25, 14);
+  }
+
+  /* 客室車門（雙扇滑門，animated 時把門片登記給開門動畫） */
+  function makeDoor(parent, cx, dx, side, D, mat, animated){
+    var g = new THREE.Group();
+    g.position.set(cx + dx, 0, side * (D / 2));
+    parent.add(g);
+    box(g, 0.88, 1.44, 0.03, M.dark, 0, FLOOR + 0.79, side * 0.004);
+    [-0.215, 0.215].forEach(function(px){
+      var panel = box(g, 0.41, 1.4, 0.045, mat, px, FLOOR + 0.79, side * 0.022);
+      var win = box(panel, 0.3, 0.52, 0.02, M.glass, 0, 0.36, side * 0.028);
+      win.castShadow = false;
+      box(panel, 0.05, 0.3, 0.02, M.dark, px > 0 ? -0.16 : 0.16, -0.1, side * 0.028);
+      if(animated) doorPanels.push({ mesh: panel, base: px, dir: px < 0 ? -1 : 1 });
+    });
+  }
+
+  /* 單節客車廂 */
+  function makeCar(parent, cx, cfg, opts){
+    var bm = bodyMat(cfg, opts.coach);
+    var sm = stripeMat(cfg, opts.coach);
+    var D = CAR_D * (cfg.widthScale || 1);
+    var gaugeHalf = cfg.gauge || 0.55;
+    /* 車下：底架、設備箱、風缸 */
+    box(parent, CAR_L * 0.96, 0.26, D * 0.84, M.under, cx, FLOOR - 0.15, 0, true);
+    box(parent, 0.9, 0.3, D * 0.58, M.dark, cx - 0.7, FLOOR - 0.33, 0);
+    box(parent, 0.7, 0.26, D * 0.52, M.dark, cx + 0.55, FLOOR - 0.31, 0);
+    var tank = cyl(parent, 0.16, 0.16, 0.8, M.steel, cx + 1.18, FLOOR - 0.3, 0, 12);
+    tank.rotation.z = Math.PI / 2;
+    /* 車體與車頂 */
+    box(parent, CAR_L, CAR_H, D, bm, cx, FLOOR + CAR_H / 2, 0, true);
+    box(parent, CAR_L * 0.97, 0.15, D * 0.8, M.roof, cx, FLOOR + CAR_H + 0.06, 0, true);
+    makeAC(parent, cx - 0.85, FLOOR + CAR_H + 0.13, D * 0.55);
+    makeAC(parent, cx + 0.85, FLOOR + CAR_H + 0.13, D * 0.55);
+    /* 兩側：色帶、裙線、側窗、車門、車側標誌 */
+    var doorFr = cfg.doors === 3 ? [-0.335, 0, 0.335] : cfg.doors === 1 ? [0.35] : [-0.35, 0.35];
+    [-1, 1].forEach(function(s){
+      var zOut = s * (D / 2 + 0.012);
+      box(parent, CAR_L * 0.99, 0.17, 0.03, sm, cx, FLOOR + CAR_H * 0.34, zOut);
+      box(parent, CAR_L * 0.99, 0.05, 0.02, M.dark, cx, FLOOR + 0.06, zOut);
+      var placed = 0, guard = 0;
+      while(placed < cfg.windows && guard < 40){
+        guard++;
+        var f = -0.44 + (0.88 * (guard - 0.5)) / (cfg.windows + 2);
+        var nearDoor = false;
+        doorFr.forEach(function(df){ if(Math.abs(f - df) < 0.1) nearDoor = true; });
+        if(nearDoor) continue;
+        placed++;
+        box(parent, 0.56, 0.6, 0.03, M.dark, cx + f * CAR_L, FLOOR + CAR_H * 0.68, zOut);
+        box(parent, 0.5, 0.54, 0.035, M.glass, cx + f * CAR_L, FLOOR + CAR_H * 0.68, zOut + s * 0.004);
+      }
+      doorFr.forEach(function(df){
+        makeDoor(parent, cx, df * CAR_L, s, D, bm, opts.animateDoors && s === 1);
+      });
+      if(opts.label){
+        var plate = textPlate(cfg.label, 1.3, cfg.labelColor || "#22355E");
+        plate.position.set(cx - 0.55, FLOOR + CAR_H * 0.86, s * (D / 2 + 0.02));
+        if(s < 0) plate.rotation.y = Math.PI;
+        parent.add(plate);
+      }
+    });
+    makeBogie(parent, cx - 1.05, gaugeHalf);
+    makeBogie(parent, cx + 1.05, gaugeHalf);
+  }
+
+  /* 連結風擋 + 連結器 + 空氣軟管 */
+  function makeGangway(parent, gx, cfg){
+    var D = CAR_D * (cfg.widthScale || 1);
+    box(parent, 0.09, CAR_H * 0.84, D * 0.78, M.rubber, gx - 0.055, FLOOR + CAR_H / 2, 0);
+    box(parent, 0.09, CAR_H * 0.84, D * 0.78, M.rubber, gx + 0.055, FLOOR + CAR_H / 2, 0);
+    box(parent, 0.2, 0.16, 0.3, M.dark, gx, 0.48, 0);
+    var hose = cyl(parent, 0.03, 0.03, 0.4, M.rubber, gx, 0.42, 0.32, 8);
+    hose.rotation.z = 0.5;
+  }
+
+  function makeHeadlights(parent, fx, y, zList, mat){
+    zList.forEach(function(z){
+      var ring = cyl(parent, 0.12, 0.12, 0.03, M.chrome, fx, y, z, 16);
+      ring.rotation.z = Math.PI / 2;
+      var hl = cyl(parent, 0.095, 0.095, 0.05, mat || M.lampOn, fx + 0.012, y, z, 16);
+      hl.rotation.z = Math.PI / 2;
+    });
+  }
+
+  /* 平面車頭（區間車）：擋風玻璃、雨刷、行先顯示、貫通門（EMU500/700）、警戒裙 */
+  function makeFlatFront(parent, cx, cfg){
+    var fm = trainMat(cfg.front || cfg.body, 0.36, 0.32);
+    var fx = cx + CAR_L / 2;
+    box(parent, 0.07, CAR_H, CAR_D, fm, fx + 0.02, FLOOR + CAR_H / 2, 0, true);
+    box(parent, 0.06, 0.3, CAR_D * 0.9, fm, fx + 0.03, FLOOR - 0.05, 0);
+    if(cfg.gangway){
+      box(parent, 0.05, 1.52, 0.64, M.dark, fx + 0.055, FLOOR + 0.94, 0);
+      box(parent, 0.04, 1.46, 0.55, fm, fx + 0.07, FLOOR + 0.94, 0);
+      box(parent, 0.03, 0.5, 0.34, M.glass, fx + 0.085, FLOOR + 1.26, 0);
+      [-0.63, 0.63].forEach(function(z){ box(parent, 0.04, 0.66, 0.48, M.glass, fx + 0.06, FLOOR + 1.3, z); });
+      if(cfg.hazard){
+        var plate = textPlate("DAEWOO", 0.52, "#F5F1E4");
+        plate.rotation.y = Math.PI / 2;
+        plate.position.set(fx + 0.095, FLOOR + 0.72, 0);
+        parent.add(plate);
+      }
+    } else {
+      [-0.47, 0.47].forEach(function(z){
+        box(parent, 0.04, 0.68, 0.82, M.glass, fx + 0.06, FLOOR + 1.3, z);
+        var wp = box(parent, 0.02, 0.42, 0.03, M.dark, fx + 0.085, FLOOR + 1.22, z + 0.18);
+        wp.rotation.x = 0.45;
+      });
+      box(parent, 0.05, 0.72, 0.1, fm, fx + 0.055, FLOOR + 1.3, 0);
+    }
+    var sign = destSign(cfg.gangway ? "區間車" : cfg.label, cfg.gangway ? 0.46 : 0.62);
+    sign.rotation.y = Math.PI / 2;
+    sign.position.set(fx + 0.065, FLOOR + CAR_H - 0.17, cfg.gangway ? 0.6 : 0);
+    parent.add(sign);
+    if(cfg.hazard){
+      makeHeadlights(parent, fx + 0.06, FLOOR + CAR_H - 0.13, [-0.17, 0.17]);
+      box(parent, 0.05, 0.34, CAR_D * 0.95, hazardMat(), fx + 0.05, 0.28, 0);
+    }
+    makeHeadlights(parent, fx + 0.06, FLOOR + 0.6, [-0.62, 0.62]);
+    box(parent, 0.3, 0.22, 0.4, M.dark, fx + 0.12, 0.42, 0);
+  }
+
+  /* 斜面鼻錐（傾斜式／PP 流線機車頭） */
+  function noseMesh(cfg, len, tipScale, color){
+    var H = CAR_H, D = CAR_D;
+    var rB = (H / 2) * Math.SQRT2, rT = rB * tipScale;
+    var geo = track(new THREE.CylinderGeometry(rT, rB, len, 4, 1));
+    geo.rotateY(Math.PI / 4);
+    geo.rotateZ(-Math.PI / 2);
+    var m = new THREE.Mesh(geo, trainMat(color || cfg.body, 0.34, 0.32));
+    m.scale.set(1, 1, D / H);
+    m.castShadow = true;
+    return m;
+  }
+  function makeTiltNose(parent, cx, cfg, power){
+    var len = power ? 0.95 : 1.2;
+    var nose = noseMesh(cfg, len, 0.55, cfg.noseColor || cfg.body);
+    nose.position.set(cx + CAR_L / 2 + len / 2 - 0.02, FLOOR + CAR_H / 2, 0);
+    parent.add(nose);
+    var band = box(parent, len * 0.82, 0.15, CAR_D * 0.7, stripeMat(cfg, false), cx + CAR_L / 2 + len * 0.45, FLOOR + CAR_H * 0.36, 0);
+    band.rotation.z = -0.1;
+    var wsGeo = track(new THREE.PlaneGeometry(CAR_D * 0.6, CAR_H * 0.32));
+    var ws = new THREE.Mesh(wsGeo, M.glass);
+    ws.rotation.y = Math.PI / 2;
+    ws.position.set(cx + CAR_L / 2 + len * 0.8, FLOOR + CAR_H * 0.72, 0);
+    parent.add(ws);
+    makeHeadlights(parent, cx + CAR_L / 2 + len * 0.88, FLOOR + 0.42, [-0.5, 0.5]);
+    return len;
+  }
+  /* 高鐵長鼻 */
+  function makeBulletNose(parent, cx, cfg){
+    var len = 2.1;
+    var nose = noseMesh(cfg, len, 0.34, cfg.body);
+    nose.position.set(cx + CAR_L / 2 + len / 2 - 0.02, FLOOR + CAR_H / 2, 0);
+    parent.add(nose);
+    var tipGeo = track(new THREE.SphereGeometry(CAR_H / 2, 18, 12));
+    var tip = new THREE.Mesh(tipGeo, trainMat(cfg.body, 0.34, 0.32));
+    tip.scale.set(1.5, 1, CAR_D / CAR_H);
+    tip.position.set(cx + CAR_L / 2 + len - 0.05, FLOOR + CAR_H / 2, 0);
+    tip.castShadow = true;
+    parent.add(tip);
+    var band = box(parent, len * 0.85, 0.14, CAR_D * 0.66, stripeMat(cfg, false), cx + CAR_L / 2 + len * 0.42, FLOOR + CAR_H * 0.38, 0);
+    band.rotation.z = -0.06;
+    [-0.32, 0.32].forEach(function(z){
+      var g2 = track(new THREE.PlaneGeometry(0.62, CAR_H * 0.26));
+      var ws = new THREE.Mesh(g2, M.glass);
+      ws.rotation.y = Math.PI / 2 + (z > 0 ? -0.5 : 0.5);
+      ws.position.set(cx + CAR_L / 2 + len * 0.55, FLOOR + CAR_H * 0.7, z);
+      parent.add(ws);
+    });
+    makeHeadlights(parent, cx + CAR_L / 2 + len * 0.8, FLOOR + 0.4, [-0.42, 0.42]);
+    return len + 0.6;
+  }
+  /* 車尾：尾門玻璃、尾燈、連結器 */
+  function makeTail(parent, cx, cfg, coach){
+    var col = cfg.noseColor || (coach && cfg.coachBody ? cfg.coachBody : cfg.body);
+    var fm = trainMat(col, 0.36, 0.32);
+    var D = CAR_D * (cfg.widthScale || 1);
+    var fx = cx - CAR_L / 2;
+    box(parent, 0.07, CAR_H, D, fm, fx - 0.02, FLOOR + CAR_H / 2, 0, true);
+    box(parent, 0.04, 0.6, D * 0.62, M.glass, fx - 0.06, FLOOR + 1.3, 0);
+    makeHeadlights(parent, fx - 0.06, FLOOR + 0.55, [-0.6, 0.6], M.lampTail);
+    box(parent, 0.28, 0.2, 0.36, M.dark, fx - 0.12, 0.42, 0);
+  }
+
+  /* 機關車：長引擎罩、格柵、排氣管、散熱扇、駕駛室、踏板、油箱 */
+  function makeLoco(parent, cx, cfg){
+    var bm = bodyMat(cfg, false);
+    var sm = stripeMat(cfg, false);
+    var D = CAR_D * (cfg.widthScale || 1);
+    var gaugeHalf = cfg.gauge || 0.55;
+    box(parent, CAR_L, 0.3, D * 0.92, M.dark, cx, 0.5, 0, true);
+    box(parent, 1.1, 0.34, D * 0.55, M.dark, cx - 0.2, 0.27, 0);
+    [-1, 1].forEach(function(s){
+      box(parent, 0.5, 0.08, 0.3, M.dark, cx - CAR_L * 0.31, 0.62, s * (D / 2 + 0.08));
+      box(parent, 0.5, 0.08, 0.3, M.dark, cx - CAR_L * 0.31, 0.34, s * (D / 2 + 0.05));
+    });
+    var hx = cx + CAR_L * 0.17, hoodY = 0.68 + CAR_H * 0.29;
+    box(parent, CAR_L * 0.58, CAR_H * 0.58, D * 0.8, bm, hx, hoodY, 0, true);
+    [-1, 1].forEach(function(s){
+      var gz = s * (D * 0.4 + 0.015);
+      box(parent, CAR_L * 0.38, 0.52, 0.03, M.dark, hx - 0.08, hoodY + 0.08, gz);
+      for(var i = 0; i < 4; i++) box(parent, CAR_L * 0.36, 0.045, 0.012, M.steel, hx - 0.08, hoodY - 0.1 + i * 0.13, gz + s * 0.012);
+      box(parent, CAR_L * 0.5, 0.035, 0.035, M.chrome, hx, hoodY + 0.42, s * (D * 0.42));
+    });
+    [-0.28, 0.24].forEach(function(dx){ cyl(parent, 0.07, 0.09, 0.2, M.dark, hx + dx, hoodY + CAR_H * 0.29 + 0.1, 0, 10); });
+    cyl(parent, 0.3, 0.3, 0.05, M.dark, hx - CAR_L * 0.18, hoodY + CAR_H * 0.29 + 0.03, 0, 20);
+    var cbx = cx - CAR_L * 0.31;
+    box(parent, CAR_L * 0.34, CAR_H * 0.98, D * 0.94, bm, cbx, FLOOR + CAR_H * 0.49, 0, true);
+    box(parent, 0.04, 0.56, D * 0.68, M.glass, cbx + CAR_L * 0.17 + 0.01, FLOOR + CAR_H * 0.72, 0);
+    [-1, 1].forEach(function(s){ box(parent, CAR_L * 0.2, 0.5, 0.03, M.glass, cbx, FLOOR + CAR_H * 0.72, s * (D * 0.47 + 0.008)); });
+    box(parent, CAR_L * 0.38, 0.08, D, M.roof, cbx, FLOOR + CAR_H + 0.03, 0, true);
+    [-0.12, 0.12].forEach(function(z){
+      var hornM = cyl(parent, 0.035, 0.05, 0.3, M.chrome, cbx + 0.1, FLOOR + CAR_H + 0.14, z, 8);
+      hornM.rotation.z = Math.PI / 2 - 0.25;
+    });
+    [-1, 1].forEach(function(s){
+      box(parent, CAR_L * 0.97, 0.2, 0.03, sm, cx, FLOOR + 0.32, s * (D * 0.47 + 0.012));
+      var plate = textPlate(cfg.label, 1.0, cfg.labelColor || "#22355E");
+      plate.position.set(cbx, FLOOR + 0.6, s * (D * 0.47 + 0.02));
+      if(s < 0) plate.rotation.y = Math.PI;
+      parent.add(plate);
+    });
+    makeHeadlights(parent, cx + CAR_L / 2 + 0.02, FLOOR + CAR_H * 0.32, [-0.45, 0.45]);
+    makeHeadlights(parent, cbx + CAR_L * 0.17 + 0.03, FLOOR + CAR_H - 0.12, [0]);
+    if(cfg.electric) makePantograph(parent, cbx, FLOOR + CAR_H + 0.07);
+    box(parent, 0.25, 0.3, 0.5, M.dark, cx + CAR_L / 2 + 0.08, 0.42, 0);
+    makeBogie(parent, cx - 1.05, gaugeHalf);
+    makeBogie(parent, cx + 1.05, gaugeHalf);
+  }
+
+  /* 組裝一列車（3 節）並回傳標註錨點 */
+  function buildTrain(id){
+    var cfg = LOOK[id] || LOOK.puyuma;
+    var g = new THREE.Group();
+    doorPanels = []; doorTarget = 0; doorAmount = 0;
+    var isLoco = (cfg.nose === "loco" || cfg.nose === "narrow");
+    var nCars = 3, stepLen = CAR_L + 0.18;
+    var totalLen = nCars * CAR_L + (nCars - 1) * 0.18;
+    var headX = totalLen / 2 - CAR_L / 2;
+    var midCx = headX - stepLen;
+    var tailCx = headX - 2 * stepLen;
+    var D = CAR_D * (cfg.widthScale || 1);
+    var noseLen = 0;
+    var anchors = [];
+    function anchor(text, x, y, z){
+      var o = new THREE.Object3D();
+      o.position.set(x, y, z);
+      g.add(o);
+      anchors.push({ text: text, obj: o });
+    }
+    if(isLoco){
+      makeLoco(g, headX, cfg);
+      for(var i = 1; i < nCars; i++){
+        makeCar(g, headX - i * stepLen, cfg, { coach: true, label: i === 1, labelColor: cfg.labelColor });
+      }
+      makeTail(g, tailCx, cfg, true);
+      anchor("駕駛室", headX - CAR_L * 0.31, FLOOR + CAR_H * 0.75, D * 0.5);
+      anchor("引擎室格柵", headX + CAR_L * 0.1, FLOOR + CAR_H * 0.35, D * 0.45);
+      if(cfg.electric) anchor("集電弓", headX - CAR_L * 0.31, FLOOR + CAR_H + 1.05, 0);
+      else anchor("排氣管", headX + CAR_L * 0.17, FLOOR + CAR_H * 0.75, 0);
+      anchor("車頂冷氣", midCx - 0.85, FLOOR + CAR_H + 0.35, 0.2);
+      anchor("轉向架", midCx + 1.05, 0.32, 0.55);
+      anchor("連結器", headX - CAR_L / 2 - 0.09, 0.5, 0.25);
+    } else {
+      for(var j = 0; j < nCars; j++){
+        makeCar(g, headX - j * stepLen, cfg, { animateDoors: j === 1, label: j < 2, labelColor: cfg.labelColor });
+      }
+      if(cfg.nose === "tilt" || cfg.nose === "power") noseLen = makeTiltNose(g, headX, cfg, cfg.nose === "power");
+      else if(cfg.nose === "bullet") noseLen = makeBulletNose(g, headX, cfg);
+      else makeFlatFront(g, headX, cfg);
+      makeTail(g, tailCx, cfg, false);
+      makePantograph(g, midCx, FLOOR + CAR_H + 0.14);
+      if(id !== "thsr") makePantograph(g, tailCx, FLOOR + CAR_H + 0.14);
+      [-0.28, 0.28].forEach(function(dz){ cyl(g, 0.045, 0.055, 0.16, M.ceramic, midCx + 0.9, FLOOR + CAR_H + 0.2, dz, 8); });
+      anchor("擋風玻璃", headX + CAR_L / 2 + noseLen * 0.55, FLOOR + CAR_H * 0.78, 0.3);
+      anchor("頭燈", headX + CAR_L / 2 + noseLen * 0.8, FLOOR + 0.55, 0.55);
+      anchor("客室車門", midCx + 0.3, FLOOR + 0.95, D / 2 + 0.05);
+      anchor("集電弓", midCx, FLOOR + CAR_H + 1.15, 0);
+      anchor("車頂冷氣", headX - 0.85, FLOOR + CAR_H + 0.35, 0.2);
+      anchor("轉向架", midCx + 1.05, 0.32, 0.55);
+      anchor("連結器", headX - CAR_L / 2 - 0.09, 0.5, 0.25);
+    }
+    for(var k = 0; k < nCars - 1; k++){
+      makeGangway(g, headX - CAR_L / 2 - 0.09 - k * stepLen, cfg);
+    }
+    metrics = { headFront: headX + CAR_L / 2 + noseLen, midCx: midCx };
+    return { group: g, anchors: anchors };
+  }
+
+  /* ---------- 零件標註 ---------- */
+  var annoLayer = document.getElementById("annoLayer");
+  var annoOn = false, annoPairs = [];
+  function buildAnnotations(anchors){
+    annoPairs = [];
+    if(!annoLayer) return;
+    annoLayer.textContent = "";
+    anchors.forEach(function(a){
+      var dot = document.createElement("span"); dot.className = "anno-dot";
+      var lab = document.createElement("span"); lab.className = "anno-label"; lab.textContent = a.text;
+      annoLayer.appendChild(dot); annoLayer.appendChild(lab);
+      annoPairs.push({ obj: a.obj, dot: dot, lab: lab });
+    });
+  }
+  var projV = new THREE.Vector3();
+  function updateAnnotations(){
+    if(!annoOn) return;
+    var w = view.clientWidth, h = view.clientHeight;
+    if(!w || !h) return;
+    annoPairs.forEach(function(p){
+      p.obj.getWorldPosition(projV);
+      projV.project(camera);
+      if(projV.z > 1 || projV.z < -1){ p.dot.style.display = "none"; p.lab.style.display = "none"; return; }
+      var x = (projV.x * 0.5 + 0.5) * w;
+      var y = (-projV.y * 0.5 + 0.5) * h;
+      p.dot.style.display = ""; p.lab.style.display = "";
+      p.dot.style.left = x + "px"; p.dot.style.top = y + "px";
+      p.lab.style.left = x + "px"; p.lab.style.top = y + "px";
+    });
+  }
+
+  /* ---------- 尺寸與首幀 ---------- */
+  function resize(){
+    var w = view.clientWidth, h = view.clientHeight;
+    if(!w || !h) return;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  if(window.ResizeObserver) new ResizeObserver(resize).observe(view);
+  window.addEventListener("resize", resize);
+  resize();
+
+  /* ---------- 列車切換與面板 ---------- */
+  var currentId = "puyuma";
+  var trainGroup = null;
+  var doorOpen = false;
+  var depart = { phase: "idle", v: 0 };
+
+  function setTrain(id){
+    var t = (typeof trainById === "function") ? trainById(id) : null;
+    if(!t) return;
+    currentId = id;
+    if(trainGroup){
+      scene.remove(trainGroup);
+      disposeTrain();
+    }
+    doorOpen = false;
+    var doorBtn = document.getElementById("stageDoor");
+    doorBtn.setAttribute("aria-pressed", "false");
+    doorBtn.textContent = "開門";
+    var built = buildTrain(id);
+    trainGroup = built.group;
+    trainGroup.position.set(0, 0.44, 0);
+    scene.add(trainGroup);
+    buildAnnotations(built.anchors);
+    depart.phase = "idle"; depart.v = 0;
+    document.getElementById("stageName").textContent = t.name;
+    document.getElementById("stageJp").textContent = t.jp;
+    document.getElementById("stageModel").textContent = t.model;
+    document.getElementById("stageSpecs").innerHTML =
+      '<span class="spec">最高速度 <b></b></span><span class="spec"><b></b></span><span class="spec">路線 <b></b></span><span class="spec">製造 <b></b></span>';
+    var bs = document.getElementById("stageSpecs").querySelectorAll("b");
+    bs[0].textContent = t.speed; bs[1].textContent = t.cars; bs[2].textContent = t.route; bs[3].textContent = t.maker;
+    var sel = document.getElementById("stageSelect");
+    if(sel.value !== id) sel.value = id;
+    /* 同步補畫一幀：即使迴圈正因離開視口而暫停，畫布也立即呈現新列車 */
+    try{ renderer.render(scene, camera); }catch(e){}
+  }
+  window.showTrain3D = function(id){ setTrain(id); };
+
+  var selEl = document.getElementById("stageSelect");
+  TRAINS.forEach(function(t){
+    var o = document.createElement("option");
+    o.value = t.id; o.textContent = t.name;
+    selEl.appendChild(o);
+  });
+  selEl.addEventListener("change", function(){ setTrain(selEl.value); });
+  function stepTrain(dir){
+    var idx = 0;
+    TRAINS.forEach(function(t, i){ if(t.id === currentId) idx = i; });
+    setTrain(TRAINS[(idx + dir + TRAINS.length) % TRAINS.length].id);
+  }
+  document.getElementById("stagePrev").addEventListener("click", function(){ stepTrain(-1); });
+  document.getElementById("stageNext").addEventListener("click", function(){ stepTrain(1); });
+
+  document.getElementById("stageDoor").addEventListener("click", function(){
+    doorOpen = !doorOpen;
+    this.setAttribute("aria-pressed", doorOpen ? "true" : "false");
+    this.textContent = doorOpen ? "關門" : "開門";
+    doorTarget = doorOpen ? 1 : 0;
+  });
+
+  var spinBtn = document.getElementById("stageSpin");
+  spinBtn.setAttribute("aria-pressed", controls.autoRotate ? "true" : "false");
+  spinBtn.addEventListener("click", function(){
+    controls.autoRotate = !controls.autoRotate;
+    this.setAttribute("aria-pressed", controls.autoRotate ? "true" : "false");
+  });
+
+  /* 特寫鏡頭：平滑飛移 */
+  var camTween = null;
+  function flyTo(px, py, pz, tx, ty, tz){
+    camTween = {
+      s: 0,
+      p0: camera.position.clone(), t0: controls.target.clone(),
+      p1: new THREE.Vector3(px, py, pz), t1: new THREE.Vector3(tx, ty, tz)
+    };
+    if(controls.autoRotate){
+      controls.autoRotate = false;
+      spinBtn.setAttribute("aria-pressed", "false");
+    }
+  }
+  controls.addEventListener("start", function(){ camTween = null; });
+  document.querySelectorAll(".view-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".view-btn").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+      btn.setAttribute("aria-pressed", "true");
+      var v = btn.dataset.view;
+      if(v === "front") flyTo(metrics.headFront + 5.4, 2.1, 5.4, metrics.headFront - 0.8, 1.5, 0);
+      else if(v === "side") flyTo(0.5, 1.7, 10.5, 0, 1.35, 0);
+      else if(v === "roof") flyTo(1.5, 10.8, 3.8, -0.5, 2.3, 0);
+      else if(v === "bogie") flyTo(metrics.midCx + 3.4, 0.85, 4.1, metrics.midCx + 0.6, 0.35, 0);
+      else flyTo(11.5, 5.6, 12.5, 0, 1.4, 0);
+    });
+  });
+
+  var annoBtn = document.getElementById("stageAnno");
+  if(annoBtn && annoLayer){
+    annoBtn.addEventListener("click", function(){
+      annoOn = !annoOn;
+      this.setAttribute("aria-pressed", annoOn ? "true" : "false");
+      annoLayer.classList.toggle("on", annoOn);
+      if(annoOn){ try{ renderer.render(scene, camera); }catch(e){} updateAnnotations(); }
+    });
+  }
+
+  /* 鳴笛（WebAudio，使用者手勢時建立） */
+  var audioCtx = null;
+  function horn(){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var now = audioCtx.currentTime;
+      [311.1, 370.0, 466.2].forEach(function(f){
+        var osc = audioCtx.createOscillator(), gn = audioCtx.createGain();
+        osc.type = "triangle"; osc.frequency.value = f;
+        gn.gain.setValueAtTime(0.0001, now);
+        gn.gain.exponentialRampToValueAtTime(0.12, now + 0.06);
+        gn.gain.setValueAtTime(0.12, now + 0.55);
+        gn.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+        osc.connect(gn); gn.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.9);
+      });
+    }catch(e){ /* 音訊不可用時靜默 */ }
+  }
+  document.getElementById("stageHorn").addEventListener("click", horn);
+
+  document.getElementById("stageGo").addEventListener("click", function(){
+    if(depart.phase !== "idle") return;
+    if(doorOpen) document.getElementById("stageDoor").click();
+    horn();
+    depart.phase = "out"; depart.v = 0;
+    if(typeof showToast === "function") showToast("出發進行！列車即將離開展示台");
+  });
+
+  /* ---------- 初始化：建立首列車並同步繪出首幀 ---------- */
+  setTrain("puyuma");
+  try{ renderer.render(scene, camera); }catch(e){}
+
+  /* ---------- 動畫迴圈（離開視口暫停繪製，首幀已保留在緩衝中） ---------- */
+  var stageVisible = true;
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(es){ stageVisible = es[0].isIntersecting; }, { rootMargin: "240px" }).observe(view);
+  }
+  var lastT = performance.now();
+  function animate(now){
+    requestAnimationFrame(animate);
+    var dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+    if(!stageVisible || document.hidden) return;
+    try{
+      if(doorPanels.length){
+        doorAmount += (doorTarget - doorAmount) * Math.min(1, dt * 7);
+        if(Math.abs(doorTarget - doorAmount) < 0.002) doorAmount = doorTarget;
+        var off = doorAmount * 0.34;
+        for(var i = 0; i < doorPanels.length; i++){
+          var p = doorPanels[i];
+          p.mesh.position.x = p.base + p.dir * off;
+        }
+      }
+      if(camTween){
+        camTween.s = Math.min(1, camTween.s + dt / 0.85);
+        var e = 1 - Math.pow(1 - camTween.s, 3);
+        camera.position.lerpVectors(camTween.p0, camTween.p1, e);
+        controls.target.lerpVectors(camTween.t0, camTween.t1, e);
+        if(camTween.s >= 1) camTween = null;
+      }
+      if(trainGroup && depart.phase !== "idle"){
+        if(depart.phase === "out"){
+          depart.v = Math.min(17, depart.v + 11 * dt);
+          trainGroup.position.x += depart.v * dt;
+          if(trainGroup.position.x > 60){ trainGroup.position.x = -60; depart.phase = "in"; }
+        } else {
+          var dist = -trainGroup.position.x;
+          depart.v = Math.max(2.4, Math.min(17, dist * 0.5));
+          trainGroup.position.x += depart.v * dt;
+          if(trainGroup.position.x >= 0){
+            trainGroup.position.x = 0; depart.phase = "idle"; depart.v = 0;
+            if(typeof showToast === "function") showToast("列車已回到展示台");
+          }
+        }
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      updateAnnotations();
+    }catch(err){ /* 單幀錯誤不中斷迴圈 */ }
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
