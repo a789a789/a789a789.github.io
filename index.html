@@ -679,6 +679,11 @@ button{font-family:inherit}
 .media-panel h3{font:200 30px var(--w8-font);margin:8px 0 0}
 .media-desc{color:var(--w8-mute);margin:0}
 .media-state{margin:0;font-size:13px;opacity:.85}
+.media-progress{display:flex;align-items:center;gap:10px;margin-top:8px}
+.media-progress input{flex:1;accent-color:var(--w8-accent);cursor:pointer}
+.media-progress span{font-size:13px;color:var(--w8-mute);min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.media-tileprog{height:3px;background:rgba(255,255,255,.35);margin:7px 4px 0}
+.media-tileprog i{display:block;height:100%;width:0;background:#fff}
 .media-ctrl{display:flex;gap:16px;align-items:center;margin-top:10px}
 .media-ctrl button{width:56px;height:56px;border-radius:50%;border:2px solid var(--w8-fg);background:none;color:var(--w8-fg);display:grid;place-items:center;cursor:pointer;padding:0}
 .media-ctrl button.big{width:74px;height:74px;background:var(--w8-accent);border-color:var(--w8-accent);color:#fff}
@@ -761,6 +766,7 @@ body{overflow:auto;background:var(--w8-bg)}
             <button type="button" data-mc="toggle" aria-label="播放或暫停"><span id="tilePlayIco"><i data-ico="play"></i></span><span id="tilePauseIco" style="display:none"><i data-ico="pause"></i></span></button>
             <button type="button" data-mc="next" aria-label="下一首"><i data-ico="nextTrack"></i></button>
           </div>
+          <div class="media-tileprog"><i id="mediaTileProg"></i></div>
           <div class="tile-name">媒體控制</div>
         </a>
       </div>
@@ -1009,6 +1015,11 @@ body{overflow:auto;background:var(--w8-bg)}
       <h3 id="mediaTrackName">深夜電台</h3>
       <p class="media-desc" id="mediaTrackDesc"></p>
       <p class="media-state" id="mediaState">已暫停</p>
+      <div class="media-progress">
+        <span id="mediaCur">0:00</span>
+        <input type="range" id="mediaSeek" min="0" max="1000" value="0" aria-label="播放進度">
+        <span id="mediaDur">0:16</span>
+      </div>
       <div class="media-ctrl">
         <button type="button" data-mc="prev" aria-label="上一首"><i data-ico="prev"></i></button>
         <button type="button" class="big" data-mc="toggle" aria-label="播放或暫停"><span id="panelPlayIco"><i data-ico="play"></i></span><span id="panelPauseIco" style="display:none"><i data-ico="pause"></i></span></button>
@@ -1020,7 +1031,7 @@ body{overflow:auto;background:var(--w8-bg)}
         <button type="button" class="media-track"><b>雨天窗邊</b><small>雨聲白噪音 · 放鬆</small></button>
         <button type="button" class="media-track"><b>像素漫步</b><small>8-bit 旋律 · 輕快</small></button>
       </div>
-      <p class="media-note">音樂由瀏覽器即時合成，不需下載檔案。播放時，手機鎖定畫面與通知列也會出現播放控制。</p>
+      <p class="media-note">音樂由瀏覽器即時合成，不需下載檔案。進度條可拖曳控制目前曲目的播放進度；播放時，手機鎖定畫面與通知列也會出現播放與進度控制。</p>
     </div>
   </div>
 </section>
@@ -2063,11 +2074,11 @@ wpMenu.querySelectorAll('[data-wm]').forEach(function(b){
 
 /* 媒體控制：WebAudio 即時合成音樂 */
 var TRACKS = [
-  {name:'深夜電台', desc:'緩慢的和弦墊音，適合夜班與專注', color:'#b91d47', kind:'pad'},
-  {name:'雨天窗邊', desc:'雨聲白噪音，幫助入睡與放鬆', color:'#2d89ef', kind:'rain'},
-  {name:'像素漫步', desc:'8-bit 旋律循環，輕快的像素節奏', color:'#99b433', kind:'chip'}
+  {name:'深夜電台', desc:'緩慢的和弦墊音，適合夜班與專注', color:'#b91d47', kind:'pad', dur:16},
+  {name:'雨天窗邊', desc:'雨聲白噪音，幫助入睡與放鬆', color:'#2d89ef', kind:'rain', dur:30},
+  {name:'像素漫步', desc:'8-bit 旋律循環，輕快的像素節奏', color:'#99b433', kind:'chip', dur:13.696}
 ];
-var media = {ctx:null, master:null, playing:false, track:0, vol:0.7, nodes:[], timers:[]};
+var media = {ctx:null, master:null, playing:false, track:0, vol:0.7, nodes:[], timers:[], offset:0, startedAt:0, scrubbing:false};
 try{ var savedM = JSON.parse(localStorage.getItem('w8-media') || '{}'); if(savedM.track >= 0 && savedM.track < TRACKS.length) media.track = savedM.track; if(savedM.vol >= 0 && savedM.vol <= 1) media.vol = savedM.vol; }catch(e){}
 function mediaSave(){ try{ localStorage.setItem('w8-media', JSON.stringify({track:media.track, vol:media.vol})); }catch(e){} }
 function mediaCtx(){
@@ -2108,14 +2119,14 @@ function padChord(ctx, freqs, t, dur){
   b.connect(bg); bg.connect(media.master); b.start(t); b.stop(t + dur + 0.1);
   media.nodes.push(b);
 }
-function startPad(ctx){
+function startPad(ctx, offset){
   var chords = [[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392],[164.81,246.94,293.66,369.99]];
-  var i = 0;
+  var i = Math.floor((offset || 0) / 4) % chords.length;
   function next(){ padChord(ctx, chords[i % chords.length], ctx.currentTime + 0.05, 4.4); i++; }
   next();
   media.timers.push(setInterval(next, 4000));
 }
-function startRain(ctx){
+function startRain(ctx, offset){
   var len = ctx.sampleRate * 2;
   var buf = ctx.createBuffer(1, len, ctx.sampleRate);
   var d = buf.getChannelData(0);
@@ -2127,13 +2138,13 @@ function startRain(ctx){
   var lg = ctx.createGain(); lg.gain.value = 0.05;
   lfo.connect(lg); lg.connect(g.gain);
   src.connect(flt); flt.connect(g); g.connect(media.master);
-  src.start(); lfo.start();
+  src.start(0, (offset || 0) % 2); lfo.start();
   media.nodes.push(src); media.nodes.push(lfo);
 }
-function startChip(ctx){
+function startChip(ctx, offset){
   var scale = [523.25,587.33,659.25,783.99,880,783.99,659.25,587.33,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
   var bass = [130.81,196,220,196];
-  var step = 0;
+  var step = Math.floor((offset || 0) / 0.214);
   function tick(){
     var t = ctx.currentTime + 0.03;
     var o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = scale[step % scale.length];
@@ -2153,25 +2164,57 @@ function startChip(ctx){
   tick();
   media.timers.push(setInterval(tick, 214));
 }
+function mediaDur(){ return TRACKS[media.track].dur; }
+function mediaPos(){
+  var d = mediaDur();
+  if(!media.playing || !media.ctx) return media.offset % d;
+  return (media.offset + media.ctx.currentTime - media.startedAt) % d;
+}
+function fmtTime(s){
+  s = Math.max(0, Math.floor(s));
+  return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+}
 function mediaPlay(){
   var ctx = mediaCtx(); if(!ctx) return;
   mediaStopNodes();
   var kind = TRACKS[media.track].kind;
-  if(kind === 'pad') startPad(ctx); else if(kind === 'rain') startRain(ctx); else startChip(ctx);
+  if(kind === 'pad') startPad(ctx, media.offset); else if(kind === 'rain') startRain(ctx, media.offset); else startChip(ctx, media.offset);
+  media.startedAt = ctx.currentTime;
   media.playing = true;
-  mediaUI(); mediaSession();
+  mediaUI(); mediaSession(); mediaProgress();
 }
 function mediaPause(){
+  media.offset = mediaPos();
   mediaStopNodes();
   media.playing = false;
-  mediaUI(); mediaSession();
+  mediaUI(); mediaSession(); mediaProgress();
 }
 function mediaToggle(){ if(media.playing) mediaPause(); else mediaPlay(); }
 function mediaStep(dir){
   media.track = (media.track + dir + TRACKS.length) % TRACKS.length;
+  media.offset = 0;
   mediaSave();
-  if(media.playing) mediaPlay(); else { mediaUI(); mediaSession(); }
+  if(media.playing) mediaPlay(); else { mediaUI(); mediaSession(); mediaProgress(); }
 }
+function mediaSeek(pos){
+  var d = mediaDur();
+  media.offset = ((pos % d) + d) % d;
+  if(media.playing) mediaPlay(); else mediaProgress();
+}
+function mediaProgress(){
+  var d = mediaDur(), pos = mediaPos(), ratio = d ? pos / d : 0;
+  var bar = document.getElementById('mediaTileProg'); if(bar) bar.style.width = (ratio * 100).toFixed(1) + '%';
+  var seek = document.getElementById('mediaSeek');
+  if(seek && !media.scrubbing) seek.value = Math.round(ratio * 1000);
+  var cur = document.getElementById('mediaCur'); if(cur) cur.textContent = fmtTime(pos);
+  var du = document.getElementById('mediaDur'); if(du) du.textContent = fmtTime(d);
+  var cap = document.getElementById('mediaTileTrack');
+  if(cap) cap.textContent = TRACKS[media.track].name + ' · ' + (media.playing ? '播放中' : '已暫停') + ' ' + fmtTime(pos) + '/' + fmtTime(d);
+  if('mediaSession' in navigator && navigator.mediaSession.setPositionState){
+    try{ navigator.mediaSession.setPositionState({duration:d, playbackRate:1, position:Math.min(pos, d)}); }catch(e){}
+  }
+}
+setInterval(mediaProgress, 250);
 function mediaSession(){
   if(!('mediaSession' in navigator)) return;
   try{
@@ -2181,6 +2224,9 @@ function mediaSession(){
     navigator.mediaSession.setActionHandler('pause', mediaPause);
     navigator.mediaSession.setActionHandler('previoustrack', function(){ mediaStep(-1); });
     navigator.mediaSession.setActionHandler('nexttrack', function(){ mediaStep(1); });
+    navigator.mediaSession.setActionHandler('seekto', function(e){ if(e.seekTime != null) mediaSeek(e.seekTime); });
+    navigator.mediaSession.setActionHandler('seekbackward', function(e){ mediaSeek(mediaPos() - (e.seekOffset || 10)); });
+    navigator.mediaSession.setActionHandler('seekforward', function(e){ mediaSeek(mediaPos() + (e.seekOffset || 10)); });
   }catch(e){}
 }
 function mediaUI(){
@@ -2206,15 +2252,28 @@ document.querySelectorAll('[data-mc]').forEach(function(b){
   });
 });
 document.querySelectorAll('.media-track').forEach(function(b, i){
-  b.addEventListener('click', function(){ media.track = i; mediaSave(); mediaPlay(); });
+  b.addEventListener('click', function(){ media.track = i; media.offset = 0; mediaSave(); mediaPlay(); });
 });
+var mediaSeekEl = document.getElementById('mediaSeek');
+if(mediaSeekEl){
+  mediaSeekEl.addEventListener('pointerdown', function(){ media.scrubbing = true; });
+  mediaSeekEl.addEventListener('input', function(){
+    var pos = mediaSeekEl.value / 1000 * mediaDur();
+    var cur = document.getElementById('mediaCur'); if(cur) cur.textContent = fmtTime(pos);
+    var bar = document.getElementById('mediaTileProg'); if(bar) bar.style.width = (mediaSeekEl.value / 10) + '%';
+  });
+  mediaSeekEl.addEventListener('change', function(){
+    media.scrubbing = false;
+    mediaSeek(mediaSeekEl.value / 1000 * mediaDur());
+  });
+}
 var mediaVolEl = document.getElementById('mediaVol');
 if(mediaVolEl) mediaVolEl.addEventListener('input', function(){
   media.vol = mediaVolEl.value / 100;
   if(media.master) media.master.gain.value = media.vol;
   mediaSave();
 });
-mediaUI();
+mediaUI(); mediaProgress();
 
 route();
 })();
