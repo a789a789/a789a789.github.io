@@ -388,9 +388,11 @@ button{font-family:inherit}
 .detail-body li{margin:4px 0}
 
 /* 搜尋與設定面板 */
-.side-panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:#1b1b1b;color:#fff;z-index:52;transform:translateX(105%);transition:transform .3s cubic-bezier(.1,.9,.2,1);padding:24px;overflow-y:auto;box-shadow:-6px 0 24px rgba(0,0,0,.4)}
+.side-panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:#1b1b1b;color:#fff;z-index:90;transform:translateX(105%);transition:transform .3s cubic-bezier(.1,.9,.2,1);padding:24px;overflow-y:auto;box-shadow:-6px 0 24px rgba(0,0,0,.4)}
 .side-panel.open{transform:none}
 .side-panel h3{font:200 28px var(--w8-font);margin:0 0 16px}
+.side-close{position:absolute;top:14px;right:16px;width:38px;height:38px;background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2}
+.side-close:hover{background:rgba(255,255,255,.14)}
 .side-panel .row{margin-bottom:22px}
 .side-panel .row>span{display:block;font-size:13px;opacity:.8;margin-bottom:8px}
 .dot-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -831,6 +833,7 @@ body{overflow:auto;background:var(--w8-bg)}
 
 <!-- 搜尋面板 -->
 <div class="side-panel" id="searchPanel">
+  <button class="side-close" aria-label="關閉搜尋">×</button>
   <h3>搜尋</h3>
   <input id="searchInput" type="search" placeholder="搜尋作品、服務、證照…" aria-label="搜尋">
   <div class="search-results" id="searchResults"></div>
@@ -838,6 +841,7 @@ body{overflow:auto;background:var(--w8-bg)}
 
 <!-- 設定面板 -->
 <div class="side-panel" id="settingsPanel">
+  <button class="side-close" aria-label="關閉設定">×</button>
   <h3>設定</h3>
   <div class="row"><span>主題</span>
     <div class="dot-row">
@@ -1412,6 +1416,9 @@ hub.addEventListener('scroll', function(){
     } else if(!on) b.classList.remove('on');
   });
 }, {passive:true});
+document.querySelectorAll('.side-close').forEach(function(b){
+  b.addEventListener('click', function(){ closeSides(); });
+});
 document.getElementById('searchBtn').addEventListener('click', function(){
   closeSides();
   searchPanel.classList.add('open');
