@@ -489,7 +489,7 @@ button{font-family:inherit}
 /* 手機：即時磚不翻轉，改由側邊滑入 */
 @keyframes w8s-slide{0%,38%{transform:none;opacity:1}50%,88%{transform:translateX(-100%);opacity:0}100%{transform:none;opacity:1}}
 @keyframes w8t-slide{0%,38%{transform:translateX(100%);opacity:0}50%,88%{transform:none;opacity:1}100%{transform:translateX(100%);opacity:0}}
-@media(max-width:700px){
+@media(max-aspect-ratio:3/5){
   .w8-live>div{animation-name:w8s-slide}
   .w8-live>div+div{animation-name:w8t-slide}
 }
@@ -511,7 +511,7 @@ button{font-family:inherit}
 .accent-dot:active,.bg-dot:active{transform:scale(1.35)}
 #searchInput:focus{animation:goal-glow 1.6s ease-in-out infinite}
 .w8-toast{animation:w8-toast-in .4s cubic-bezier(.2,1.3,.3,1) both}
-/* ===== Windows Phone 手機版（≤700px） ===== */
+/* ===== Windows Phone 手機版（寬高比 ≤ 3:5） ===== */
 #wpStatusBar{display:none}
 #wpPivot{display:none}
 .phone-only{display:none!important}
@@ -519,7 +519,7 @@ button{font-family:inherit}
 .lock-status span{display:inline-flex;gap:7px;align-items:center}
 .lock-status i{font-style:normal;font-size:20px;display:inline-flex}
 .lock-detail{margin-top:10px;font-size:15px;opacity:.92}
-@media(max-width:700px){
+@media(max-aspect-ratio:3/5){
   #wpStatusBar{display:flex;position:fixed;top:0;left:0;right:0;height:30px;z-index:70;background:rgba(0,0,0,.45);color:#fff;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}
   #wpStatusBar .wp-icons{display:flex;gap:10px;align-items:center}
   #wpStatusBar i{font-style:normal;font-size:16px;display:inline-flex}
@@ -623,7 +623,7 @@ button{font-family:inherit}
   #startAppbar{transform:translateY(106%);transition:transform .3s cubic-bezier(.1,.9,.2,1)}
   #startAppbar.show{transform:none}
 }
-@media(max-width:700px){
+@media(max-aspect-ratio:3/5){
   .w8-tile.tile-selected{animation:tile-wiggle .32s ease-in-out infinite}
   #wpArrow{display:grid;place-items:center;position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:44;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
   #wpArrow i{font-style:normal;display:inline-flex;font-size:17px}
@@ -641,7 +641,7 @@ button{font-family:inherit}
   #zoomGrid button{width:calc(50% - 7px);height:128px;font-size:21px}
   #tileCmdBar button{min-width:64px}
 }
-@media(max-width:400px){
+@media(max-aspect-ratio:1/2){
   #wpPivot{gap:14px}
   #wpPivot button{font-size:23px}
 }
@@ -1658,7 +1658,7 @@ hubGroups.forEach(function(g, i){
   wpPivot.appendChild(b);
   pivotBtns.push(b);
 });
-var phoneMQ = window.matchMedia('(max-width:700px)');
+var phoneMQ = window.matchMedia('(max-aspect-ratio: 3/5)');
 hub.addEventListener('scroll', function(){
   if(!phoneMQ.matches) return;
   var idx = Math.round(hub.scrollLeft/window.innerWidth);
@@ -1681,7 +1681,7 @@ document.getElementById('searchBtn').addEventListener('click', function(){
 });
 
 /* ===== 忠實還原：Win8 / WP8 行為 ===== */
-var isPhone = function(){ return window.matchMedia('(max-width:700px)').matches; };
+var isPhone = function(){ return window.matchMedia('(max-aspect-ratio: 3/5)').matches; };
 /* 磁貼個人化（大小／即時磚／釘選） */
 document.querySelectorAll('.hub-group').forEach(function(g, gi){
   g.querySelectorAll('.w8-tile').forEach(function(t, ti){ if(!t.dataset.tid) t.dataset.tid = 'g'+gi+'t'+ti; });
