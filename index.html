@@ -557,7 +557,7 @@ button{font-family:inherit}
   .w8-appbar button{min-width:54px}
 }
 /* ===== 忠實還原加強：Win8 / WP8 ===== */
-.start-head{position:relative}
+.start-head{position:relative;z-index:6!important}
 .user-tile{cursor:pointer}
 #userMenu{position:absolute;top:104px;right:44px;background:#1b1b1b;color:#fff;min-width:210px;z-index:60;display:none;box-shadow:0 8px 28px rgba(0,0,0,.45);padding:6px 0}
 #userMenu.open{display:block;animation:fade-slide .25s cubic-bezier(.1,.9,.2,1) both}
@@ -1119,7 +1119,14 @@ document.getElementById('allAppsBtn').addEventListener('click', function(){ loca
 var hub = document.getElementById('hub');
 hub.addEventListener('wheel', function(e){
   if(e.ctrlKey) return;
-  if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){ hub.scrollLeft += e.deltaY; e.preventDefault(); }
+  if(Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  var g = e.target.closest ? e.target.closest('.hub-group') : null;
+  if(g && g.scrollHeight > g.clientHeight + 1){
+    var canDown = e.deltaY > 0 && g.scrollTop + g.clientHeight < g.scrollHeight - 1;
+    var canUp = e.deltaY < 0 && g.scrollTop > 0;
+    if(canDown || canUp) return;
+  }
+  hub.scrollLeft += e.deltaY; e.preventDefault();
 }, {passive:false});
 var drag = null, dragged = false;
 hub.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, sl:hub.scrollLeft}; dragged = false; });
