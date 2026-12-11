@@ -530,7 +530,8 @@ button{font-family:inherit}
   .hub-group{flex:0 0 100vw;scroll-snap-align:start;overflow-y:auto;padding:6px 14px 22px;max-height:100%}
   .hub-group>h2{display:none}
   .hub-group .w8-tiles{grid-template-columns:repeat(4,1fr)!important;grid-auto-rows:calc((100vw - 52px)/4);width:100%}
-  .hub-group .w8-tile{background:var(--w8-accent)}
+  .hub-group .w8-tile{background:var(--w8-accent);height:100%;min-height:0}
+  .app-panel{overflow-x:hidden}
   #startWorks .w8-blue,#svcTiles .w8-blue{background:#2d89ef}
   #startWorks .w8-purple,#svcTiles .w8-purple{background:#7e3878}
   #startWorks .w8-teal,#svcTiles .w8-teal{background:#00aba9}
@@ -1025,7 +1026,7 @@ charms.querySelectorAll('[data-charm]').forEach(function(b){
 document.addEventListener('click', function(e){
   if(charms.classList.contains('open') && !charms.contains(e.target) && !document.getElementById('charmsBtn').contains(e.target)) setCharms(false);
   [searchPanel, settingsPanel].forEach(function(p){
-    if(p.classList.contains('open') && !p.contains(e.target) && !charms.contains(e.target) && !document.getElementById('personalizeBtn').contains(e.target)) p.classList.remove('open');
+    if(p.classList.contains('open') && !p.contains(e.target) && !charms.contains(e.target) && !document.getElementById('startAppbar').contains(e.target)) p.classList.remove('open');
   });
 });
 document.addEventListener('keydown', function(e){
