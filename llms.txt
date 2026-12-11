@@ -1,0 +1,46 @@
+# 張廷愷 Ting-Kai Chang｜測試／IT × AI 作品集
+
+> 池上人，現居台南。Garmin 產品測試實習出身、資訊工程背景，專注產品測試、自動化與 AI 應用。定位：懂測試現場，用 AI 與自動化做測試。
+
+網站：https://a789a789.github.io/
+
+## 關於
+
+- Garmin 暑期實習產品測試（2024 年 7–8 月）：HT／CT 測試、心率功能檢查、依 SOP 品質把關，接觸 Venu 3、Forerunner 165、Instinct 3 Solar 等產品。
+- 南臺科技大學資訊工程學系（2021–2025）；國立關山高工資料處理科畢業（2018–2021）。
+- 專長：產品測試、Python／PyTest 自動化測試、Raspberry Pi／ESP32 與 MQTT IoT 整合、HTML／CSS／JavaScript 網頁前端、AI 輔助開發、電腦維修組裝、文書排版與簡報。
+
+## 證照
+
+- 電腦軟體應用乙級
+- 電腦硬體裝修丙級
+- Google Analytics
+- 2027 年目標：iPAS AI 應用規劃師、電腦硬體裝修乙級、TOEIC 多益 600 分
+
+## 作品
+
+- [日系風台灣火車展示](https://a789a789.github.io/trains/)：13 款台灣列車互動圖鑑（普悠瑪 TEMU2000、太魯閣 TEMU1000、EMU3000、EMU900、台灣高鐵 700T、阿里山林業鐵路、E1000、EMU700、EMU800、EMU500、藍皮客車等），日系排版，手機可瀏覽。
+- [Windows8_UIKIT](https://github.com/a789a789/Windows8_UIKIT)：粉絲製作的 Windows 8 風格 UI Kit，HTML／CSS／JavaScript，開源。
+- 智慧租屋中控系統：Raspberry Pi 5＋ESP32＋MQTT 租屋智慧中控專題。
+- [布布 2D 互動介紹](https://muse.ai/s/bu-bu-2d-hu-dong-jie-shao-pp75wxlxexdxexdxr/mUscymxvhG8DzsP8IYzIpdq92Au18rDVK3sED83_-0M)：AI 助理互動頁，3D 場景與小遊戲，支援 PWA。
+- PyTest 自動化測試文件：Python／PyTest TDD 測試案例與文件實作。
+- 作品原始 Markdown 資料：https://github.com/a789a789/a789a789.github.io/tree/main/works
+
+## 接案服務
+
+服務範圍：台南永康、東區、北區、安南、新市、善化，週末接件。以下為起價（新台幣）：
+
+- 電腦組裝與維修：NT$800 起
+- 文書與排版：NT$300 起
+- 簡報設計：NT$500 起
+- 名片與海報：NT$500 起
+- 網頁前端／快速建站：NT$3,000 起
+- 網頁修改：NT$500 起
+
+## 聯絡
+
+- GitHub：https://github.com/a789a789
+- PRO360：https://www.pro360.com.tw/service/235185
+- Freelancer：https://www.freelancer.com/u/as753as753
+
+不公開電話，請透過上述平台訊息聯繫。
