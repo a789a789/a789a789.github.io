@@ -512,6 +512,15 @@ button{font-family:inherit}
 /* WP8 磁貼點按：不翻轉，僅按壓回饋後直接開啟 */
 .tile-press{animation:tile-press .13s ease both}
 @keyframes tile-press{0%{transform:scale(1)}40%{transform:scale(.94)}100%{transform:scale(1)}}
+/* Win8：App 不從側邊滑入，翻轉展開的磚本身成為 App 畫面，內容顯示在磚內 */
+.tile-veil{position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;pointer-events:none}
+.tile-veil i{font-size:96px;font-style:normal;display:inline-flex}
+.tile-veil b{font:200 40px var(--w8-font)}
+.tile-veil small{font-size:16px;opacity:.85}
+@media not all and (max-aspect-ratio:3/5){
+  .app-panel{transform:scale(.97);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s,visibility .3s}
+  .app-panel.open{transform:none;opacity:1}
+}
 .app-panel{transition:transform .42s cubic-bezier(.2,1.05,.3,1),visibility .42s}
 .app-panel.open .app-body{animation:fade-slide .45s .08s cubic-bezier(.1,.9,.2,1) both}
 .w8-pivot input:checked+label{transform:translateX(4px) scale(1.07)}
@@ -1144,10 +1153,52 @@ if(unlocked || location.hash) unlock(true);
 function closeApps(){
   document.querySelectorAll('.app-panel.open').forEach(function(p){ p.classList.remove('open'); });
 }
+var lastTile = null;
 function openPanel(id){
   closeApps();
   var p = document.getElementById(id);
-  if(p){ p.classList.add('open'); p.scrollTop = 0; animatePanel(p); }
+  if(p){
+    p.classList.add('open'); p.scrollTop = 0; animatePanel(p);
+    if(lastTile && p.id === lastTile.panelId && !isPhone()){
+      /* 磚面延續：翻轉展開的磚面淡出，App 內容在磚內顯現 */
+      var veil = document.createElement('div');
+      veil.className = 'tile-veil';
+      veil.style.background = lastTile.bg;
+      veil.innerHTML = '<i data-ico="'+lastTile.icon+'"></i><b>'+lastTile.name+'</b>'+(lastTile.desc?'<small>'+lastTile.desc+'</small>':'');
+      document.body.appendChild(veil);
+      if(window.Win8UI) Win8UI.hydrateIcons(veil);
+      if(veil.animate){
+        var vf = veil.animate([{opacity:1},{opacity:0}], {duration:340, delay:150, fill:'forwards'});
+        vf.onfinish = function(){ veil.remove(); };
+      } else veil.remove();
+    }
+  }
+}
+function closeToStart(){
+  var p = document.querySelector('.app-panel.open');
+  if(!p || isPhone() || !lastTile || p.id !== lastTile.panelId){ closeApps(); lastTile = null; return; }
+  /* 返回：App 畫面收回成磚，翻回正面落回開始畫面 */
+  var lt = lastTile; lastTile = null;
+  var wrap = document.createElement('div');
+  wrap.className = 'flip-launch';
+  wrap.style.left = '0px'; wrap.style.top = '0px';
+  wrap.style.width = window.innerWidth+'px'; wrap.style.height = window.innerHeight+'px';
+  wrap.innerHTML = '<div class="fl-card" style="transform:rotateY(180deg)">'
+    + '<div class="fl-face fl-front" style="background:'+lt.bg+'"><i data-ico="'+lt.icon+'"></i><span>'+lt.name+'</span></div>'
+    + '<div class="fl-face fl-back" style="background:'+lt.bg+'"><i data-ico="'+lt.icon+'"></i><b>'+lt.name+'</b>'+(lt.desc?'<small>'+lt.desc+'</small>':'')+'</div>'
+    + '</div>';
+  document.body.appendChild(wrap);
+  if(window.Win8UI) Win8UI.hydrateIcons(wrap);
+  p.classList.remove('open');
+  if(!wrap.animate){ wrap.remove(); return; }
+  wrap.animate([
+    {left:'0px', top:'0px', width:window.innerWidth+'px', height:window.innerHeight+'px'},
+    {left:lt.rect.left+'px', top:lt.rect.top+'px', width:lt.rect.width+'px', height:lt.rect.height+'px'}
+  ], {duration:440, easing:'cubic-bezier(.2,.8,.25,1)', fill:'forwards'});
+  var cardAnim = wrap.querySelector('.fl-card').animate([
+    {transform:'rotateY(180deg)'}, {transform:'rotateY(0deg)'}
+  ], {duration:440, easing:'cubic-bezier(.2,.8,.25,1)', fill:'forwards'});
+  cardAnim.onfinish = function(){ wrap.remove(); };
 }
 function animatePanel(p){
   var items = p.querySelectorAll('.work-card,.svc-card,.cert-card,.w8-list li,.panel,.contact-panel,.app-list button,.detail-hero,.detail-body');
@@ -1167,7 +1218,7 @@ function animatePanel(p){
 }
 function route(){
   var h = location.hash.replace('#','');
-  if(!h){ closeApps(); return; }
+  if(!h){ closeToStart(); return; }
   if(h.indexOf('work-') === 0){ openWork(h.slice(5)); return; }
   if(APPS.indexOf(h) >= 0){ openPanel('app-'+h); return; }
   closeApps();
@@ -1200,6 +1251,8 @@ function flipLaunch(tile, done){
   var icoEl = tile.querySelector('[data-ico]');
   var iconName = meta.icon || (icoEl ? icoEl.dataset.ico : 'win');
   var bg = getComputedStyle(tile).backgroundColor;
+  lastTile = tile.dataset.app ? {rect:r, bg:bg, name:name, desc:desc, icon:iconName, panelId:'app-'+tile.dataset.app}
+    : (tile.dataset.work ? {rect:r, bg:bg, name:name, desc:desc, icon:iconName, panelId:'app-work'} : null);
   var wrap = document.createElement('div');
   wrap.className = 'flip-launch';
   wrap.style.left = r.left+'px'; wrap.style.top = r.top+'px';
