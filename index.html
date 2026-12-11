@@ -533,7 +533,10 @@ button{font-family:inherit}
   .hub-group{flex:0 0 100vw;scroll-snap-align:start;overflow-y:auto;padding:6px 14px 22px;max-height:100%}
   .hub-group>h2{display:none}
   .hub-group .w8-tiles{grid-template-columns:repeat(4,1fr)!important;grid-auto-rows:calc((100vw - 52px)/4);width:100%}
-  .hub-group .w8-tile{background:var(--w8-accent);height:100%;min-height:0}
+  .hub-group .w8-tile{background:var(--w8-accent);height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center}
+  .hub-group .w8-tile>i{margin:auto}
+  .hub-group .w8-live>div{display:flex;flex-direction:column;justify-content:center}
+  .hub-group .w8-live>div>i{margin:auto}
   .app-panel{overflow-x:hidden}
   #startWorks .w8-blue,#svcTiles .w8-blue{background:#2d89ef}
   #startWorks .w8-purple,#svcTiles .w8-purple{background:#7e3878}
@@ -630,6 +633,34 @@ button{font-family:inherit}
   #zoomGrid button{width:calc(50% - 7px);height:128px;font-size:21px}
   #tileCmdBar button{min-width:64px}
 }
+@media(max-width:400px){
+  #wpPivot{gap:14px}
+  #wpPivot button{font-size:23px}
+}
+.app-head::before{content:'';position:absolute;left:0;right:0;top:-32px;height:32px;background:var(--w8-bg)}
+/* 媒體控制 */
+.media-mini{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.media-mini button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(0,0,0,.16);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.media-mini button:active{transform:scale(.92)}
+.media-mini i{font-size:15px!important}
+.media-panel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 18px}
+.media-art{width:176px;height:176px;display:grid;place-items:center;color:#fff;background:#b91d47;transition:background .3s}
+.media-art i{font-size:82px}
+.media-panel h3{font:200 30px var(--w8-font);margin:8px 0 0}
+.media-desc{color:var(--w8-mute);margin:0}
+.media-state{margin:0;font-size:13px;opacity:.85}
+.media-ctrl{display:flex;gap:16px;align-items:center;margin-top:10px}
+.media-ctrl button{width:56px;height:56px;border-radius:50%;border:2px solid var(--w8-fg);background:none;color:var(--w8-fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.media-ctrl button.big{width:74px;height:74px;background:var(--w8-accent);border-color:var(--w8-accent);color:#fff}
+.media-ctrl i{font-size:22px}
+.media-ctrl .big i{font-size:28px}
+.media-vol{display:flex;align-items:center;gap:10px;margin-top:8px;width:min(320px,80%)}
+.media-vol input{flex:1;accent-color:var(--w8-accent)}
+.media-list{display:flex;flex-direction:column;gap:8px;width:min(420px,100%);margin-top:14px}
+.media-track{display:flex;justify-content:space-between;align-items:center;background:var(--w8-surface);border:2px solid transparent;color:var(--w8-fg);padding:12px 14px;cursor:pointer;font:inherit;text-align:left}
+.media-track small{color:var(--w8-mute)}
+.media-track.on{border-color:var(--w8-accent)}
+.media-note{color:var(--w8-mute);font-size:13px;max-width:460px}
 </style>
 <noscript><style>
 #lockScreen,#startScreen,#startAppbar,.w8-charms,.w8-charm-clock,.side-panel{display:none!important}
@@ -692,6 +723,16 @@ body{overflow:auto;background:var(--w8-bg)}
         </a>
         <a class="w8-tile w8-md w8-orange" href="#certs" data-app="certs"><div class="tile-num" data-count="600">600</div><div class="tile-cap">2027 TOEIC 目標分<br>往 700 分邁進</div></a>
         <a class="w8-tile w8-md w8-magenta" href="#contact" data-app="contact"><i data-ico="mail"></i><div class="tile-name">聯絡我</div></a>
+        <a class="w8-tile w8-md w8-red" href="#media" data-app="media">
+          <i data-ico="music"></i>
+          <div class="tile-cap" id="mediaTileTrack" style="text-align:center">深夜電台 · 已暫停</div>
+          <div class="media-mini">
+            <button type="button" data-mc="prev" aria-label="上一首"><i data-ico="prev"></i></button>
+            <button type="button" data-mc="toggle" aria-label="播放或暫停"><span id="tilePlayIco"><i data-ico="play"></i></span><span id="tilePauseIco" style="display:none"><i data-ico="pause"></i></span></button>
+            <button type="button" data-mc="next" aria-label="下一首"><i data-ico="nextTrack"></i></button>
+          </div>
+          <div class="tile-name">媒體控制</div>
+        </a>
       </div>
     </div>
 
@@ -929,6 +970,31 @@ body{overflow:auto;background:var(--w8-bg)}
   </div>
 </section>
 
+<!-- 媒體控制 -->
+<section class="app-panel" id="app-media" aria-label="媒體控制">
+  <div class="app-head"><button class="app-back" data-back aria-label="返回開始畫面"><i data-ico="back"></i></button><h2>媒體控制</h2></div>
+  <div class="app-body">
+    <div class="panel media-panel">
+      <div class="media-art" id="mediaArt"><i data-ico="music"></i></div>
+      <h3 id="mediaTrackName">深夜電台</h3>
+      <p class="media-desc" id="mediaTrackDesc"></p>
+      <p class="media-state" id="mediaState">已暫停</p>
+      <div class="media-ctrl">
+        <button type="button" data-mc="prev" aria-label="上一首"><i data-ico="prev"></i></button>
+        <button type="button" class="big" data-mc="toggle" aria-label="播放或暫停"><span id="panelPlayIco"><i data-ico="play"></i></span><span id="panelPauseIco" style="display:none"><i data-ico="pause"></i></span></button>
+        <button type="button" data-mc="next" aria-label="下一首"><i data-ico="nextTrack"></i></button>
+      </div>
+      <div class="media-vol"><i data-ico="vol"></i><input type="range" id="mediaVol" min="0" max="100" value="70" aria-label="音量"></div>
+      <div class="media-list">
+        <button type="button" class="media-track"><b>深夜電台</b><small>和弦墊音 · 專注</small></button>
+        <button type="button" class="media-track"><b>雨天窗邊</b><small>雨聲白噪音 · 放鬆</small></button>
+        <button type="button" class="media-track"><b>像素漫步</b><small>8-bit 旋律 · 輕快</small></button>
+      </div>
+      <p class="media-note">音樂由瀏覽器即時合成，不需下載檔案。播放時，手機鎖定畫面與通知列也會出現播放控制。</p>
+    </div>
+  </div>
+</section>
+
 <!-- 所有應用程式 -->
 <section class="app-panel" id="app-allapps" aria-label="所有應用程式">
   <div class="app-head"><button class="app-back" data-back aria-label="返回開始畫面"><i data-ico="back"></i></button><h2>所有應用程式</h2></div>
@@ -998,7 +1064,7 @@ body{overflow:auto;background:var(--w8-bg)}
 <script>
 (function(){
 'use strict';
-var APPS = ['about','projects','experience','certs','services','faq','contact','allapps'];
+var APPS = ['about','projects','experience','certs','services','faq','contact','media','allapps'];
 var APP_META = {
   about:{name:'關於我', icon:'user', color:'w8-blue', desc:'專長與技能'},
   projects:{name:'作品展示', icon:'box', color:'w8-purple', desc:'全部作品'},
@@ -1006,7 +1072,8 @@ var APP_META = {
   certs:{name:'證照與進修', icon:'shield', color:'w8-green', desc:'證照與 2027 目標'},
   services:{name:'接案服務', icon:'store', color:'w8-orange', desc:'服務與起價'},
   faq:{name:'常見問題', icon:'chat', color:'w8-purple', desc:'專長、證照、接案'},
-  contact:{name:'聯絡我', icon:'mail', color:'w8-magenta', desc:'GitHub 與接案平台'}
+  contact:{name:'聯絡我', icon:'mail', color:'w8-magenta', desc:'GitHub 與接案平台'},
+  media:{name:'媒體控制', icon:'music', color:'w8-red', desc:'播放即時合成音樂'}
 };
 var WORKS = [];
 var COLORS = ['w8-blue','w8-purple','w8-teal','w8-magenta','w8-green','w8-orange','w8-red','w8-lime'];
@@ -1045,13 +1112,12 @@ function unlock(instant){
   if(!instant && notifyOn) setTimeout(function(){ if(window.Win8UI) Win8UI.pushToast('歡迎來到張廷愷作品集', '點磁貼開啟應用程式，右下角 Charms 可搜尋與設定。', 'w8-blue'); }, 500);
   startEntrance();
 }
+lock.addEventListener('click', function(){ unlock(false); });
+lock.addEventListener('pointerdown', function(){ unlock(false); });
+window.addEventListener('keydown', function(){ unlock(false); });
+window.addEventListener('wheel', function(){ unlock(false); }, {passive:true});
+window.addEventListener('touchstart', function(){ unlock(false); }, {passive:true});
 if(unlocked || location.hash) unlock(true);
-else {
-  lock.addEventListener('click', function(){ unlock(false); });
-  window.addEventListener('keydown', function(){ unlock(false); }, {once:true});
-  window.addEventListener('wheel', function(){ unlock(false); }, {once:true, passive:true});
-  window.addEventListener('touchstart', function(){ unlock(false); }, {once:true, passive:true});
-}
 
 /* 應用程式路由 */
 function closeApps(){
@@ -1881,6 +1947,161 @@ wpMenu.querySelectorAll('[data-wm]').forEach(function(b){
     }
   });
 });
+
+/* 媒體控制：WebAudio 即時合成音樂 */
+var TRACKS = [
+  {name:'深夜電台', desc:'緩慢的和弦墊音，適合夜班與專注', color:'#b91d47', kind:'pad'},
+  {name:'雨天窗邊', desc:'雨聲白噪音，幫助入睡與放鬆', color:'#2d89ef', kind:'rain'},
+  {name:'像素漫步', desc:'8-bit 旋律循環，輕快的像素節奏', color:'#99b433', kind:'chip'}
+];
+var media = {ctx:null, master:null, playing:false, track:0, vol:0.7, nodes:[], timers:[]};
+try{ var savedM = JSON.parse(localStorage.getItem('w8-media') || '{}'); if(savedM.track >= 0 && savedM.track < TRACKS.length) media.track = savedM.track; if(savedM.vol >= 0 && savedM.vol <= 1) media.vol = savedM.vol; }catch(e){}
+function mediaSave(){ try{ localStorage.setItem('w8-media', JSON.stringify({track:media.track, vol:media.vol})); }catch(e){} }
+function mediaCtx(){
+  if(!media.ctx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    media.ctx = new AC();
+    media.master = media.ctx.createGain();
+    media.master.gain.value = media.vol;
+    media.master.connect(media.ctx.destination);
+  }
+  if(media.ctx.state === 'suspended') media.ctx.resume();
+  return media.ctx;
+}
+function mediaStopNodes(){
+  media.timers.forEach(function(t){ clearInterval(t); }); media.timers = [];
+  media.nodes.forEach(function(n){ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+  media.nodes = [];
+}
+function padChord(ctx, freqs, t, dur){
+  freqs.forEach(function(f){
+    var o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 1.4);
+    g.gain.setValueAtTime(0.05, t + dur - 1.4);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    var flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 900;
+    o.connect(flt); flt.connect(g); g.connect(media.master);
+    o.start(t); o.stop(t + dur + 0.1);
+    media.nodes.push(o);
+  });
+  var b = ctx.createOscillator(); b.type = 'sine'; b.frequency.value = freqs[0] / 2;
+  var bg = ctx.createGain();
+  bg.gain.setValueAtTime(0, t);
+  bg.gain.linearRampToValueAtTime(0.06, t + 1.2);
+  bg.gain.linearRampToValueAtTime(0, t + dur);
+  b.connect(bg); bg.connect(media.master); b.start(t); b.stop(t + dur + 0.1);
+  media.nodes.push(b);
+}
+function startPad(ctx){
+  var chords = [[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392],[164.81,246.94,293.66,369.99]];
+  var i = 0;
+  function next(){ padChord(ctx, chords[i % chords.length], ctx.currentTime + 0.05, 4.4); i++; }
+  next();
+  media.timers.push(setInterval(next, 4000));
+}
+function startRain(ctx){
+  var len = ctx.sampleRate * 2;
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  var flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 1100;
+  var g = ctx.createGain(); g.gain.value = 0.16;
+  var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+  var lg = ctx.createGain(); lg.gain.value = 0.05;
+  lfo.connect(lg); lg.connect(g.gain);
+  src.connect(flt); flt.connect(g); g.connect(media.master);
+  src.start(); lfo.start();
+  media.nodes.push(src); media.nodes.push(lfo);
+}
+function startChip(ctx){
+  var scale = [523.25,587.33,659.25,783.99,880,783.99,659.25,587.33,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+  var bass = [130.81,196,220,196];
+  var step = 0;
+  function tick(){
+    var t = ctx.currentTime + 0.03;
+    var o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = scale[step % scale.length];
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.045, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g); g.connect(media.master); o.start(t); o.stop(t + 0.2);
+    if(step % 4 === 0){
+      var b = ctx.createOscillator(); b.type = 'triangle'; b.frequency.value = bass[(step / 4) % bass.length];
+      var bg = ctx.createGain();
+      bg.gain.setValueAtTime(0.07, t);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+      b.connect(bg); bg.connect(media.master); b.start(t); b.stop(t + 0.42);
+    }
+    step++;
+  }
+  tick();
+  media.timers.push(setInterval(tick, 214));
+}
+function mediaPlay(){
+  var ctx = mediaCtx(); if(!ctx) return;
+  mediaStopNodes();
+  var kind = TRACKS[media.track].kind;
+  if(kind === 'pad') startPad(ctx); else if(kind === 'rain') startRain(ctx); else startChip(ctx);
+  media.playing = true;
+  mediaUI(); mediaSession();
+}
+function mediaPause(){
+  mediaStopNodes();
+  media.playing = false;
+  mediaUI(); mediaSession();
+}
+function mediaToggle(){ if(media.playing) mediaPause(); else mediaPlay(); }
+function mediaStep(dir){
+  media.track = (media.track + dir + TRACKS.length) % TRACKS.length;
+  mediaSave();
+  if(media.playing) mediaPlay(); else { mediaUI(); mediaSession(); }
+}
+function mediaSession(){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    navigator.mediaSession.metadata = new MediaMetadata({title:TRACKS[media.track].name, artist:'張廷愷作品集 · 即時合成音樂', album:'媒體控制'});
+    navigator.mediaSession.playbackState = media.playing ? 'playing' : 'paused';
+    navigator.mediaSession.setActionHandler('play', mediaPlay);
+    navigator.mediaSession.setActionHandler('pause', mediaPause);
+    navigator.mediaSession.setActionHandler('previoustrack', function(){ mediaStep(-1); });
+    navigator.mediaSession.setActionHandler('nexttrack', function(){ mediaStep(1); });
+  }catch(e){}
+}
+function mediaUI(){
+  var t = TRACKS[media.track];
+  var state = media.playing ? '播放中' : '已暫停';
+  var cap = document.getElementById('mediaTileTrack'); if(cap) cap.textContent = t.name + ' · ' + state;
+  ['tilePlayIco','panelPlayIco'].forEach(function(id){ var el = document.getElementById(id); if(el) el.style.display = media.playing ? 'none' : ''; });
+  ['tilePauseIco','panelPauseIco'].forEach(function(id){ var el = document.getElementById(id); if(el) el.style.display = media.playing ? '' : 'none'; });
+  var nm = document.getElementById('mediaTrackName'); if(nm) nm.textContent = t.name;
+  var ds = document.getElementById('mediaTrackDesc'); if(ds) ds.textContent = t.desc;
+  var st = document.getElementById('mediaState'); if(st) st.textContent = state;
+  var art = document.getElementById('mediaArt'); if(art) art.style.background = t.color;
+  document.querySelectorAll('.media-track').forEach(function(b, i){ b.classList.toggle('on', i === media.track); });
+  var vol = document.getElementById('mediaVol'); if(vol) vol.value = Math.round(media.vol * 100);
+}
+document.querySelectorAll('[data-mc]').forEach(function(b){
+  b.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    var k = b.dataset.mc;
+    if(k === 'toggle') mediaToggle();
+    else if(k === 'next') mediaStep(1);
+    else if(k === 'prev') mediaStep(-1);
+  });
+});
+document.querySelectorAll('.media-track').forEach(function(b, i){
+  b.addEventListener('click', function(){ media.track = i; mediaSave(); mediaPlay(); });
+});
+var mediaVolEl = document.getElementById('mediaVol');
+if(mediaVolEl) mediaVolEl.addEventListener('input', function(){
+  media.vol = mediaVolEl.value / 100;
+  if(media.master) media.master.gain.value = media.vol;
+  mediaSave();
+});
+mediaUI();
 
 route();
 })();
