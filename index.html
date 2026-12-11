@@ -587,6 +587,15 @@ button{font-family:inherit}
 .scope-row button.on{background:var(--w8-accent)}
 .app-snap{margin-left:auto}
 .app-panel.snapped{left:auto;width:min(390px,100vw);box-shadow:-10px 0 34px rgba(0,0,0,.45)}
+.app-panel.snapped .app-body{padding:18px 16px 50px}
+.app-panel.snapped .app-head h2{font-size:30px}
+.app-panel.snapped [class*="grid"]{grid-template-columns:1fr!important}
+.hub{scrollbar-width:none}
+.hub::-webkit-scrollbar{display:none}
+.hub-group{overflow-y:auto;max-height:100%;scrollbar-width:none}
+.hub-group::-webkit-scrollbar{display:none}
+.letter-head{scroll-margin-top:100px}
+#letterGrid{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--w8-bg);z-index:8;padding:110px 18px 18px;align-content:start;margin:0}
 .letter-head{display:flex;align-items:center;gap:14px;margin:20px 0 8px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
 .letter-head b{display:grid;place-items:center;width:46px;height:46px;background:var(--w8-accent);color:#fff;font:300 22px var(--w8-font)}
 .letter-head span{font:200 24px var(--w8-font)}
@@ -1620,7 +1629,7 @@ function selectTile(t){
   cmdBar.classList.add('open');
 }
 function deselectTile(){
-  if(selectedTile) selectedTile.classList.remove('tile-selected');
+  if(selectedTile){ selectedTile.classList.remove('tile-selected'); if(selectedTile.blur) selectedTile.blur(); }
   selectedTile = null;
   cmdBar.classList.remove('open');
 }
@@ -1631,15 +1640,22 @@ document.getElementById('startScreen').addEventListener('contextmenu', function(
   if(t) selectTile(t);
   else if(!isPhone()) document.getElementById('startAppbar').classList.toggle('show');
 });
-var lpTimer = null;
+var lpTimer = null, lpStart = null, suppressClick = false;
 document.getElementById('startScreen').addEventListener('pointerdown', function(e){
   var t = e.target.closest ? e.target.closest('.w8-tile') : null;
   if(!t) return;
-  lpTimer = setTimeout(function(){ selectTile(t); }, 550);
+  lpStart = {x:e.clientX, y:e.clientY};
+  lpTimer = setTimeout(function(){ suppressClick = true; selectTile(t); }, 550);
 });
-['pointerup','pointermove','pointercancel'].forEach(function(ev){
+document.getElementById('startScreen').addEventListener('pointermove', function(e){
+  if(lpTimer && lpStart && Math.hypot(e.clientX-lpStart.x, e.clientY-lpStart.y) > 10){ clearTimeout(lpTimer); lpTimer = null; }
+});
+['pointerup','pointercancel'].forEach(function(ev){
   document.getElementById('startScreen').addEventListener(ev, function(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } });
 });
+document.getElementById('startScreen').addEventListener('click', function(e){
+  if(suppressClick){ e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+}, true);
 document.getElementById('startScreen').addEventListener('click', function(e){
   if(selectedTile && !(e.target.closest && e.target.closest('.w8-tile'))) deselectTile();
 }, true);
@@ -1713,6 +1729,8 @@ userMenu.querySelectorAll('[data-um]').forEach(function(b){
     else if(k === 'lock'){
       location.hash = '';
       try{ sessionStorage.removeItem('w8-unlocked'); }catch(e){}
+      lock.style.display = '';
+      void lock.offsetWidth;
       lock.classList.remove('gone');
     }
   });
@@ -1763,6 +1781,7 @@ var switcher = document.getElementById('appSwitcher');
 var _openPanel = openPanel;
 openPanel = function(id){
   deselectTile();
+  switcher.classList.remove('show');
   _openPanel(id);
   var key = id.replace('app-','');
   var meta = APP_META[key];
@@ -1781,8 +1800,14 @@ function showSwitcher(){
     b.addEventListener('click', function(){ switcher.classList.remove('show'); location.hash = b.dataset.sw; });
   });
   switcher.classList.add('show');
+  clearTimeout(switcher._t);
+  switcher._t = setTimeout(function(){ switcher.classList.remove('show'); }, 2600);
 }
+switcher.addEventListener('mouseenter', function(){ clearTimeout(switcher._t); });
 switcher.addEventListener('mouseleave', function(){ switcher.classList.remove('show'); });
+document.addEventListener('click', function(e){
+  if(switcher.classList.contains('show') && !switcher.contains(e.target)) switcher.classList.remove('show');
+});
 /* Snap 檢視 */
 document.querySelectorAll('.app-panel .app-head').forEach(function(h){
   var b = document.createElement('button');
