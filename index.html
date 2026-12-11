@@ -548,8 +548,9 @@ button{font-family:inherit}
   #startWorks .w8-lime,#svcTiles .w8-lime{background:#99b433}
   .start-foot{display:none}
   #hubProgress{margin:0 16px}
-  .app-panel{padding-top:30px}
-  .app-head{top:30px}
+  .app-panel{top:30px;height:calc(100% - 30px)}
+  .app-head{top:0;box-shadow:0 8px 16px rgba(0,0,0,.28)}
+  #mediaTile{background:#b91d47;padding-bottom:32px}
   .app-head h2{font-size:32px}
   #lockScreen{padding:26px 22px 54px}
   .lock-status{display:flex;gap:22px;margin-top:18px;font-size:17px;align-items:center}
@@ -637,8 +638,8 @@ button{font-family:inherit}
   #wpPivot{gap:14px}
   #wpPivot button{font-size:23px}
 }
-.app-head::before{content:'';position:absolute;left:0;right:0;top:-32px;height:32px;background:var(--w8-bg)}
 /* 媒體控制 */
+#mediaTile{padding-bottom:30px}
 .media-mini{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .media-mini button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(0,0,0,.16);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .media-mini button:active{transform:scale(.92)}
@@ -723,7 +724,7 @@ body{overflow:auto;background:var(--w8-bg)}
         </a>
         <a class="w8-tile w8-md w8-orange" href="#certs" data-app="certs"><div class="tile-num" data-count="600">600</div><div class="tile-cap">2027 TOEIC 目標分<br>往 700 分邁進</div></a>
         <a class="w8-tile w8-md w8-magenta" href="#contact" data-app="contact"><i data-ico="mail"></i><div class="tile-name">聯絡我</div></a>
-        <a class="w8-tile w8-md w8-red" href="#media" data-app="media">
+        <a class="w8-tile w8-md w8-red" id="mediaTile" href="#media" data-app="media">
           <i data-ico="music"></i>
           <div class="tile-cap" id="mediaTileTrack" style="text-align:center">深夜電台 · 已暫停</div>
           <div class="media-mini">
