@@ -5,8 +5,13 @@
 ## 內容
 
 - `index.html` — 作品集首頁（關於、作品、經歷、證照、接案服務、聯絡方式）
-- `trains/index.html` — 日系風台灣火車展示（互動圖鑑子頁）
+- `works/` — 作品資料夾：首頁「作品展示」會讀取這裡的 `.md` 檔自動產生卡片，格式與新增方式見 `works/README.md`
+- `trains/index.html` — 日系風台灣火車展示（互動圖鑑子頁），程式與圖片在 `trains/assets/`
 - `.nojekyll` — 停用 Jekyll，直接發布靜態檔案
+
+## 新增作品
+
+在 `works/` 新增一個 `.md` 檔，並把檔名加進 `works/index.json` 的 `files` 清單，推送後首頁就會自動出現新卡片。
 
 ## 定位
 

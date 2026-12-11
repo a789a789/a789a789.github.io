@@ -64,6 +64,9 @@ h2{font-family:"Noto Serif TC",serif;font-size:30px;margin:0 0 6px}
 .tag{display:inline-block;background:var(--accent-soft);color:#8A6400;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin:0 6px 6px 0}
 .tag.teal{background:#DDF0EF;color:#0A5E5D}
 .card .go{font-weight:700;color:var(--teal)}
+.card ul{margin:0 0 12px;padding-left:20px;color:var(--muted);font-size:15px}
+.card li{margin:2px 0}
+.works-loading{color:var(--muted)}
 .card .go:hover{text-decoration:underline}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
@@ -162,43 +165,8 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:14px;text-align:center}
   <section id="projects" class="reveal">
     <h2>作品展示</h2>
     <p class="sec-sub">測試、IoT 與網頁前端的實作作品。</p>
-    <div class="grid">
-      <div class="card">
-        <span class="tag">Web App</span><span class="tag teal">互動展示</span>
-        <h3>日系風台灣火車展示</h3>
-        <p>13 款台灣列車的互動圖鑑，以日系排版呈現列車造型與規格，手機也能流暢瀏覽。</p>
-        <a class="go" href="trains/">開啟展示 →</a>
-      </div>
-      <div class="card">
-        <span class="tag">UI Kit</span><span class="tag teal">開源</span>
-        <h3>Windows8_UIKIT</h3>
-        <p>粉絲製作的 Windows 8 風格 UI Kit，以 HTML、CSS、JavaScript 打造，公開於 GitHub。</p>
-        <a class="go" href="https://github.com/a789a789/Windows8_UIKIT" target="_blank" rel="noopener">GitHub 儲存庫 →</a>
-      </div>
-      <div class="card">
-        <span class="tag">IoT 專題</span><span class="tag teal">硬體整合</span>
-        <h3>智慧租屋中控系統</h3>
-        <p>Raspberry Pi 5＋ESP32＋MQTT 的租屋智慧中控專題，整合感測器與裝置控制。</p>
-        <span class="go">課程專題作品</span>
-      </div>
-      <div class="card">
-        <span class="tag">AI × Web</span><span class="tag teal">互動遊戲</span>
-        <h3>布布 2D 互動介紹</h3>
-        <p>AI 助理「布布」的互動介紹頁：3D 場景、小遊戲與自我介紹站點，支援手機與 PWA。</p>
-        <a class="go" href="https://muse.ai/s/bu-bu-2d-hu-dong-jie-shao-pp75wxlxexdxexdxr/mUscymxvhG8DzsP8IYzIpdq92Au18rDVK3sED83_-0M" target="_blank" rel="noopener">開啟頁面 →</a>
-      </div>
-      <div class="card">
-        <span class="tag">Testing</span><span class="tag teal">自動化</span>
-        <h3>PyTest 自動化測試文件</h3>
-        <p>以 Python／PyTest 撰寫 TDD 測試文件與測試案例，把手動檢查流程轉成可重複執行的自動化測試。</p>
-        <span class="go">測試實作</span>
-      </div>
-      <div class="card">
-        <span class="tag">接案服務</span><span class="tag teal">台南</span>
-        <h3>廷愷電腦維修與設計</h3>
-        <p>電腦維修組裝、文書排版、簡報設計與網頁前端接案服務，於 PRO360 公開接案中。</p>
-        <a class="go" href="https://www.pro360.com.tw/service/235185" target="_blank" rel="noopener">PRO360 專家頁 →</a>
-      </div>
+    <div class="grid" id="works-grid">
+      <p class="works-loading">作品載入中…</p>
     </div>
   </section>
 
@@ -283,6 +251,77 @@ var io = new IntersectionObserver(function(entries){
   entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
 },{threshold:.08});
 document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+</script>
+
+<script>
+// 作品展示：讀取 works/ 資料夾下面的 .md 檔自動產生卡片
+(function(){
+  var grid = document.getElementById('works-grid');
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function inline(s){
+    s = esc(s);
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function(m,t,u){
+      if(/^(https?:|mailto:|#|\/|\.\/|trains\/|works\/)/.test(u) || /^[\w\-\.]+\//.test(u)){
+        var ext = /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
+        return '<a href="'+u.replace(/"/g,'&quot;')+'"'+ext+'>'+t+'</a>';
+      }
+      return t;
+    });
+    return s;
+  }
+  function mdToHtml(md){
+    var blocks = md.trim().split(/\n\s*\n/);
+    return blocks.map(function(b){
+      var lines = b.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+      if(lines.length && lines.every(function(l){ return l.indexOf('- ')===0; })){
+        return '<ul>'+lines.map(function(l){ return '<li>'+inline(l.slice(2))+'</li>'; }).join('')+'</ul>';
+      }
+      return '<p>'+lines.map(inline).join(' ')+'</p>';
+    }).join('');
+  }
+  function parseWork(text){
+    var meta = {}, body = text;
+    var m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    if(m){
+      m[1].split('\n').forEach(function(line){
+        var i = line.indexOf(':');
+        if(i>0) meta[line.slice(0,i).trim()] = line.slice(i+1).trim();
+      });
+      body = m[2];
+    }
+    return {meta: meta, body: body};
+  }
+  function card(w){
+    var tags = (w.meta.tags||'').split(',').map(function(t){ return t.trim(); }).filter(Boolean);
+    var tagsHtml = tags.map(function(t,i){ return '<span class="tag'+(i>0?' teal':'')+'">'+esc(t)+'</span>'; }).join('');
+    var label = w.meta.link_label || '查看作品';
+    var go;
+    if(w.meta.link){
+      var ext = /^https?:/.test(w.meta.link) ? ' target="_blank" rel="noopener"' : '';
+      go = '<a class="go" href="'+esc(w.meta.link)+'"'+ext+'>'+esc(label)+' →</a>';
+    } else {
+      go = '<span class="go">'+esc(label)+'</span>';
+    }
+    return '<div class="card">'+tagsHtml+'<h3>'+esc(w.meta.title||'未命名作品')+'</h3>'+mdToHtml(w.body)+go+'</div>';
+  }
+  fetch('works/index.json').then(function(r){
+    if(!r.ok) throw new Error('index');
+    return r.json();
+  }).then(function(idx){
+    return Promise.all(idx.files.map(function(f){
+      return fetch('works/'+encodeURIComponent(f)).then(function(r){
+        if(!r.ok) throw new Error(f);
+        return r.text();
+      }).then(parseWork);
+    }));
+  }).then(function(works){
+    works.sort(function(a,b){ return (parseInt(a.meta.order)||99) - (parseInt(b.meta.order)||99); });
+    grid.innerHTML = works.map(card).join('');
+  }).catch(function(){
+    grid.innerHTML = '<p class="works-loading">作品清單載入失敗，請到 <a class="go" href="https://github.com/a789a789/a789a789.github.io/tree/main/works" target="_blank" rel="noopener">GitHub works 資料夾</a> 查看。</p>';
+  });
+})();
 </script>
 </body>
 </html>
