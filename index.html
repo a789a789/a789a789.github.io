@@ -594,8 +594,9 @@ button{font-family:inherit}
 .hub::-webkit-scrollbar{display:none}
 .hub-group{overflow-y:auto;max-height:100%;scrollbar-width:none}
 .hub-group::-webkit-scrollbar{display:none}
-.letter-head{scroll-margin-top:100px}
-#letterGrid{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--w8-bg);z-index:8;padding:110px 18px 18px;align-content:start;margin:0}
+.letter-head{scroll-margin-top:140px}
+#letterGrid{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--w8-bg);z-index:55;padding:110px 18px 18px;align-content:start;margin:0}
+#hubProgress{display:none}
 .letter-head{display:flex;align-items:center;gap:14px;margin:20px 0 8px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
 .letter-head b{display:grid;place-items:center;width:46px;height:46px;background:var(--w8-accent);color:#fff;font:300 22px var(--w8-font)}
 .letter-head span{font:200 24px var(--w8-font)}
@@ -751,6 +752,9 @@ body{overflow:auto;background:var(--w8-bg)}
     </div>
   </div>
 </div>
+
+<!-- 字母跳轉格（所有應用程式） -->
+<div id="letterGrid" aria-label="字母跳轉"></div>
 
 <!-- 磁貼指令列（右鍵／長按磁貼） -->
 <div id="tileCmdBar">
@@ -928,7 +932,6 @@ body{overflow:auto;background:var(--w8-bg)}
   <div class="app-body">
     <p class="sec-sub">本站全部應用程式與作品，一覽開啟。</p>
     <div class="app-list" id="allAppsList"></div>
-    <div id="letterGrid" aria-label="字母跳轉"></div>
   </div>
 </section>
 
@@ -1627,11 +1630,13 @@ function selectTile(t){
   document.getElementById('cmdLive').style.display = t.dataset.liveable ? '' : 'none';
   document.getElementById('cmdLive').lastChild.textContent = t.classList.contains('w8-live') ? '關閉即時磚' : '開啟即時磚';
   cmdBar.classList.add('open');
+  document.getElementById('startAppbar').style.visibility = 'hidden';
 }
 function deselectTile(){
   if(selectedTile){ selectedTile.classList.remove('tile-selected'); if(selectedTile.blur) selectedTile.blur(); }
   selectedTile = null;
   cmdBar.classList.remove('open');
+  document.getElementById('startAppbar').style.visibility = '';
 }
 document.querySelectorAll('#startScreen .w8-tile').forEach(function(){});
 document.getElementById('startScreen').addEventListener('contextmenu', function(e){
