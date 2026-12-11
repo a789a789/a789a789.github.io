@@ -3,6 +3,7 @@ title: 日系風台灣火車展示
 tags: Web App, 互動展示
 link: trains/
 link_label: 開啟展示
+icon: map
 order: 1
 ---
 

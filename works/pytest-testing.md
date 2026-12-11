@@ -2,6 +2,7 @@
 title: PyTest 自動化測試文件
 tags: Testing, 自動化
 link_label: 測試實作
+icon: check
 order: 5
 ---
 

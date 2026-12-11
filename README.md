@@ -22,3 +22,7 @@
 - GitHub：https://github.com/a789a789
 - PRO360：https://www.pro360.com.tw/service/235185
 - Freelancer：https://www.freelancer.com/u/as753as753
+
+## 設計
+
+本站首頁以 [Windows8_UIKIT](https://github.com/a789a789/Windows8_UIKIT) 建置：Metro 磁貼、KPI 卡、Pivot 分頁與 Charms 側欄，支援深色／淺色與主題色切換。作品展示讀取 `works/` 資料夾的 Markdown 自動產生磁貼。

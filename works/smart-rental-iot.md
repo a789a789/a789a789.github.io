@@ -2,6 +2,7 @@
 title: 智慧租屋中控系統
 tags: IoT 專題, 硬體整合
 link_label: 課程專題作品
+icon: device
 order: 3
 ---
 

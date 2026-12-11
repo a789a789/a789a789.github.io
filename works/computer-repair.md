@@ -3,6 +3,7 @@ title: 廷愷電腦維修與設計
 tags: 接案服務, 台南
 link: https://www.pro360.com.tw/service/235185
 link_label: PRO360 專家頁
+icon: settings
 order: 6
 ---
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,8 +15,8 @@
 <link rel="canonical" href="https://a789a789.github.io/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="張廷愷 Ting-Kai Chang">
-<meta name="keywords" content="張廷愷, 產品測試, 自動化測試, PyTest, Garmin 測試, ESP32, MQTT, IoT, 網頁前端, AI 應用, 電腦維修, 台南">
-<meta name="theme-color" content="#FFF8EC">
+<meta name="keywords" content="張廷愷, 產品測試, 自動化測試, PyTest, Garmin 測試, ESP32, MQTT, IoT, 網頁前端, AI 應用, 電腦維修, 台南, Windows8 UI Kit, Metro">
+<meta name="theme-color" content="#141414">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="張廷愷｜測試／IT × AI 作品集">
 <meta name="twitter:description" content="懂測試現場，用 AI 與自動化做測試。Garmin 產品測試 × 資訊工程 × AI 應用，作品與接案服務一覽。">
@@ -268,159 +268,182 @@
 <link rel="icon" href="https://avatars.githubusercontent.com/u/112914974?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/win8-ui.css">
+<script>
+// 還原主題與主題色，避免閃爍
+try{
+  var t = localStorage.getItem('w8-theme'); if(t) document.documentElement.dataset.theme = t;
+  var a = localStorage.getItem('w8-accent'); if(a) document.documentElement.style.setProperty('--w8-accent', a);
+}catch(e){}
+</script>
 <style>
-:root{
-  --bg:#FFF8EC; --card:#FFFFFF; --ink:#26221A; --muted:#6E6656;
-  --accent:#E9A800; --accent-soft:#FBEFC4; --teal:#0E7C7B; --line:#EFE3C8;
-  --dark:#221E16; --radius:18px;
-}
+/* 本站版面（基於 Windows8_UIKIT） */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
-a{color:inherit;text-decoration:none}
-img{max-width:100%}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;z-index:10;background:rgba(255,248,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;flex-wrap:wrap}
-.brand{font-weight:900;font-size:18px}
-.brand span{color:var(--accent)}
-.nav-links{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
-.nav-links a{color:var(--muted);font-weight:500}
-.nav-links a:hover{color:var(--ink)}
-.hero{padding:64px 0 40px}
-.hero-grid{display:grid;grid-template-columns:1.4fr .8fr;gap:36px;align-items:center}
-.eyebrow{display:inline-block;background:var(--accent-soft);color:#8A6400;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;letter-spacing:.06em}
-h1{font-family:"Noto Serif TC",serif;font-size:clamp(34px,6vw,56px);line-height:1.2;margin:16px 0 10px}
-h1 .hl{background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
-.tagline{font-size:clamp(18px,3vw,24px);font-weight:700;margin:0 0 12px}
-.lead{color:var(--muted);font-size:17px;max-width:36em;margin:0 0 24px}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:11px 22px;border-radius:999px;font-weight:700;border:2px solid var(--ink);transition:.15s}
-.btn.primary{background:var(--ink);color:#FFF8EC}
-.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
-.btn.ghost:hover{background:var(--accent-soft)}
-.avatar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center;box-shadow:0 10px 30px rgba(90,70,10,.08)}
-.avatar-card img{width:150px;height:150px;border-radius:50%;border:4px solid var(--accent-soft)}
-.avatar-card .name{font-weight:900;font-size:20px;margin-top:12px}
-.avatar-card .sub{color:var(--muted);font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0 8px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center}
-.stat b{display:block;font-size:26px;font-weight:900;color:var(--teal)}
-.stat span{color:var(--muted);font-size:14px}
-section{padding:48px 0 8px}
-h2{font-family:"Noto Serif TC",serif;font-size:30px;margin:0 0 6px}
-.sec-sub{color:var(--muted);margin:0 0 22px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 6px 20px rgba(90,70,10,.05)}
-.card h3{margin:0 0 8px;font-size:19px}
-.card p{color:var(--muted);margin:0 0 12px;font-size:15px}
-.tag{display:inline-block;background:var(--accent-soft);color:#8A6400;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin:0 6px 6px 0}
-.tag.teal{background:#DDF0EF;color:#0A5E5D}
-.card .go{font-weight:700;color:var(--teal)}
-.card ul{margin:0 0 12px;padding-left:20px;color:var(--muted);font-size:15px}
-.card li{margin:2px 0}
-.works-loading{color:var(--muted)}
-.card .go:hover{text-decoration:underline}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
-.cert b{font-size:18px}
-.cert .lvl{color:var(--teal);font-weight:700}
-.timeline{border-left:3px solid var(--accent-soft);margin-left:6px;padding-left:22px}
-.tl-item{position:relative;padding-bottom:22px}
-.tl-item::before{content:"";position:absolute;left:-30px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
-.tl-item .when{color:var(--teal);font-weight:700;font-size:14px}
-.tl-item h3{margin:2px 0 4px;font-size:18px}
-.tl-item p{color:var(--muted);margin:0;font-size:15px}
-.price{font-weight:900;color:var(--teal);font-size:18px}
-.contact{background:var(--dark);color:#FFF3D6;border-radius:24px;padding:36px 28px;margin:48px 0 0;text-align:center}
-.contact h2{color:#FFF3D6}
-.contact p{color:#D8CBA8}
-.contact .btn{border-color:#FFF3D6;color:#FFF3D6}
-.contact .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--ink)}
-footer{padding:28px 0 40px;color:var(--muted);font-size:14px;text-align:center}
-.reveal{opacity:0;transform:translateY(14px);transition:.5s ease}
-.reveal.in{opacity:1;transform:none}
-@media(max-width:820px){
-  .hero-grid{grid-template-columns:1fr}
-  .grid,.grid2{grid-template-columns:1fr}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .hero{padding-top:40px}
+body{margin:0;background:var(--w8-bg);color:var(--w8-fg);font-family:var(--w8-font);line-height:1.65}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.w8-navbar{position:sticky;top:0;z-index:40;align-items:stretch}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding-right:6px}
+.brand img{width:44px;height:44px;display:block}
+.brand .bn{font-weight:700;font-size:16px;line-height:1.15;color:#fff}
+.brand .bs{font-size:11px;color:#bdbdbd;letter-spacing:.08em}
+.nav-spacer{flex:1 0 12px}
+.hero{padding:44px 0 10px}
+.hero .w8-h1{font-size:clamp(34px,6vw,58px)}
+.hero .accent{color:var(--w8-accent)}
+.eyebrow{display:inline-block;margin-bottom:14px}
+.lead{color:var(--w8-mute);font-size:17px;max-width:42em;margin:14px 0 20px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+section{padding:40px 0 6px}
+.sec-sub{color:var(--w8-mute);margin:6px 0 20px}
+.start-label{font:300 20px var(--w8-font);margin:22px 0 10px;color:var(--w8-mute)}
+.tile-name{position:absolute;left:10px;bottom:8px;font-size:13px;pointer-events:none}
+.tile-sub{font-size:12px;opacity:.92}
+.accent-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.accent-row span{color:var(--w8-mute);font-size:13px;margin-right:4px}
+.accent-dot{width:26px;height:26px;border:2px solid transparent;cursor:pointer;padding:0}
+.accent-dot:hover{border-color:var(--w8-fg)}
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.panel{background:var(--w8-surface);border-left:5px solid var(--w8-accent);padding:20px 22px}
+.panel p{margin:0 0 12px}
+.panel p:last-child{margin-bottom:0}
+.tags-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.work-tile{grid-column:span 8;grid-row:span 4;padding:16px 18px;display:flex;flex-direction:column;cursor:default}
+.work-tile:hover{outline:3px solid rgba(255,255,255,.55);outline-offset:-3px}
+.work-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.work-head i{font-size:30px}
+.work-head h3{margin:0;font:300 24px/1.2 var(--w8-font)}
+.work-tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.work-tags .w8-tag{background:rgba(255,255,255,.22);font-size:12px;padding:2px 8px}
+.work-body{font-size:14.5px;opacity:.96}
+.work-body p{margin:0 0 8px}
+.work-body ul{margin:0;padding-left:18px}
+.work-body li{margin:2px 0}
+.work-foot{margin-top:auto;padding-top:12px}
+.work-go{display:inline-flex;align-items:center;gap:6px;border:2px solid rgba(255,255,255,.85);color:#fff;padding:5px 14px;font-size:14px;text-decoration:none;transition:background .15s,color .15s}
+.work-go:hover{background:#fff;color:#111}
+.work-go.static{border-color:rgba(255,255,255,.4)}
+.works-loading{color:var(--w8-mute);grid-column:1/-1}
+.cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cert-card{background:var(--w8-surface);padding:16px 18px;border-left:5px solid #00a300}
+.cert-card.goal{border-left-color:var(--w8-accent)}
+.cert-card b{font:300 22px/1.25 var(--w8-font);display:block}
+.cert-card .lvl{color:var(--w8-mute);font-size:13px;margin:2px 0 8px}
+.cert-card p{margin:0;color:var(--w8-mute);font-size:14px}
+.svc-tile{grid-column:span 5;grid-row:span 3;padding:14px 16px;display:flex;flex-direction:column;cursor:default}
+.svc-tile i{font-size:26px;margin-bottom:6px}
+.svc-tile h3{margin:0 0 4px;font:300 21px/1.25 var(--w8-font)}
+.svc-tile p{margin:0;font-size:13.5px;opacity:.94}
+.svc-price{margin-top:auto;font:200 30px/1 var(--w8-font)}
+.svc-price small{font-size:13px;opacity:.9}
+.contact-panel{background:var(--w8-surface);border-top:5px solid var(--w8-accent);padding:30px 24px;text-align:center;margin-top:14px}
+.contact-btns{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.contact-btns a{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;font-size:13px;color:var(--w8-fg)}
+.contact-btns i{width:52px;height:52px;border:2px solid var(--w8-fg);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;transition:background .15s,border-color .15s,transform .18s}
+.contact-btns a:hover i{background:var(--w8-accent);border-color:var(--w8-accent);color:#fff;transform:scale(1.08)}
+footer{margin-top:44px}
+footer .w8-appbar a{color:#fff;text-decoration:none;font-size:13px}
+footer .w8-appbar a:hover{text-decoration:underline}
+.reveal{opacity:0}
+.reveal.in{animation:w8-enter-up .4s cubic-bezier(.1,.9,.2,1) both}
+.w8-charm-clock{position:fixed;left:24px;bottom:24px;z-index:49;display:none;flex-direction:column;color:#fff;background:rgba(17,17,17,.88);padding:12px 18px}
+.w8-charm-clock .ct{font:200 44px/1 var(--w8-font)}
+.w8-charm-clock .cd{font-size:14px;opacity:.9}
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr}
+  .cert-grid{grid-template-columns:1fr}
+  .work-tile{grid-column:1/-1;grid-row:auto;min-height:236px}
+  .svc-tile{grid-column:1/-1;grid-row:auto;min-height:150px}
+  .w8-navbar button{flex-basis:96px}
 }
 </style>
+<script src="assets/win8-ui.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <nav>
-      <div class="brand">張廷愷<span>.</span></div>
-      <div class="nav-links">
-        <a href="#about">關於</a>
-        <a href="#projects">作品</a>
-        <a href="#experience">經歷</a>
-        <a href="#certs">證照</a>
-        <a href="#services">服務</a>
-        <a href="#faq">常見問題</a>
-        <a href="#contact">聯絡</a>
-      </div>
-    </nav>
+
+<header class="w8-navbar" id="navbar">
+  <div class="brand">
+    <img src="https://avatars.githubusercontent.com/u/112914974?v=4" alt="張廷愷 GitHub 頭像" width="44" height="44">
+    <div><div class="bn">張廷愷</div><div class="bs">TESTING · IT × AI</div></div>
   </div>
+  <button data-nav="about"><i data-ico="user"></i><span>關於</span></button>
+  <button data-nav="projects"><i data-ico="box"></i><span>作品</span></button>
+  <button data-nav="experience"><i data-ico="doc"></i><span>經歷</span></button>
+  <button data-nav="certs"><i data-ico="shield"></i><span>證照</span></button>
+  <button data-nav="services"><i data-ico="store"></i><span>服務</span></button>
+  <button data-nav="faq"><i data-ico="chat"></i><span>常見問題</span></button>
+  <button data-nav="contact"><i data-ico="mail"></i><span>聯絡</span></button>
+  <div class="nav-spacer"></div>
+  <button id="themeBtn" title="切換深色／淺色"><i data-ico="sun"></i><span>主題</span></button>
+  <button id="charmsBtn" title="開啟 Charms 側欄"><i data-ico="menu"></i><span>Charms</span></button>
 </header>
 
 <main class="wrap">
   <div class="hero">
-    <div class="hero-grid">
-      <div>
-        <span class="eyebrow">TESTING / IT × AI</span>
-        <h1>懂測試現場，<br>用 <span class="hl">AI 與自動化</span>做測試</h1>
-        <p class="tagline">張廷愷 Ting-Kai Chang</p>
-        <p class="lead">池上人，現居台南。Garmin 產品測試實習出身，資訊工程背景。專注產品測試、自動化與 AI 應用，也喜歡把硬體、IoT 和網頁前端接在一起，做出真的能用的東西。</p>
-        <div class="btns">
-          <a class="btn primary" href="#projects">看作品</a>
-          <a class="btn ghost" href="https://github.com/a789a789" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn ghost" href="#contact">聯絡我</a>
-        </div>
-      </div>
-      <div class="avatar-card">
-        <img src="https://avatars.githubusercontent.com/u/112914974?v=4" alt="張廷愷 GitHub 頭像" width="150" height="150">
-        <div class="name">張廷愷</div>
-        <div class="sub">產品測試 · IT · AI 應用<br>台南，台灣</div>
-      </div>
+    <span class="w8-tag eyebrow">TESTING / IT × AI</span>
+    <h1 class="w8-h1">懂測試現場，<br>用 <span class="accent">AI 與自動化</span>做測試</h1>
+    <p class="lead">張廷愷 Ting-Kai Chang，池上人，現居台南。Garmin 產品測試實習出身，資訊工程背景。專注產品測試、自動化與 AI 應用，也喜歡把硬體、IoT 和網頁前端接在一起，做出真的能用的東西。本站以我自己開發的 Windows8_UIKIT 建置。</p>
+    <div class="hero-btns">
+      <a class="w8-btn w8-primary" href="#projects"><i data-ico="box"></i>看作品</a>
+      <a class="w8-btn" href="https://github.com/a789a789" target="_blank" rel="noopener"><i data-ico="globe"></i>GitHub</a>
+      <a class="w8-btn" href="#contact"><i data-ico="mail"></i>聯絡我</a>
     </div>
-    <div class="stats">
-      <div class="stat"><b>3</b><span>張專業證照</span></div>
-      <div class="stat"><b>Garmin</b><span>產品測試實習</span></div>
-      <div class="stat"><b>6+</b><span>公開作品與專題</span></div>
-      <div class="stat"><b>2027</b><span>iPAS AI · TOEIC 600 目標</span></div>
+
+    <div class="w8-bi-kpis">
+      <div class="w8-bi-kpi"><small>專業證照</small><div class="w8-bi-kpi-val">3</div><div class="w8-bi-kpi-bot"><span>軟體乙級 · 硬體丙級 · Google Analytics</span></div></div>
+      <div class="w8-bi-kpi"><small>Garmin 產品測試實習</small><div class="w8-bi-kpi-val">HT/CT</div><div class="w8-bi-kpi-bot"><span>Venu 3 · Forerunner 165 · Instinct 3 Solar</span></div></div>
+      <div class="w8-bi-kpi"><small>公開作品與專題</small><div class="w8-bi-kpi-val">6+</div><div class="w8-bi-kpi-bot"><span>測試 · IoT · 網頁前端</span></div></div>
+      <div class="w8-bi-kpi"><small>2027 目標</small><div class="w8-bi-kpi-val">600</div><div class="w8-bi-kpi-bot"><span>TOEIC 目標分 · iPAS AI · 硬體乙級</span></div></div>
     </div>
+
+    <div class="start-label">開始畫面</div>
+    <div class="w8-tiles" id="startTiles">
+      <a class="w8-tile w8-wide w8-live w8-blue" href="#about">
+        <div><i data-ico="user"></i><div class="tile-name">關於我</div></div>
+        <div><div class="tile-sub" style="font-size:15px">2027 目標<br>iPAS AI · 硬體乙級 · TOEIC 600</div><div class="tile-name">進修計畫</div></div>
+      </a>
+      <a class="w8-tile w8-wide" href="trains/"><i data-ico="map"></i><span class="w8-tile-badge">13</span><div class="tile-name">日系風台灣火車展示</div></a>
+      <a class="w8-tile w8-md w8-purple" href="https://github.com/a789a789/Windows8_UIKIT" target="_blank" rel="noopener"><i data-ico="win"></i><div class="tile-name">Windows8_UIKIT</div></a>
+      <a class="w8-tile w8-md w8-teal" href="#projects"><i data-ico="device"></i><div class="tile-name">IoT 智慧中控</div></a>
+      <a class="w8-tile w8-md w8-magenta" href="https://muse.ai/s/bu-bu-2d-hu-dong-jie-shao-pp75wxlxexdxexdxr/mUscymxvhG8DzsP8IYzIpdq92Au18rDVK3sED83_-0M" target="_blank" rel="noopener"><i data-ico="chat"></i><div class="tile-name">布布互動頁</div></a>
+      <a class="w8-tile w8-md w8-green" href="#projects"><i data-ico="check"></i><div class="tile-name">PyTest 測試</div></a>
+      <a class="w8-tile w8-md w8-orange" href="#services"><i data-ico="settings"></i><div class="tile-name">電腦維修接案</div></a>
+      <a class="w8-tile w8-sm w8-red" href="https://github.com/a789a789" target="_blank" rel="noopener" title="GitHub"><i data-ico="globe"></i></a>
+      <a class="w8-tile w8-sm w8-lime" href="https://www.pro360.com.tw/service/235185" target="_blank" rel="noopener" title="PRO360 接案"><i data-ico="store"></i></a>
+    </div>
+    <div class="accent-row" id="accentRow"><span>主題色</span></div>
   </div>
 
   <section id="about" class="reveal">
-    <h2>關於我</h2>
+    <h2 class="w8-h2">關於我</h2>
     <p class="sec-sub">從測試現場出發，往自動化與 AI 走。</p>
-    <div class="card">
-      <p style="color:var(--ink);font-size:16px">我在 Garmin 實習時做產品測試：HT／CT 測試、心率功能檢查，照 SOP 一步步把關品質，接觸過 Venu 3、Forerunner 165、Instinct 3 Solar 等產品。這段經驗讓我很清楚「測試」不是按按鈕，而是把問題找對、把證據留好。</p>
-      <p style="color:var(--ink);font-size:16px;margin-bottom:0">課堂專題做過 Raspberry Pi 5＋ESP32＋MQTT 的智慧租屋中控，也寫 Python／PyTest 的 TDD 測試文件。現在的定位是把測試經驗、IT 技能和 AI 工具結合起來：用自動化減少重複檢查，用 AI 輔助設計測試案例與整理數據。</p>
-    </div>
-    <h3 style="margin:26px 0 12px">技能</h3>
-    <div class="chips">
-      <span class="chip">產品測試 HT／CT</span>
-      <span class="chip">SOP 品質檢查</span>
-      <span class="chip">Python／PyTest</span>
-      <span class="chip">TDD 測試文件</span>
-      <span class="chip">Raspberry Pi／ESP32</span>
-      <span class="chip">MQTT／IoT 整合</span>
-      <span class="chip">HTML／CSS／JavaScript</span>
-      <span class="chip">AI 輔助開發</span>
-      <span class="chip">電腦維修與組裝</span>
-      <span class="chip">文書排版與簡報</span>
+    <div class="about-grid">
+      <div class="panel">
+        <p>我在 Garmin 實習時做產品測試：HT／CT 測試、心率功能檢查，照 SOP 一步步把關品質，接觸過 Venu 3、Forerunner 165、Instinct 3 Solar 等產品。這段經驗讓我很清楚「測試」不是按按鈕，而是把問題找對、把證據留好。</p>
+        <p>課堂專題做過 Raspberry Pi 5＋ESP32＋MQTT 的智慧租屋中控，也寫 Python／PyTest 的 TDD 測試文件。現在的定位是把測試經驗、IT 技能和 AI 工具結合起來：用自動化減少重複檢查，用 AI 輔助設計測試案例與整理數據。</p>
+        <div class="tags-row">
+          <span class="w8-tag">產品測試 HT／CT</span><span class="w8-tag w8-teal">SOP 品質檢查</span><span class="w8-tag w8-green">Python／PyTest</span><span class="w8-tag w8-purple">TDD 測試文件</span><span class="w8-tag w8-orange">Raspberry Pi／ESP32</span><span class="w8-tag w8-magenta">MQTT／IoT 整合</span><span class="w8-tag w8-blue">HTML／CSS／JavaScript</span><span class="w8-tag w8-red">AI 輔助開發</span><span class="w8-tag w8-lime">電腦維修與組裝</span><span class="w8-tag w8-teal">文書排版與簡報</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 14px;font:300 22px var(--w8-font)">專長領域</h3>
+        <div class="w8-stack-list">
+          <div class="w8-stack-row"><div class="w8-stack-hd"><span>產品測試與品質把關</span><span>Garmin 現場經驗</span></div><div class="w8-stack-bar"><i style="width:92%;background:#2d89ef"></i></div></div>
+          <div class="w8-stack-row"><div class="w8-stack-hd"><span>電腦維修與組裝</span><span>接案實作</span></div><div class="w8-stack-bar"><i style="width:85%;background:#da532c"></i></div></div>
+          <div class="w8-stack-row"><div class="w8-stack-hd"><span>Python／PyTest 自動化</span><span>TDD 測試文件</span></div><div class="w8-stack-bar"><i style="width:80%;background:#00a300"></i></div></div>
+          <div class="w8-stack-row"><div class="w8-stack-hd"><span>ESP32／IoT 整合</span><span>Pi 5＋MQTT 專題</span></div><div class="w8-stack-bar"><i style="width:78%;background:#00aba9"></i></div></div>
+          <div class="w8-stack-row"><div class="w8-stack-hd"><span>網頁前端</span><span>UI Kit 與建站</span></div><div class="w8-stack-bar"><i style="width:75%;background:#7e3878"></i></div></div>
+          <div class="w8-stack-row"><div class="w8-stack-hd"><span>AI 應用</span><span>2027 iPAS 目標</span></div><div class="w8-stack-bar"><i style="width:70%;background:#ff0097"></i></div></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section id="projects" class="reveal">
-    <h2>作品展示</h2>
-    <p class="sec-sub">測試、IoT 與網頁前端的實作作品。</p>
+    <h2 class="w8-h2">作品展示</h2>
+    <p class="sec-sub">測試、IoT 與網頁前端的實作作品，由 works/ 資料夾的 Markdown 自動產生。</p>
     <noscript>
       <ul>
         <li><a href="trains/">日系風台灣火車展示</a>：13 款台灣列車互動圖鑑</li>
@@ -431,110 +454,210 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:14px;text-align:center}
         <li><a href="https://www.pro360.com.tw/service/235185">廷愷電腦維修與設計</a>：接案服務</li>
       </ul>
     </noscript>
-    <div class="grid" id="works-grid">
+    <div class="w8-tiles" id="works-grid">
       <p class="works-loading">作品載入中…</p>
     </div>
   </section>
 
   <section id="experience" class="reveal">
-    <h2>經歷與學歷</h2>
+    <h2 class="w8-h2">經歷與學歷</h2>
     <p class="sec-sub">測試現場、駐點工作與資訊工程訓練。</p>
-    <div class="timeline">
-      <div class="tl-item">
-        <div class="when">2025.09 – 2026.10</div>
-        <h3>保全人員｜玖盛保全</h3>
-        <p>駐點巡檢與安全維護，適應輪班作息，累積現場應變與紀錄習慣。</p>
-      </div>
-      <div class="tl-item">
-        <div class="when">2024.07 – 2024.08</div>
-        <h3>產品測試實習｜Garmin</h3>
-        <p>HT／CT 測試與心率功能檢查，依 SOP 執行品質把關；接觸 Venu 3、Forerunner 165、Instinct 3 Solar 等產品。</p>
-      </div>
-      <div class="tl-item">
-        <div class="when">2023</div>
-        <h3>社區實習｜池上富興社區</h3>
-        <p>社區場域實習，協助在地事務與活動支援。</p>
-      </div>
-      <div class="tl-item">
-        <div class="when">2021 – 2025</div>
-        <h3>南臺科技大學｜資訊工程學系</h3>
-        <p>資訊工程訓練，專題為 Raspberry Pi 5＋ESP32＋MQTT 智慧租屋中控與 PyTest 測試文件。</p>
-      </div>
-      <div class="tl-item">
-        <div class="when">2018 – 2021</div>
-        <h3>國立關山高工｜資料處理科（畢業）</h3>
-        <p>資料處理與電腦應用基礎訓練。</p>
-      </div>
-    </div>
+    <ul class="w8-list">
+      <li><i data-ico="shield"></i><div><b>保全人員｜玖盛保全</b><small>2025.09 – 2026.10 · 駐點巡檢與安全維護，適應輪班作息，累積現場應變與紀錄習慣。</small></div></li>
+      <li><i data-ico="check"></i><div><b>產品測試實習｜Garmin</b><small>2024.07 – 2024.08 · HT／CT 測試與心率功能檢查，依 SOP 執行品質把關；接觸 Venu 3、Forerunner 165、Instinct 3 Solar 等產品。</small></div></li>
+      <li><i data-ico="map"></i><div><b>社區實習｜池上富興社區</b><small>2023 · 社區場域實習，協助在地事務與活動支援。</small></div></li>
+      <li><i data-ico="desktop"></i><div><b>南臺科技大學｜資訊工程學系</b><small>2021 – 2025 · 資訊工程訓練，專題為 Raspberry Pi 5＋ESP32＋MQTT 智慧租屋中控與 PyTest 測試文件。</small></div></li>
+      <li><i data-ico="doc"></i><div><b>國立關山高工｜資料處理科（畢業）</b><small>2018 – 2021 · 資料處理與電腦應用基礎訓練。</small></div></li>
+    </ul>
   </section>
 
   <section id="certs" class="reveal">
-    <h2>證照與進修</h2>
+    <h2 class="w8-h2">證照與進修</h2>
     <p class="sec-sub">已取得的證照，以及 2027 年的進修目標。</p>
-    <div class="grid">
-      <div class="card cert"><b>電腦軟體應用</b><div class="lvl">乙級</div><p>辦公軟體與資料處理能力認證。</p></div>
-      <div class="card cert"><b>電腦硬體裝修</b><div class="lvl">丙級</div><p>電腦組裝、檢修與故障排除認證。</p></div>
-      <div class="card cert"><b>Google Analytics</b><div class="lvl">認證</div><p>網站流量分析與數據判讀。</p></div>
-    </div>
-    <div class="grid" style="margin-top:16px">
-      <div class="card cert"><b>iPAS AI 應用規劃師</b><div class="lvl">2027 目標</div><p>AI 應用規劃與導入能力。</p></div>
-      <div class="card cert"><b>電腦硬體裝修乙級</b><div class="lvl">2027 目標</div><p>硬體檢修技能再升級。</p></div>
-      <div class="card cert"><b>TOEIC 多益 600</b><div class="lvl">2027 目標</div><p>英文聽讀能力，往 700 分邁進。</p></div>
+    <div class="cert-grid">
+      <div class="cert-card"><span class="w8-tag w8-green">已取得</span><b style="margin-top:8px">電腦軟體應用</b><div class="lvl">乙級</div><p>辦公軟體與資料處理能力認證。</p></div>
+      <div class="cert-card"><span class="w8-tag w8-green">已取得</span><b style="margin-top:8px">電腦硬體裝修</b><div class="lvl">丙級</div><p>電腦組裝、檢修與故障排除認證。</p></div>
+      <div class="cert-card"><span class="w8-tag w8-green">已取得</span><b style="margin-top:8px">Google Analytics</b><div class="lvl">認證</div><p>網站流量分析與數據判讀。</p></div>
+      <div class="cert-card goal"><span class="w8-tag">2027 目標</span><b style="margin-top:8px">iPAS AI 應用規劃師</b><div class="lvl">初級</div><p>AI 應用規劃與導入能力。</p></div>
+      <div class="cert-card goal"><span class="w8-tag">2027 目標</span><b style="margin-top:8px">電腦硬體裝修乙級</b><div class="lvl">進階認證</div><p>硬體檢修技能再升級。</p></div>
+      <div class="cert-card goal"><span class="w8-tag">2027 目標</span><b style="margin-top:8px">TOEIC 多益 600</b><div class="lvl">聽力與閱讀</div><p>英文聽讀能力，往 700 分邁進。</p></div>
     </div>
   </section>
 
   <section id="services" class="reveal">
-    <h2>接案服務</h2>
+    <h2 class="w8-h2">接案服務</h2>
     <p class="sec-sub">台南永康、東區、北區、安南、新市、善化，週末接件。以下為起價，實際依需求報價。</p>
-    <div class="grid">
-      <div class="card"><h3>電腦組裝與維修</h3><p>組裝、重灌、故障檢修與升級建議。</p><span class="price">NT$800 起</span></div>
-      <div class="card"><h3>文書與排版</h3><p>文件整理、排版與格式調整。</p><span class="price">NT$300 起</span></div>
-      <div class="card"><h3>簡報設計</h3><p>簡報製作與版面設計。</p><span class="price">NT$500 起</span></div>
-      <div class="card"><h3>名片與海報</h3><p>名片、海報與宣傳圖設計。</p><span class="price">NT$500 起</span></div>
-      <div class="card"><h3>網頁前端／快速建站</h3><p>一頁式網站與前端頁面製作。</p><span class="price">NT$3,000 起</span></div>
-      <div class="card"><h3>網頁修改</h3><p>既有網站內容與版面修改。</p><span class="price">NT$500 起</span></div>
+    <div class="w8-tiles">
+      <div class="w8-tile svc-tile w8-orange"><i data-ico="settings"></i><h3>電腦組裝與維修</h3><p>組裝、重灌、故障檢修與升級建議。</p><div class="svc-price">NT$800 <small>起</small></div></div>
+      <div class="w8-tile svc-tile w8-blue"><i data-ico="doc"></i><h3>文書與排版</h3><p>文件整理、排版與格式調整。</p><div class="svc-price">NT$300 <small>起</small></div></div>
+      <div class="w8-tile svc-tile w8-purple"><i data-ico="chart"></i><h3>簡報設計</h3><p>簡報製作與版面設計。</p><div class="svc-price">NT$500 <small>起</small></div></div>
+      <div class="w8-tile svc-tile w8-magenta"><i data-ico="star"></i><h3>名片與海報</h3><p>名片、海報與宣傳圖設計。</p><div class="svc-price">NT$500 <small>起</small></div></div>
+      <div class="w8-tile svc-tile w8-teal"><i data-ico="desktop"></i><h3>網頁前端／快速建站</h3><p>一頁式網站與前端頁面製作。</p><div class="svc-price">NT$3,000 <small>起</small></div></div>
+      <div class="w8-tile svc-tile w8-green"><i data-ico="edit"></i><h3>網頁修改</h3><p>既有網站內容與版面修改。</p><div class="svc-price">NT$500 <small>起</small></div></div>
     </div>
   </section>
-
 
   <section id="faq" class="reveal">
-    <h2>常見問題</h2>
+    <h2 class="w8-h2">常見問題</h2>
     <p class="sec-sub">關於專長、證照與接案的快速解答。</p>
-    <div class="grid2">
-      <div class="card"><h3>專長是什麼？</h3><p>產品測試與 IT：Garmin 實習執行 HT／CT 測試、心率功能檢查與 SOP 品質把關；以 Python／PyTest 做自動化測試、以 ESP32 與 MQTT 做 IoT 整合，2027 年往 AI 應用規劃發展。</p></div>
-      <div class="card"><h3>有哪些證照？</h3><p>電腦軟體應用乙級、電腦硬體裝修丙級、Google Analytics；2027 年目標 iPAS AI 應用規劃師、硬體裝修乙級與 TOEIC 600。</p></div>
-      <div class="card"><h3>接案服務有哪些？</h3><p>電腦組裝維修、文書排版、簡報、名片海報、網頁建站與修改。服務範圍台南永康、東區、北區、安南、新市、善化，週末接件，起價見上方服務區。</p></div>
-      <div class="card"><h3>如何聯絡？</h3><p>透過 GitHub、PRO360 專家頁或 Freelancer 平台訊息聯繫即可，不公開電話。</p></div>
+    <div class="w8-pivot" id="faqPivot">
+      <div class="w8-pivot-hd">
+        <input type="radio" name="faq" id="faq1" checked><label for="faq1">專長</label>
+        <input type="radio" name="faq" id="faq2"><label for="faq2">證照</label>
+        <input type="radio" name="faq" id="faq3"><label for="faq3">接案服務</label>
+        <input type="radio" name="faq" id="faq4"><label for="faq4">聯絡方式</label>
+      </div>
+      <div class="w8-pivot-panel on"><h3 style="margin:0 0 6px">專長是什麼？</h3><p style="margin:0">產品測試與 IT：Garmin 實習執行 HT／CT 測試、心率功能檢查與 SOP 品質把關；以 Python／PyTest 做自動化測試、以 ESP32 與 MQTT 做 IoT 整合，2027 年往 AI 應用規劃發展。</p></div>
+      <div class="w8-pivot-panel"><h3 style="margin:0 0 6px">有哪些證照？</h3><p style="margin:0">電腦軟體應用乙級、電腦硬體裝修丙級、Google Analytics；2027 年目標 iPAS AI 應用規劃師、硬體裝修乙級與 TOEIC 600。</p></div>
+      <div class="w8-pivot-panel"><h3 style="margin:0 0 6px">接案服務有哪些？</h3><p style="margin:0">電腦組裝維修、文書排版、簡報、名片海報、網頁建站與修改。服務範圍台南永康、東區、北區、安南、新市、善化，週末接件，起價見上方服務區。</p></div>
+      <div class="w8-pivot-panel"><h3 style="margin:0 0 6px">如何聯絡？</h3><p style="margin:0">透過 GitHub、PRO360 專家頁或 Freelancer 平台訊息聯繫即可，不公開電話。</p></div>
     </div>
   </section>
 
-  <div class="contact reveal" id="contact">
-    <h2>聯絡我</h2>
-    <p>想聊測試、IT、AI 應用，或有接案需求，歡迎透過以下平台聯繫。</p>
-    <div class="btns" style="justify-content:center">
-      <a class="btn primary" href="https://github.com/a789a789" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" href="https://www.pro360.com.tw/service/235185" target="_blank" rel="noopener">PRO360 接案</a>
-      <a class="btn" href="https://www.freelancer.com/u/as753as753" target="_blank" rel="noopener">Freelancer</a>
+  <section id="contact" class="reveal">
+    <div class="contact-panel">
+      <h2 class="w8-h2">聯絡我</h2>
+      <p style="color:var(--w8-mute);margin:8px 0 0">想聊測試、IT、AI 應用，或有接案需求，歡迎透過以下平台聯繫。</p>
+      <div class="contact-btns">
+        <a href="https://github.com/a789a789" target="_blank" rel="noopener"><i data-ico="globe"></i>GitHub</a>
+        <a href="https://www.pro360.com.tw/service/235185" target="_blank" rel="noopener"><i data-ico="store"></i>PRO360 接案</a>
+        <a href="https://www.freelancer.com/u/as753as753" target="_blank" rel="noopener"><i data-ico="doc"></i>Freelancer</a>
+      </div>
     </div>
-  </div>
+  </section>
 </main>
 
 <footer>
-  <div class="wrap">© <span id="year">2026</span> 張廷愷 Ting-Kai Chang · 以 GitHub Pages 發布 · <a href="trains/">台灣火車展示</a> · <a href="https://github.com/a789a789/a789a789.github.io/tree/main/works" target="_blank" rel="noopener">作品 MD 資料夾</a> · 最後更新 2026-12-11</div>
+  <div class="w8-appbar">
+    <div class="w8-appbar-grp"><span>© <span id="year">2026</span> 張廷愷 Ting-Kai Chang · 以 <a href="https://github.com/a789a789/Windows8_UIKIT" target="_blank" rel="noopener">Windows8_UIKIT</a> 建置</span></div>
+    <div class="w8-appbar-grp">
+      <a href="trains/">台灣火車展示</a>
+      <a href="https://github.com/a789a789/a789a789.github.io/tree/main/works" target="_blank" rel="noopener">作品 MD 資料夾</a>
+      <span>最後更新 2026-12-11</span>
+    </div>
+  </div>
 </footer>
+
+<aside class="w8-charms" id="charms">
+  <button data-charm="top"><i data-ico="home"></i>首頁</button>
+  <button data-charm="projects"><i data-ico="box"></i>作品</button>
+  <button data-charm="theme"><i data-ico="sun"></i>主題</button>
+  <button data-charm="contact"><i data-ico="mail"></i>聯絡</button>
+  <button data-charm="close"><i data-ico="close"></i>關閉</button>
+</aside>
+<div class="w8-charm-clock" id="charmClock"><div class="ct" id="clockTime">--:--</div><div class="cd" id="clockDate"></div></div>
+
+<div class="w8-splash" id="w8Splash">
+  <button class="w8-splash-close" id="splashClose" aria-label="關閉">×</button>
+  <i class="w8-splash-icon" id="spIcon"></i>
+  <div class="w8-splash-title" id="spTitle"></div>
+</div>
 
 <script>
 document.getElementById('year').textContent = new Date().getFullYear();
+
+// 導覽：點擊捲動 + 捲動高亮
+var navBtns = document.querySelectorAll('#navbar [data-nav]');
+function goTo(id){
+  var el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+navBtns.forEach(function(b){ b.addEventListener('click', function(){ goTo(b.dataset.nav); }); });
+var spy = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      navBtns.forEach(function(b){ b.classList.toggle('on', b.dataset.nav === e.target.id); });
+    }
+  });
+},{rootMargin:'-30% 0px -55% 0px'});
+['about','projects','experience','certs','services','faq','contact'].forEach(function(id){
+  var el = document.getElementById(id); if(el) spy.observe(el);
+});
+
+// 進場動畫
 var io = new IntersectionObserver(function(entries){
   entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-},{threshold:.08});
+},{threshold:.06});
 document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+// 主題與主題色
+function toggleTheme(){
+  var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  if(window.Win8UI) Win8UI.setTheme(next); else document.documentElement.dataset.theme = next;
+  try{ localStorage.setItem('w8-theme', next); }catch(e){}
+  if(window.Win8UI) Win8UI.pushToast('主題已切換', next === 'dark' ? '深色模式' : '淺色模式', 'w8-blue');
+}
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+var accents = [['#2d89ef','藍'],['#00a300','綠'],['#da532c','橘'],['#b91d47','紅'],['#7e3878','紫'],['#00aba9','青'],['#ff0097','洋紅'],['#99b433','萊姆']];
+var accentRow = document.getElementById('accentRow');
+accents.forEach(function(a){
+  var b = document.createElement('button');
+  b.className = 'accent-dot'; b.style.background = a[0]; b.title = '主題色：'+a[1]; b.setAttribute('aria-label','主題色 '+a[1]);
+  b.addEventListener('click', function(){
+    if(window.Win8UI) Win8UI.setAccent(a[0]);
+    try{ localStorage.setItem('w8-accent', a[0]); }catch(e){}
+    if(window.Win8UI) Win8UI.pushToast('主題色', '已切換為'+a[1]+'色', 'w8-teal');
+  });
+  accentRow.appendChild(b);
+});
+
+// Charms 側欄
+var charms = document.getElementById('charms');
+function setCharms(open){ charms.classList.toggle('open', open); }
+document.getElementById('charmsBtn').addEventListener('click', function(){ setCharms(!charms.classList.contains('open')); });
+charms.querySelectorAll('[data-charm]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var k = b.dataset.charm;
+    if(k === 'top') window.scrollTo({top:0, behavior:'smooth'});
+    else if(k === 'theme') toggleTheme();
+    else if(k !== 'close') goTo(k);
+    setCharms(false);
+  });
+});
+document.addEventListener('click', function(e){
+  if(charms.classList.contains('open') && !charms.contains(e.target) && e.target.id !== 'charmsBtn' && !document.getElementById('charmsBtn').contains(e.target)) setCharms(false);
+});
+function tickClock(){
+  var d = new Date();
+  var hh = String(d.getHours()).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('clockTime').textContent = hh+':'+mm;
+  document.getElementById('clockDate').textContent = d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
+}
+tickClock(); setInterval(tickClock, 30000);
+
+// Start 磁貼啟動動畫（站內錨點）
+document.querySelectorAll('#startTiles a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(e){
+    e.preventDefault();
+    var target = a.getAttribute('href').slice(1);
+    if(window.Win8UI && Win8UI.launchTile){
+      Win8UI.launchTile(a);
+      setTimeout(function(){ Win8UI.closeSplash(); goTo(target); }, 750);
+    } else { goTo(target); }
+  });
+});
+document.getElementById('splashClose').addEventListener('click', function(){ if(window.Win8UI) Win8UI.closeSplash(); });
+
+// FAQ Pivot 切換
+var faqRadios = document.querySelectorAll('#faqPivot input[name="faq"]');
+var faqPanels = document.querySelectorAll('#faqPivot .w8-pivot-panel');
+faqRadios.forEach(function(r, i){
+  r.addEventListener('change', function(){
+    faqPanels.forEach(function(p, j){ p.classList.toggle('on', i === j); });
+  });
+});
+
+// 歡迎通知
+window.addEventListener('load', function(){
+  setTimeout(function(){ if(window.Win8UI) Win8UI.pushToast('歡迎來到張廷愷作品集', '本站以 Windows8_UIKIT 建置，右上角可切換主題與 Charms。', 'w8-blue'); }, 700);
+});
 </script>
 
 <script>
-// 作品展示：讀取 works/ 資料夾下面的 .md 檔自動產生卡片
+// 作品展示：讀取 works/ 資料夾下面的 .md 檔自動產生 Metro 磁貼
 (function(){
   var grid = document.getElementById('works-grid');
+  var colors = ['w8-blue','w8-purple','w8-teal','w8-magenta','w8-green','w8-orange','w8-red','w8-lime'];
   function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function inline(s){
     s = esc(s);
@@ -570,18 +693,22 @@ document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
     }
     return {meta: meta, body: body};
   }
-  function card(w){
+  function tile(w, i){
     var tags = (w.meta.tags||'').split(',').map(function(t){ return t.trim(); }).filter(Boolean);
-    var tagsHtml = tags.map(function(t,i){ return '<span class="tag'+(i>0?' teal':'')+'">'+esc(t)+'</span>'; }).join('');
+    var tagsHtml = tags.map(function(t){ return '<span class="w8-tag">'+esc(t)+'</span>'; }).join('');
     var label = w.meta.link_label || '查看作品';
+    var icon = /^[a-zA-Z]+$/.test(w.meta.icon||'') ? w.meta.icon : 'box';
     var go;
     if(w.meta.link){
       var ext = /^https?:/.test(w.meta.link) ? ' target="_blank" rel="noopener"' : '';
-      go = '<a class="go" href="'+esc(w.meta.link)+'"'+ext+'>'+esc(label)+' →</a>';
+      go = '<a class="work-go" href="'+esc(w.meta.link)+'"'+ext+'>'+esc(label)+' <i data-ico="next"></i></a>';
     } else {
-      go = '<span class="go">'+esc(label)+'</span>';
+      go = '<span class="work-go static">'+esc(label)+'</span>';
     }
-    return '<div class="card">'+tagsHtml+'<h3>'+esc(w.meta.title||'未命名作品')+'</h3>'+mdToHtml(w.body)+go+'</div>';
+    return '<article class="w8-tile work-tile '+colors[i % colors.length]+'">'
+      + '<div class="work-head"><i data-ico="'+icon+'"></i><h3>'+esc(w.meta.title||'未命名作品')+'</h3><div class="work-tags">'+tagsHtml+'</div></div>'
+      + '<div class="work-body">'+mdToHtml(w.body)+'</div>'
+      + '<div class="work-foot">'+go+'</div></article>';
   }
   fetch('works/index.json').then(function(r){
     if(!r.ok) throw new Error('index');
@@ -595,9 +722,10 @@ document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
     }));
   }).then(function(works){
     works.sort(function(a,b){ return (parseInt(a.meta.order)||99) - (parseInt(b.meta.order)||99); });
-    grid.innerHTML = works.map(card).join('');
+    grid.innerHTML = works.map(tile).join('');
+    if(window.Win8UI) Win8UI.hydrateIcons(grid);
   }).catch(function(){
-    grid.innerHTML = '<p class="works-loading">作品清單載入失敗，請到 <a class="go" href="https://github.com/a789a789/a789a789.github.io/tree/main/works" target="_blank" rel="noopener">GitHub works 資料夾</a> 查看。</p>';
+    grid.innerHTML = '<p class="works-loading">作品清單載入失敗，請到 <a href="https://github.com/a789a789/a789a789.github.io/tree/main/works" target="_blank" rel="noopener">GitHub works 資料夾</a> 查看。</p>';
   });
 })();
 </script>
