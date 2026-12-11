@@ -508,7 +508,10 @@ button{font-family:inherit}
 #wpStatusBar{display:none}
 #wpPivot{display:none}
 .phone-only{display:none!important}
-.lock-status{display:none}
+.lock-status{display:flex;gap:22px;margin-top:18px;font-size:17px;align-items:center}
+.lock-status span{display:inline-flex;gap:7px;align-items:center}
+.lock-status i{font-style:normal;font-size:20px;display:inline-flex}
+.lock-detail{margin-top:10px;font-size:15px;opacity:.92}
 @media(max-width:700px){
   #wpStatusBar{display:flex;position:fixed;top:0;left:0;right:0;height:30px;z-index:70;background:rgba(0,0,0,.45);color:#fff;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}
   #wpStatusBar .wp-icons{display:flex;gap:10px;align-items:center}
@@ -553,6 +556,68 @@ button{font-family:inherit}
   .w8-appbar{padding:10px 12px}
   .w8-appbar button{min-width:54px}
 }
+/* ===== 忠實還原加強：Win8 / WP8 ===== */
+.start-head{position:relative}
+.user-tile{cursor:pointer}
+#userMenu{position:absolute;top:104px;right:44px;background:#1b1b1b;color:#fff;min-width:210px;z-index:60;display:none;box-shadow:0 8px 28px rgba(0,0,0,.45);padding:6px 0}
+#userMenu.open{display:block;animation:fade-slide .25s cubic-bezier(.1,.9,.2,1) both}
+#userMenu button{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:#fff;font:400 15px var(--w8-font);padding:11px 16px;cursor:pointer;text-align:left}
+#userMenu button:hover{background:var(--w8-accent)}
+#userMenu i{font-style:normal;display:inline-flex;font-size:17px}
+#tileCmdBar{position:fixed;left:0;right:0;bottom:0;z-index:65;background:#1b1b1b;color:#fff;display:none;justify-content:center;gap:6px;padding:10px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.4)}
+#tileCmdBar.open{display:flex;animation:appbar-up .3s cubic-bezier(.2,1.2,.3,1) both}
+#tileCmdBar button{background:none;border:0;color:#fff;font:400 13px var(--w8-font);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:76px;padding:4px}
+#tileCmdBar i{font-style:normal;font-size:19px;display:grid;place-items:center;width:38px;height:38px;border:2px solid #fff;border-radius:50%}
+#tileCmdBar button:hover i{background:var(--w8-accent);border-color:var(--w8-accent)}
+.w8-tile.tile-selected{outline:3px solid #fff;outline-offset:-3px;z-index:3}
+@keyframes tile-wiggle{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+#zoomView{position:fixed;inset:0;z-index:48;background:var(--start-bg);color:#fff;display:none;flex-direction:column;padding:40px 48px}
+#zoomView.open{display:flex;animation:start-zoom .35s cubic-bezier(.1,.9,.2,1) both}
+#zoomView h2{font:200 44px var(--w8-font);margin:0 0 22px}
+#zoomGrid{display:flex;gap:14px;flex-wrap:wrap}
+#zoomGrid button{border:0;color:#fff;cursor:pointer;width:190px;height:150px;padding:16px;text-align:left;font:200 26px var(--w8-font);display:flex;flex-direction:column;justify-content:space-between;transition:transform .18s}
+#zoomGrid button:hover{transform:scale(1.04)}
+#zoomGrid small{font:400 14px var(--w8-font);opacity:.9}
+#appSwitcher{position:fixed;left:0;top:50%;transform:translate(-112%,-50%);z-index:46;display:flex;flex-direction:column;gap:10px;transition:transform .28s cubic-bezier(.1,.9,.2,1);padding:10px 0 10px 10px}
+#appSwitcher.show{transform:translate(0,-50%)}
+#appSwitcher button{border:0;color:#fff;cursor:pointer;width:132px;height:84px;padding:10px;text-align:left;font:400 13px var(--w8-font);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#appSwitcher i{font-style:normal;font-size:20px;display:inline-flex}
+.scope-row{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.scope-row button{background:rgba(255,255,255,.1);border:0;color:#fff;font:400 13px var(--w8-font);padding:7px 13px;cursor:pointer}
+.scope-row button.on{background:var(--w8-accent)}
+.app-snap{margin-left:auto}
+.app-panel.snapped{left:auto;width:min(390px,100vw);box-shadow:-10px 0 34px rgba(0,0,0,.45)}
+.letter-head{display:flex;align-items:center;gap:14px;margin:20px 0 8px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
+.letter-head b{display:grid;place-items:center;width:46px;height:46px;background:var(--w8-accent);color:#fff;font:300 22px var(--w8-font)}
+.letter-head span{font:200 24px var(--w8-font)}
+#letterGrid{display:none;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin:16px 0}
+#letterGrid.open{display:grid}
+#letterGrid button{height:56px;border:0;background:var(--w8-accent);color:#fff;font:300 22px var(--w8-font);cursor:pointer}
+#wpArrow{display:none}
+#wpMenu{display:none}
+@media(min-width:701px){
+  #startScreen.entered #startAppbar{animation:none}
+  #startAppbar{transform:translateY(106%);transition:transform .3s cubic-bezier(.1,.9,.2,1)}
+  #startAppbar.show{transform:none}
+}
+@media(max-width:700px){
+  .w8-tile.tile-selected{animation:tile-wiggle .32s ease-in-out infinite}
+  #wpArrow{display:grid;place-items:center;position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:44;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
+  #wpArrow i{font-style:normal;display:inline-flex;font-size:17px}
+  #wpMenu{position:fixed;left:0;right:0;bottom:76px;z-index:66;background:#1b1b1b;color:#fff;padding:8px 0;box-shadow:0 -6px 24px rgba(0,0,0,.4)}
+  #wpMenu.open{display:block;animation:appbar-up .28s cubic-bezier(.2,1.2,.3,1) both}
+  #wpMenu button{display:block;width:100%;background:none;border:0;color:#fff;font:400 16px var(--w8-font);padding:13px 20px;text-align:left;cursor:pointer}
+  #wpMenu button:hover{background:var(--w8-accent)}
+  #wpStatusBar .wp-icons{opacity:0;transition:opacity .3s}
+  #wpStatusBar.show-icons .wp-icons{opacity:1}
+  .w8-toast-stack{left:0;right:0;top:30px;max-width:none}
+  .w8-toast{width:100%;animation:wp-toast-down .35s cubic-bezier(.2,1.2,.3,1) both}
+  @keyframes wp-toast-down{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:none}}
+  #userMenu{right:16px;top:88px}
+  #zoomView{padding:44px 18px}
+  #zoomGrid button{width:calc(50% - 7px);height:128px;font-size:21px}
+  #tileCmdBar button{min-width:64px}
+}
 </style>
 <noscript><style>
 #lockScreen,#startScreen,#startAppbar,.w8-charms,.w8-charm-clock,.side-panel{display:none!important}
@@ -575,6 +640,7 @@ body{overflow:auto;background:var(--w8-bg)}
   <div class="lt" id="lockTime">--:--</div>
   <div class="ld" id="lockDate"></div>
   <div class="lock-status"><span><i data-ico="mail"></i>3</span><span><i data-ico="chat"></i>6</span><span><i data-ico="cal"></i>1</span></div>
+  <div class="lock-detail">6 件公開作品 · 3 張專業證照 · 測試／IT × AI</div>
   <div class="lh"><i data-ico="next"></i><span>點一下進入開始畫面 · 懂測試現場，用 AI 與自動化做測試</span></div>
 </div>
 
@@ -583,11 +649,16 @@ body{overflow:auto;background:var(--w8-bg)}
   <div class="start-head">
     <div>
       <h1>開始</h1>
-      <div class="sub">張廷愷 Ting-Kai Chang｜測試／IT × AI。點磁貼開啟應用程式，左右捲動看更多群組。本站以我自己開發的 Windows8_UIKIT 建置。</div>
+      <div class="sub">張廷愷 Ting-Kai Chang｜測試／IT × AI。點磁貼開啟應用程式，左右捲動看更多群組。按右鍵顯示應用程式列，直接打字可搜尋，右鍵磁貼可調整大小。本站以我自己開發的 Windows8_UIKIT 建置。</div>
     </div>
-    <div class="user-tile">
+    <div class="user-tile" id="userTile" role="button" aria-label="使用者選單">
       <div><div class="n">張廷愷</div><div class="s">台南，台灣</div></div>
       <img src="https://avatars.githubusercontent.com/u/112914974?v=4" alt="張廷愷 GitHub 頭像" width="56" height="56">
+    </div>
+    <div id="userMenu">
+      <button data-um="about"><i data-ico="user"></i>關於我</button>
+      <button data-um="personalize"><i data-ico="settings"></i>個人化</button>
+      <button data-um="lock"><i data-ico="lock"></i>鎖定</button>
     </div>
   </div>
 
@@ -601,11 +672,11 @@ body{overflow:auto;background:var(--w8-bg)}
           <div><i data-ico="user"></i><div class="tile-name">關於我</div></div>
           <div><div class="tile-cap" style="font-size:14px">2027 目標<br>iPAS AI · 硬體乙級 · TOEIC 600</div><div class="tile-name">進修計畫</div></div>
         </a>
-        <a class="w8-tile w8-md w8-teal" href="#certs" data-app="certs"><div class="tile-num" data-count="3">3</div><div class="tile-cap">專業證照<br>軟體乙級 · 硬體丙級 · GA</div></a>
+        <a class="w8-tile w8-md w8-teal" href="#certs" data-app="certs"><div class="tile-num" data-count="3">3</div><div class="tile-cap">專業證照<br>軟體乙級 · 硬體丙級 · GA</div><span class="w8-tile-badge">3</span></a>
         <a class="w8-tile w8-md w8-green" href="#experience" data-app="experience"><div class="tile-num">HT/CT</div><div class="tile-cap">Garmin 產品測試實習<br>Venu 3 · Forerunner 165</div></a>
         <a class="w8-tile w8-wide w8-live w8-purple" href="#projects" data-app="projects">
           <div><div class="tile-num" id="clockTile">--:--</div><div class="tile-cap" id="clockTileDate"></div></div>
-          <div><div class="tile-num" data-count="6" data-suffix="+">6+</div><div class="tile-cap">公開作品與專題<br>測試 · IoT · 網頁前端</div></div>
+          <div><div class="tile-num" data-count="6" data-suffix="+">6+</div><div class="tile-cap">公開作品與專題<br>測試 · IoT · 網頁前端</div><span class="w8-tile-badge" id="worksBadge">6</span></div>
         </a>
         <a class="w8-tile w8-md w8-orange" href="#certs" data-app="certs"><div class="tile-num" data-count="600">600</div><div class="tile-cap">2027 TOEIC 目標分<br>往 700 分邁進</div></a>
         <a class="w8-tile w8-md w8-magenta" href="#contact" data-app="contact"><i data-ico="mail"></i><div class="tile-name">聯絡我</div></a>
@@ -661,13 +732,42 @@ body{overflow:auto;background:var(--w8-bg)}
     <div class="w8-appbar-grp">
       <button id="allAppsBtn"><i data-ico="next"></i>所有應用程式</button>
       <button id="personalizeBtn"><i data-ico="settings"></i>個人化</button>
+      <button id="zoomBtn"><i data-ico="expand"></i>語意縮放</button>
     </div>
     <div class="w8-appbar-grp">
       <button id="searchBtn" class="phone-only"><i data-ico="search"></i>搜尋</button>
+      <button id="moreBtn" class="phone-only"><i data-ico="more"></i>更多</button>
       <button id="themeBtn"><i data-ico="sun"></i>主題</button>
       <button id="charmsBtn"><i data-ico="menu"></i>Charms</button>
     </div>
   </div>
+</div>
+
+<!-- 磁貼指令列（右鍵／長按磁貼） -->
+<div id="tileCmdBar">
+  <button id="cmdResize"><i data-ico="expand"></i>調整大小</button>
+  <button id="cmdLive"><i data-ico="refresh"></i>關閉即時磚</button>
+  <button id="cmdUnpin"><i data-ico="pin"></i>取消釘選</button>
+  <button id="cmdDone"><i data-ico="check"></i>完成</button>
+</div>
+
+<!-- 語意縮放 -->
+<div id="zoomView" aria-label="語意縮放">
+  <h2>開始</h2>
+  <div id="zoomGrid"></div>
+</div>
+
+<!-- 應用程式切換器（左緣） -->
+<div id="appSwitcher" aria-label="最近使用的應用程式"></div>
+
+<!-- Windows Phone：前往應用程式清單箭頭 -->
+<button id="wpArrow" aria-label="所有應用程式"><i data-ico="next"></i></button>
+
+<!-- Windows Phone：更多選單 -->
+<div id="wpMenu">
+  <button data-wm="share">分享</button>
+  <button data-wm="reset">重設開始畫面</button>
+  <button data-wm="about">關於本站</button>
 </div>
 
 <!-- 應用程式：關於我 -->
@@ -819,6 +919,7 @@ body{overflow:auto;background:var(--w8-bg)}
   <div class="app-body">
     <p class="sec-sub">本站全部應用程式與作品，一覽開啟。</p>
     <div class="app-list" id="allAppsList"></div>
+    <div id="letterGrid" aria-label="字母跳轉"></div>
   </div>
 </section>
 
@@ -837,6 +938,12 @@ body{overflow:auto;background:var(--w8-bg)}
   <button class="side-close" aria-label="關閉搜尋">×</button>
   <h3>搜尋</h3>
   <input id="searchInput" type="search" placeholder="搜尋作品、服務、證照…" aria-label="搜尋">
+  <div class="scope-row">
+    <button data-scope="all" class="on">全部</button>
+    <button data-scope="work">作品</button>
+    <button data-scope="app">應用程式</button>
+    <button data-scope="settings">設定</button>
+  </div>
   <div class="search-results" id="searchResults"></div>
 </div>
 
@@ -852,6 +959,15 @@ body{overflow:auto;background:var(--w8-bg)}
   </div>
   <div class="row"><span>主題色</span><div class="dot-row" id="accentRow"></div></div>
   <div class="row"><span>開始畫面背景</span><div class="dot-row" id="bgRow"></div></div>
+  <div class="row"><span>通知</span>
+    <div class="dot-row"><button class="w8-btn" id="notifyBtn">歡迎通知：開</button></div>
+  </div>
+  <div class="row"><span>開始畫面</span>
+    <div class="dot-row"><button class="w8-btn" id="resetTilesBtn">重設開始畫面</button></div>
+  </div>
+  <div class="row"><span>系統</span>
+    <p style="margin:0;font-size:14px;opacity:.9"><i data-ico="wifi"></i> 網路：已連線 · 以 Windows8_UIKIT 建置</p>
+  </div>
   <div class="row"><span>關於本站</span>
     <p style="margin:0;font-size:14px;opacity:.9">張廷愷作品集，以 Windows8_UIKIT 建置：電腦與平板是 Windows 8 開始畫面，手機自動切換為 Windows Phone 介面。作品由 works/ 資料夾的 Markdown 自動產生。</p>
   </div>
@@ -910,7 +1026,8 @@ function unlock(instant){
   document.getElementById('startScreen').classList.add('entered');
   try{ sessionStorage.setItem('w8-unlocked','1'); }catch(e){}
   setTimeout(function(){ lock.style.display = 'none'; }, instant ? 0 : 600);
-  if(!instant) setTimeout(function(){ if(window.Win8UI) Win8UI.pushToast('歡迎來到張廷愷作品集', '點磁貼開啟應用程式，右下角 Charms 可搜尋與設定。', 'w8-blue'); }, 500);
+  var notifyOn = true; try{ notifyOn = localStorage.getItem('w8-notify') !== 'off'; }catch(e){}
+  if(!instant && notifyOn) setTimeout(function(){ if(window.Win8UI) Win8UI.pushToast('歡迎來到張廷愷作品集', '點磁貼開啟應用程式，右下角 Charms 可搜尋與設定。', 'w8-blue'); }, 500);
   startEntrance();
 }
 if(unlocked || location.hash) unlock(true);
@@ -989,6 +1106,7 @@ document.getElementById('allAppsBtn').addEventListener('click', function(){ loca
 /* Hub 捲動：滾輪橫移 + 拖曳 */
 var hub = document.getElementById('hub');
 hub.addEventListener('wheel', function(e){
+  if(e.ctrlKey) return;
   if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){ hub.scrollLeft += e.deltaY; e.preventDefault(); }
 }, {passive:false});
 var drag = null, dragged = false;
@@ -1092,11 +1210,20 @@ function searchIndex(){
   WORKS.forEach(function(w){
     idx.push({type:'work', key:w.slug, name:w.meta.title||'未命名作品', desc:(w.meta.tags||'作品'), icon:w.icon, color:w.color});
   });
+  idx.push({type:'settings', key:'settings', name:'設定', desc:'主題、主題色、開始畫面背景、通知', icon:'settings', color:'blue'});
+  idx.push({type:'settings', key:'settings', name:'個人化', desc:'主題色與開始畫面背景', icon:'sun', color:'purple'});
+  idx.push({type:'settings', key:'settings', name:'通知', desc:'歡迎通知開關', icon:'bell', color:'teal'});
   return idx;
+}
+var searchScope = 'all';
+function goSearchItem(type, key){
+  if(type === 'settings'){ location.hash = ''; settingsPanel.classList.add('open'); return; }
+  location.hash = type === 'work' ? 'work-'+key : key;
 }
 function renderSearch(q){
   q = (q||'').trim().toLowerCase();
   var list = searchIndex().filter(function(it){
+    if(searchScope !== 'all' && it.type !== searchScope) return false;
     return !q || (it.name+' '+it.desc).toLowerCase().indexOf(q) >= 0;
   });
   var box = document.getElementById('searchResults');
@@ -1107,20 +1234,48 @@ function renderSearch(q){
   box.querySelectorAll('[data-sr-type]').forEach(function(b){
     b.addEventListener('click', function(){
       closeSides();
-      location.hash = b.dataset.srType === 'work' ? 'work-'+b.dataset.srKey : b.dataset.srKey;
+      goSearchItem(b.dataset.srType, b.dataset.srKey);
     });
   });
 }
 document.getElementById('searchInput').addEventListener('input', function(e){ renderSearch(e.target.value); });
+document.querySelectorAll('.scope-row button').forEach(function(b){
+  b.addEventListener('click', function(){
+    searchScope = b.dataset.scope;
+    document.querySelectorAll('.scope-row button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderSearch(document.getElementById('searchInput').value);
+  });
+});
 function renderAllApps(){
   var box = document.getElementById('allAppsList');
-  box.innerHTML = searchIndex().map(function(it){
-    return '<button data-sr-type="'+it.type+'" data-sr-key="'+esc(it.key)+'"><i data-ico="'+it.icon+'" style="background:'+COLOR_HEX[it.color]+'"></i><span>'+esc(it.name)+'<small>'+esc(it.desc)+'</small></span></button>';
+  var items = searchIndex().filter(function(it){ return it.type !== 'settings' || it.name === '設定'; });
+  items.sort(function(a, b){ return a.name.localeCompare(b.name, 'zh-Hant'); });
+  var groups = [], seen = {};
+  items.forEach(function(it){
+    var L = it.name.charAt(0).toUpperCase();
+    if(!seen[L]){ seen[L] = []; groups.push(L); }
+    seen[L].push(it);
+  });
+  box.innerHTML = groups.map(function(L){
+    return '<button class="letter-head" data-letter="'+esc(L)+'"><b>'+esc(L)+'</b><span>'+esc(L)+'</span></button>'
+      + seen[L].map(function(it){
+        return '<button data-sr-type="'+it.type+'" data-sr-key="'+esc(it.key)+'"><i data-ico="'+it.icon+'" style="background:'+COLOR_HEX[it.color]+'"></i><span>'+esc(it.name)+'<small>'+esc(it.desc)+'</small></span></button>';
+      }).join('');
   }).join('');
+  var lg = document.getElementById('letterGrid');
+  lg.innerHTML = groups.map(function(L){ return '<button data-jump="'+esc(L)+'">'+esc(L)+'</button>'; }).join('');
   if(window.Win8UI) Win8UI.hydrateIcons(box);
   box.querySelectorAll('[data-sr-type]').forEach(function(b){
+    b.addEventListener('click', function(){ goSearchItem(b.dataset.srType, b.dataset.srKey); });
+  });
+  box.querySelectorAll('.letter-head').forEach(function(h){
+    h.addEventListener('click', function(){ lg.classList.toggle('open'); });
+  });
+  lg.querySelectorAll('[data-jump]').forEach(function(b){
     b.addEventListener('click', function(){
-      location.hash = b.dataset.srType === 'work' ? 'work-'+b.dataset.srKey : b.dataset.srKey;
+      lg.classList.remove('open');
+      var t = box.querySelector('.letter-head[data-letter="'+b.dataset.jump+'"]');
+      if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
     });
   });
 }
@@ -1189,7 +1344,7 @@ function renderWorks(){
   var startBox = document.getElementById('startWorks');
   startBox.innerHTML = WORKS.map(function(w, i){
     var size = i === 0 ? 'w8-wide' : 'w8-md';
-    return '<a class="w8-tile '+size+' '+w.color+'" href="#work-'+esc(w.slug)+'" data-work="'+esc(w.slug)+'"><i data-ico="'+w.icon+'"></i><div class="tile-name">'+esc(w.meta.title||'未命名作品')+'</div></a>';
+    return '<a class="w8-tile '+size+' '+w.color+'" href="#work-'+esc(w.slug)+'" data-work="'+esc(w.slug)+'" data-tid="work-'+esc(w.slug)+'"><i data-ico="'+w.icon+'"></i><div class="tile-name">'+esc(w.meta.title||'未命名作品')+'</div></a>';
   }).join('');
   var grid = document.getElementById('works-grid');
   grid.innerHTML = WORKS.map(function(w){
@@ -1209,6 +1364,8 @@ function renderWorks(){
     });
   });
   if(window.Win8UI){ Win8UI.hydrateIcons(startBox); Win8UI.hydrateIcons(grid); }
+  var wb = document.getElementById('worksBadge'); if(wb) wb.textContent = WORKS.length;
+  if(window.applyTilePrefs) applyTilePrefs();
   renderAllApps();
   route();
 }
@@ -1425,6 +1582,263 @@ document.getElementById('searchBtn').addEventListener('click', function(){
   searchPanel.classList.add('open');
   setTimeout(function(){ document.getElementById('searchInput').focus(); }, 320);
   renderSearch('');
+});
+
+/* ===== 忠實還原：Win8 / WP8 行為 ===== */
+var isPhone = function(){ return window.matchMedia('(max-width:700px)').matches; };
+/* 磁貼個人化（大小／即時磚／釘選） */
+document.querySelectorAll('.hub-group').forEach(function(g, gi){
+  g.querySelectorAll('.w8-tile').forEach(function(t, ti){ if(!t.dataset.tid) t.dataset.tid = 'g'+gi+'t'+ti; });
+});
+function tilePrefs(){
+  try{ return JSON.parse(localStorage.getItem('w8-tiles') || '{}'); }catch(e){ return {}; }
+}
+function saveTilePref(tid, patch){
+  var p = tilePrefs(); p[tid] = Object.assign({}, p[tid], patch);
+  try{ localStorage.setItem('w8-tiles', JSON.stringify(p)); }catch(e){}
+}
+var SIZE_CLASSES = ['w8-sm','w8-md','w8-wide','w8-lg'];
+window.applyTilePrefs = function(){
+  var p = tilePrefs();
+  document.querySelectorAll('[data-tid]').forEach(function(t){
+    var pref = p[t.dataset.tid]; if(!pref) return;
+    if(pref.size){ SIZE_CLASSES.forEach(function(c){ t.classList.remove(c); }); t.classList.add(pref.size); }
+    if(pref.pinned === false) t.style.display = 'none';
+    if(pref.live === false) t.classList.remove('w8-live');
+  });
+};
+document.querySelectorAll('#startScreen .w8-tile.w8-live').forEach(function(t){ t.dataset.liveable = '1'; });
+applyTilePrefs();
+var selectedTile = null;
+var cmdBar = document.getElementById('tileCmdBar');
+function selectTile(t){
+  deselectTile();
+  selectedTile = t;
+  t.classList.add('tile-selected');
+  document.getElementById('cmdLive').style.display = t.dataset.liveable ? '' : 'none';
+  document.getElementById('cmdLive').lastChild.textContent = t.classList.contains('w8-live') ? '關閉即時磚' : '開啟即時磚';
+  cmdBar.classList.add('open');
+}
+function deselectTile(){
+  if(selectedTile) selectedTile.classList.remove('tile-selected');
+  selectedTile = null;
+  cmdBar.classList.remove('open');
+}
+document.querySelectorAll('#startScreen .w8-tile').forEach(function(){});
+document.getElementById('startScreen').addEventListener('contextmenu', function(e){
+  var t = e.target.closest ? e.target.closest('.w8-tile') : null;
+  e.preventDefault();
+  if(t) selectTile(t);
+  else if(!isPhone()) document.getElementById('startAppbar').classList.toggle('show');
+});
+var lpTimer = null;
+document.getElementById('startScreen').addEventListener('pointerdown', function(e){
+  var t = e.target.closest ? e.target.closest('.w8-tile') : null;
+  if(!t) return;
+  lpTimer = setTimeout(function(){ selectTile(t); }, 550);
+});
+['pointerup','pointermove','pointercancel'].forEach(function(ev){
+  document.getElementById('startScreen').addEventListener(ev, function(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } });
+});
+document.getElementById('startScreen').addEventListener('click', function(e){
+  if(selectedTile && !(e.target.closest && e.target.closest('.w8-tile'))) deselectTile();
+}, true);
+document.getElementById('cmdResize').addEventListener('click', function(){
+  if(!selectedTile) return;
+  var cycle = isPhone() ? ['w8-sm','w8-md','w8-wide'] : SIZE_CLASSES;
+  var cur = cycle.filter(function(c){ return selectedTile.classList.contains(c); })[0] || 'w8-md';
+  var next = cycle[(cycle.indexOf(cur)+1) % cycle.length];
+  SIZE_CLASSES.forEach(function(c){ selectedTile.classList.remove(c); });
+  selectedTile.classList.add(next);
+  saveTilePref(selectedTile.dataset.tid, {size: next});
+});
+document.getElementById('cmdLive').addEventListener('click', function(){
+  if(!selectedTile) return;
+  var on = selectedTile.classList.toggle('w8-live');
+  saveTilePref(selectedTile.dataset.tid, {live: on});
+  this.lastChild.textContent = on ? '關閉即時磚' : '開啟即時磚';
+});
+document.getElementById('cmdUnpin').addEventListener('click', function(){
+  if(!selectedTile) return;
+  saveTilePref(selectedTile.dataset.tid, {pinned: false});
+  selectedTile.style.display = 'none';
+  if(window.Win8UI) Win8UI.pushToast('已取消釘選', '可在「設定 → 重設開始畫面」還原。', 'w8-orange');
+  deselectTile();
+});
+document.getElementById('cmdDone').addEventListener('click', deselectTile);
+function resetTiles(){
+  try{ localStorage.removeItem('w8-tiles'); }catch(e){}
+  location.reload();
+}
+document.getElementById('resetTilesBtn').addEventListener('click', resetTiles);
+/* 通知開關 */
+var notifyBtn = document.getElementById('notifyBtn');
+function syncNotify(){
+  var on = true; try{ on = localStorage.getItem('w8-notify') !== 'off'; }catch(e){}
+  notifyBtn.textContent = '歡迎通知：' + (on ? '開' : '關');
+}
+notifyBtn.addEventListener('click', function(){
+  var on = true; try{ on = localStorage.getItem('w8-notify') !== 'off'; }catch(e){}
+  try{ localStorage.setItem('w8-notify', on ? 'off' : 'on'); }catch(e){}
+  syncNotify();
+});
+syncNotify();
+/* 應用程式列（桌機：右鍵／下緣滑出） */
+var appbar = document.getElementById('startAppbar');
+if(!isPhone()){
+  appbar.classList.add('show');
+  setTimeout(function(){ appbar.classList.remove('show'); }, 4500);
+}
+document.addEventListener('mousemove', function(e){
+  if(isPhone()) return;
+  if(e.clientY > window.innerHeight - 5) appbar.classList.add('show');
+  if(e.clientX > window.innerWidth - 4 && (e.clientY < 90 || e.clientY > window.innerHeight - 90)) setCharms(true);
+  if(e.clientX < 5 && recentApps.length && !switcher.classList.contains('show')) showSwitcher();
+});
+/* 使用者選單 */
+var userMenu = document.getElementById('userMenu');
+document.getElementById('userTile').addEventListener('click', function(e){
+  e.stopPropagation();
+  userMenu.classList.toggle('open');
+});
+document.addEventListener('click', function(e){
+  if(userMenu.classList.contains('open') && !userMenu.contains(e.target)) userMenu.classList.remove('open');
+});
+userMenu.querySelectorAll('[data-um]').forEach(function(b){
+  b.addEventListener('click', function(){
+    userMenu.classList.remove('open');
+    var k = b.dataset.um;
+    if(k === 'about') location.hash = 'about';
+    else if(k === 'personalize'){ closeSides(); settingsPanel.classList.add('open'); }
+    else if(k === 'lock'){
+      location.hash = '';
+      try{ sessionStorage.removeItem('w8-unlocked'); }catch(e){}
+      lock.classList.remove('gone');
+    }
+  });
+});
+/* 直接打字搜尋 */
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ deselectTile(); userMenu.classList.remove('open'); document.getElementById('zoomView').classList.remove('open'); }
+  if(e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(!/[a-zA-Z0-9\u4e00-\u9fff]/.test(e.key)) return;
+  var tag = (e.target && e.target.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if(document.querySelector('.app-panel.open')) return;
+  if(searchPanel.classList.contains('open')) return;
+  closeSides();
+  searchPanel.classList.add('open');
+  var inp = document.getElementById('searchInput');
+  inp.value = e.key;
+  renderSearch(e.key);
+  setTimeout(function(){ inp.focus(); inp.setSelectionRange(1,1); }, 320);
+});
+/* 語意縮放 */
+var zoomView = document.getElementById('zoomView');
+var GROUP_COLORS = ['#2d89ef','#7e3878','#00aba9','#00a300','#da532c','#b91d47','#ff0097','#99b433'];
+function openZoom(){
+  var grid = document.getElementById('zoomGrid');
+  grid.innerHTML = hubGroups.map(function(g, i){
+    var name = g.querySelector('h2') ? g.querySelector('h2').textContent : '群組 '+(i+1);
+    var n = g.querySelectorAll('.w8-tile').length;
+    return '<button data-zoom="'+i+'" style="background:'+GROUP_COLORS[i % GROUP_COLORS.length]+'"><span>'+esc(name)+'</span><small>'+n+' 個磁貼</small></button>';
+  }).join('');
+  grid.querySelectorAll('[data-zoom]').forEach(function(b){
+    b.addEventListener('click', function(){
+      zoomView.classList.remove('open');
+      var g = hubGroups[+b.dataset.zoom];
+      hub.scrollTo({left: g.offsetLeft, behavior:'smooth'});
+    });
+  });
+  zoomView.classList.add('open');
+}
+document.getElementById('zoomBtn').addEventListener('click', openZoom);
+zoomView.addEventListener('click', function(e){ if(e.target === zoomView) zoomView.classList.remove('open'); });
+hub.addEventListener('wheel', function(e){
+  if(e.ctrlKey){ e.preventDefault(); zoomView.classList.contains('open') ? zoomView.classList.remove('open') : openZoom(); }
+}, {passive:false});
+/* 最近使用的應用程式（左緣切換器） */
+var recentApps = [];
+var switcher = document.getElementById('appSwitcher');
+var _openPanel = openPanel;
+openPanel = function(id){
+  deselectTile();
+  _openPanel(id);
+  var key = id.replace('app-','');
+  var meta = APP_META[key];
+  if(meta){
+    recentApps = recentApps.filter(function(r){ return r.key !== key; });
+    recentApps.unshift({key:key, name:meta.name, icon:meta.icon, color:meta.color});
+    recentApps = recentApps.slice(0,5);
+  }
+};
+function showSwitcher(){
+  switcher.innerHTML = recentApps.map(function(r){
+    return '<button data-sw="'+esc(r.key)+'" style="background:'+COLOR_HEX[r.color]+'"><i data-ico="'+r.icon+'"></i><span>'+esc(r.name)+'</span></button>';
+  }).join('');
+  if(window.Win8UI) Win8UI.hydrateIcons(switcher);
+  switcher.querySelectorAll('[data-sw]').forEach(function(b){
+    b.addEventListener('click', function(){ switcher.classList.remove('show'); location.hash = b.dataset.sw; });
+  });
+  switcher.classList.add('show');
+}
+switcher.addEventListener('mouseleave', function(){ switcher.classList.remove('show'); });
+/* Snap 檢視 */
+document.querySelectorAll('.app-panel .app-head').forEach(function(h){
+  var b = document.createElement('button');
+  b.className = 'app-back app-snap';
+  b.setAttribute('aria-label','Snap 檢視');
+  b.innerHTML = '<i data-ico="expand"></i>';
+  b.addEventListener('click', function(){
+    var p = h.closest('.app-panel');
+    p.classList.toggle('snapped');
+  });
+  h.appendChild(b);
+});
+if(window.Win8UI) Win8UI.hydrateIcons(document.body);
+/* Windows Phone 行為 */
+document.getElementById('wpArrow').addEventListener('click', function(){ location.hash = 'allapps'; });
+var touchStartX = null, touchStartY = null;
+hub.addEventListener('touchstart', function(e){ touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }, {passive:true});
+hub.addEventListener('touchend', function(e){
+  if(touchStartX === null || !isPhone()) return;
+  var dx = e.changedTouches[0].clientX - touchStartX;
+  var dy = e.changedTouches[0].clientY - touchStartY;
+  var idx = Math.round(hub.scrollLeft/window.innerWidth);
+  if(dx < -70 && Math.abs(dy) < 60 && idx >= hubGroups.length - 1) location.hash = 'allapps';
+  touchStartX = null;
+}, {passive:true});
+document.getElementById('app-allapps').addEventListener('touchstart', function(e){ touchStartX = e.touches[0].clientX; }, {passive:true});
+document.getElementById('app-allapps').addEventListener('touchend', function(e){
+  if(touchStartX === null || !isPhone()) return;
+  if(e.changedTouches[0].clientX - touchStartX > 80) location.hash = '';
+  touchStartX = null;
+}, {passive:true});
+var statusBar = document.getElementById('wpStatusBar');
+statusBar.addEventListener('click', function(){
+  statusBar.classList.add('show-icons');
+  setTimeout(function(){ statusBar.classList.remove('show-icons'); }, 4000);
+});
+var wpMenu = document.getElementById('wpMenu');
+document.getElementById('moreBtn').addEventListener('click', function(e){
+  e.stopPropagation();
+  wpMenu.classList.toggle('open');
+});
+document.addEventListener('click', function(e){
+  if(wpMenu.classList.contains('open') && !wpMenu.contains(e.target)) wpMenu.classList.remove('open');
+});
+wpMenu.querySelectorAll('[data-wm]').forEach(function(b){
+  b.addEventListener('click', function(){
+    wpMenu.classList.remove('open');
+    var k = b.dataset.wm;
+    if(k === 'reset') resetTiles();
+    else if(k === 'about'){ closeSides(); settingsPanel.classList.add('open'); }
+    else if(k === 'share'){
+      var data = {title:'張廷愷｜測試／IT × AI 作品集', text:'懂測試現場，用 AI 與自動化做測試。', url:'https://a789a789.github.io/'};
+      if(navigator.share){ navigator.share(data).catch(function(){}); }
+      else if(navigator.clipboard){ navigator.clipboard.writeText(data.url).then(function(){ if(window.Win8UI) Win8UI.pushToast('分享', '作品集連結已複製。', 'w8-teal'); }); }
+    }
+  });
 });
 
 route();
