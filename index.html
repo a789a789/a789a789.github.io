@@ -553,8 +553,10 @@ button{font-family:inherit}
   .lock-status span{display:inline-flex;gap:7px;align-items:center}
   .lock-status i{font-style:normal;font-size:20px;display:inline-flex}
   .side-panel{width:100vw}
-  .w8-appbar{padding:10px 12px}
-  .w8-appbar button{min-width:54px}
+  .w8-appbar{padding:8px 6px;flex-wrap:nowrap;gap:2px}
+  .w8-appbar-grp{flex-wrap:nowrap;gap:2px}
+  .w8-appbar button{min-width:46px;font-size:11px;gap:4px}
+  #zoomBtn{display:none!important}
 }
 /* ===== 忠實還原加強：Win8 / WP8 ===== */
 .start-head{position:relative;z-index:6!important}
@@ -778,6 +780,7 @@ body{overflow:auto;background:var(--w8-bg)}
 
 <!-- Windows Phone：更多選單 -->
 <div id="wpMenu">
+  <button data-wm="zoom">語意縮放</button>
   <button data-wm="share">分享</button>
   <button data-wm="reset">重設開始畫面</button>
   <button data-wm="about">關於本站</button>
@@ -1868,7 +1871,8 @@ wpMenu.querySelectorAll('[data-wm]').forEach(function(b){
   b.addEventListener('click', function(){
     wpMenu.classList.remove('open');
     var k = b.dataset.wm;
-    if(k === 'reset') resetTiles();
+    if(k === 'zoom') openZoom();
+    else if(k === 'reset') resetTiles();
     else if(k === 'about'){ closeSides(); settingsPanel.classList.add('open'); }
     else if(k === 'share'){
       var data = {title:'張廷愷｜測試／IT × AI 作品集', text:'懂測試現場，用 AI 與自動化做測試。', url:'https://a789a789.github.io/'};
