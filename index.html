@@ -486,6 +486,13 @@ button{font-family:inherit}
 @keyframes ripple-go{to{transform:scale(3.2);opacity:0}}
 @keyframes w8s{0%,38%{transform:none;opacity:1}50%,88%{transform:translateY(-100%) rotateX(48deg) scale(.96);opacity:0}100%{transform:none;opacity:1}}
 @keyframes w8t{0%,38%{transform:translateY(100%) rotateX(-48deg) scale(.96);opacity:0}50%,88%{transform:none;opacity:1}100%{transform:translateY(100%) rotateX(-48deg) scale(.96);opacity:0}}
+/* 手機：即時磚不翻轉，改由側邊滑入 */
+@keyframes w8s-slide{0%,38%{transform:none;opacity:1}50%,88%{transform:translateX(-100%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes w8t-slide{0%,38%{transform:translateX(100%);opacity:0}50%,88%{transform:none;opacity:1}100%{transform:translateX(100%);opacity:0}}
+@media(max-width:700px){
+  .w8-live>div{animation-name:w8s-slide}
+  .w8-live>div+div{animation-name:w8t-slide}
+}
 .w8-live>div{animation-duration:4.6s}
 .sec-bar{height:4px;background:rgba(255,255,255,.3);margin-top:8px;width:90%}
 .sec-bar i{display:block;height:100%;width:0;background:#fff}
