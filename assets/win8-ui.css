@@ -1,6 +1,31 @@
 /* ==========================================================================
    Windows 8 & 8.1 Modern UI Kit — 核心設計系統與共用樣式（全向量 SVG 零跑版）
+
+   本檔是 UI Kit 本體（對外元件 API），本站僅用到其中一部分；
+   未被 index.html 用到的元件（表單、行事曆、模擬器、BI 圖表等）是 Kit
+   的完整功能面，刻意保留，勿以「本站未使用」為由刪除。
+   載入順序：本檔 → style.css（本站版面）。style.css 覆寫了本檔的
+   @keyframes w8s/w8t（即時磚翻轉）、.w8-splash-icon、.w8-tile:hover i、
+   .w8-live>div 週期、.w8-pivot、.w8-stack-bar i、.w8-toast、.w8-charm-clock，
+   兩檔順序不可互換；單獨使用本 Kit 時則以本檔定義為準。
+
+   目錄
+     0  變數、圖示與主題過渡   7  資料展示、行事曆、人脈與媒體
+     1  字體與排版階層         8  浮層、側欄、通知與 Charms
+     2  開始畫面磁貼與啟動畫面 9  Store 市集與 PWA
+     3  版型與導覽架構        10  系統級擴充（登入／工作列／檔案／網路…）
+     4  視窗、Snap 與鎖定畫面 11  多裝置跨平台模擬器
+     5  表單與輸入控制項      12  Power View BI 圖表
+     6  滑桿家族              13  Metro 官方主題色盤
+
+   變數命名：一律 --w8-*（主題色／底色／字色／字體，見下）。
+   例外為元件實例變數 --v（滑桿填充比例）、--split（分割窗格寬度），
+   由 JS 或 inline style 逐實例注入，不在 :root 定義。
+   注意：--w8-fill（變數，填充色）與 .w8-fill（類別，滑桿填充樣式）同名不同物。
+   動畫曲線慣例：Metro 進場 cubic-bezier(.1,.9,.2,1)，全檔一致，勿隨意更換。
    ========================================================================== */
+
+/* ===== 0. 變數、圖示與主題過渡 ===== */
 :root{
   --w8-accent:#2d89ef;
   --w8-bg:#f3f3f3;
@@ -20,19 +45,20 @@
   --w8-fill:#2a2a2a;
 }
 
-/* 通用 SVG 向量圖示標準化 */
+/* 通用 SVG 向量圖示標準化（.fill 為實心版） */
 .w8-svg{width:1em;height:1em;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;flex-shrink:0}
 .w8-svg.fill{fill:currentColor;stroke:none}
 
-/* 全站主題色平滑過渡 */
+/* 全站主題色平滑過渡（切換 data-theme／--w8-accent 時）；
+   .card、.w8-start-hero 為 Kit 預留掛鉤，本站未使用，保留供套用者使用 */
 body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8-cal-day,.w8-start-hero{transition:background-color .22s ease,border-color .22s ease,color .18s ease}
 
-/* 1. 字體與排版階層 */
+/* ===== 1. 字體與排版階層 ===== */
 .w8-h1{font:200 54px/1.1 var(--w8-font);margin:0}
 .w8-h2{font:300 28px/1.2 var(--w8-font);margin:0}
 .w8-p{font:400 15px/1.5 var(--w8-font);margin:0;color:var(--w8-mute)}
 
-/* Metro 動畫曲線與進場關鍵影格 */
+/* Metro 動畫關鍵影格（w8-enter-up 為 Kit 預留，本站未引用，保留） */
 @keyframes w8-enter{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
 @keyframes w8-enter-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes w8-pop{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
@@ -43,7 +69,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-anim-enter{animation:w8-enter .34s cubic-bezier(.1,.9,.2,1) both}
 .w8-anim-pop{animation:w8-pop .22s cubic-bezier(.1,.9,.2,1) both}
 
-/* 2. 開始畫面磁貼（Small / Medium / Wide / Large、3D 透視傾斜與拖曳重排） */
+/* ===== 2. 開始畫面磁貼（Small / Medium / Wide / Large、3D 透視傾斜與拖曳重排） ===== */
 .w8-tiles{display:grid;grid-template-columns:repeat(auto-fill,56px);grid-auto-rows:56px;gap:8px;grid-auto-flow:dense;width:100%;perspective:900px}
 .w8-tile{display:block;position:relative;padding:10px;box-sizing:border-box;background:var(--w8-accent);color:#fff;text-decoration:none;cursor:pointer;transform-style:preserve-3d;transition:transform .18s cubic-bezier(.1,.9,.2,1),outline .1s,opacity .18s;user-select:none}
 .w8-tile:hover{outline:3px solid rgba(255,255,255,.5);outline-offset:-3px}
@@ -60,13 +86,15 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-md{grid-column:span 2;grid-row:span 2}
 .w8-wide{grid-column:span 4;grid-row:span 2}
 .w8-lg{grid-column:span 4;grid-row:span 4}
+/* 即時磚兩面輪替（Kit 版 w8s/w8t；本站 style.css 覆寫為 rotateX 版，
+   手機寬高比 ≤ 3:5 時再改側邊滑入，見 style.css 第 6、7 節） */
 .w8-live{overflow:hidden}
 .w8-live>div{position:absolute;inset:0;padding:10px;animation:w8s 6s infinite;pointer-events:none}
 .w8-live>div+div{animation-name:w8t}
 @keyframes w8s{0%,40%{transform:none}50%,90%{transform:translateY(-100%)}100%{transform:none}}
 @keyframes w8t{0%,40%{transform:translateY(100%)}50%,90%{transform:none}100%{transform:translateY(100%)}}
 
-/* 磁貼旋轉放大全螢幕啟動畫面 */
+/* 磁貼旋轉放大全螢幕啟動畫面（Splash） */
 .w8-splash{position:fixed;inset:0;z-index:60;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0;pointer-events:none;transform-origin:center center;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity;transition:transform .46s cubic-bezier(.16,1,.3,1),opacity .26s ease}
 .w8-splash.on{opacity:1;pointer-events:auto;transform:translate(0,0) perspective(1200px) rotateY(0deg) scale(1)!important}
 .w8-splash-icon{font-style:normal;font-size:96px;line-height:1;display:grid;place-items:center;animation:w8-pop .4s .15s cubic-bezier(.1,.9,.2,1) both}
@@ -74,13 +102,14 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-splash-close{position:fixed;top:24px;right:24px;width:44px;height:44px;border:2px solid rgba(255,255,255,.7);border-radius:50%;background:transparent;color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center;transition:transform .18s,background .18s}
 .w8-splash-close:hover{background:#fff;color:#000;border-color:#fff;transform:rotate(90deg)}
 
-/* 3. 版型與導覽架構 */
+/* ===== 3. 版型與導覽架構 ===== */
 .w8-hub{display:flex;gap:36px;overflow-x:auto;width:100%;padding-bottom:8px;scroll-behavior:smooth}
 .w8-hub section{flex:0 0 220px;transition:transform .2s cubic-bezier(.1,.9,.2,1)}
 .w8-hub section:hover{transform:translateY(-3px)}
 .w8-hub h2{font:200 30px var(--w8-font);margin:0 0 10px}
 .w8-hub p{margin:0 0 10px;color:var(--w8-mute)}
 
+/* Pivot 分頁（radio 驅動） */
 .w8-pivot{width:100%}
 .w8-pivot-hd{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:12px}
 .w8-pivot input{position:absolute;opacity:0;pointer-events:none}
@@ -90,6 +119,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-pivot-panel{display:none;padding:14px;background:var(--w8-fill);border-left:4px solid var(--w8-accent)}
 .w8-pivot-panel.on{display:block;animation:w8-enter .32s cubic-bezier(.1,.9,.2,1) both}
 
+/* FlipView 輪播（.w8-v 為直向） */
 .w8-flip{position:relative;width:100%;height:180px;background:var(--w8-fill);overflow:hidden}
 .w8-flip-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
 .w8-flip-track::-webkit-scrollbar{display:none}
@@ -107,6 +137,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-flip-dots i{width:8px;height:8px;background:rgba(255,255,255,.4);transition:background .2s,transform .2s;cursor:pointer}
 .w8-flip-dots i.on{background:#fff;transform:scale(1.25)}
 
+/* App 標題列（返回鈕＋大標） */
 .w8-header{display:flex;align-items:center;gap:16px;width:100%}
 .w8-header button{width:40px;height:40px;border:2px solid var(--w8-fg);border-radius:50%;background:none;color:var(--w8-fg);font-size:18px;cursor:pointer;display:grid;place-items:center;transition:transform .16s,background .16s}
 .w8-header button:hover{background:var(--w8-fg);color:var(--w8-surface);transform:translateX(-3px)}
@@ -238,7 +269,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-szoom-out button{height:74px;border:0;background:var(--w8-accent);color:#fff;font:200 28px var(--w8-font);cursor:pointer;text-align:left;padding:10px;display:flex;align-items:flex-end;transition:transform .12s}
 .w8-szoom-out button:hover{outline:3px solid var(--w8-fg);outline-offset:-3px;transform:scale(1.03)}
 
-/* 4. 視窗、雙向捲軸、分割窗格、Snap View 與鎖定畫面 */
+/* ===== 4. 視窗、雙向捲軸、分割窗格、Snap View 與鎖定畫面 ===== */
 .w8-win{width:100%;border:2px solid var(--w8-accent);background:var(--w8-surface);box-sizing:border-box;display:flex;flex-direction:column;transition:opacity .2s,transform .2s}
 .w8-titlebar{display:flex;align-items:center;justify-content:space-between;height:34px;background:var(--w8-accent);color:#fff;padding-left:10px;user-select:none}
 .w8-titlebar-t{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -260,6 +291,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-nav-item.on{background:var(--w8-accent);color:#fff}
 .w8-nav-item i{font-style:normal;font-size:17px;width:20px;display:grid;place-items:center;flex-shrink:0}
 
+/* Snap View 雙 App 分割 */
 .w8-snap{display:flex;width:100%;height:220px;border:2px solid #000;background:#000;overflow:hidden;box-sizing:border-box}
 .w8-snap-app{min-width:120px;padding:16px;box-sizing:border-box;color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:flex-basis .16s cubic-bezier(.1,.9,.2,1)}
 .w8-snap.dragging .w8-snap-app{transition:none}
@@ -268,6 +300,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-snap-div:hover,.w8-snap.dragging .w8-snap-div{background:#222}
 .w8-snap-div i{width:4px;height:4px;border-radius:50%;background:#fff;display:block}
 
+/* 鎖定畫面（可拖曳解鎖） */
 .w8-lock-wrap{position:relative;width:100%;height:260px;overflow:hidden;background:var(--w8-fill);border:2px solid var(--w8-line);box-sizing:border-box}
 .w8-lock-behind{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
 .w8-lock{position:absolute;inset:0;background:linear-gradient(135deg,#004b8d,#008299 55%,#00a300);color:#fff;padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between;cursor:grab;user-select:none;touch-action:none;transition:transform .36s cubic-bezier(.16,1,.3,1)}
@@ -280,6 +313,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-lock-badges{display:flex;gap:14px;font-size:15px;align-items:center}
 .w8-lock-badges span{display:inline-flex;align-items:center;gap:4px}
 
+/* 自繪雙向捲軸 */
 .w8-scrollbox{position:relative;width:100%;height:240px;background:var(--w8-surface);color:var(--w8-fg);border:2px solid var(--w8-line);display:grid;grid-template-columns:1fr 17px;grid-template-rows:1fr 17px;overflow:hidden;box-sizing:border-box}
 .w8-scrollview{overflow:auto;scrollbar-width:none;padding:18px;position:relative}
 .w8-scrollview::-webkit-scrollbar{display:none}
@@ -298,7 +332,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-sb-h .w8-sb-thumb{top:2px;bottom:2px;left:0;width:45%}
 .w8-sb-corner{background:#f1f1f1;border-left:1px solid #e1e1e1;border-top:1px solid #e1e1e1}
 
-/* 5. 表單與輸入控制項 */
+/* ===== 5. 表單與輸入控制項 ===== */
 .w8-btn{font:inherit;font-size:15px;min-width:90px;padding:6px 14px;border:2px solid var(--w8-line);background:var(--w8-fill);color:var(--w8-fg);cursor:pointer;border-radius:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s cubic-bezier(.1,.9,.2,1),border-color .15s,background .15s}
 .w8-btn:hover{border-color:var(--w8-mute)}
 .w8-btn:active{background:var(--w8-fg);color:var(--w8-surface);transform:scale(.96)}
@@ -352,7 +386,9 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-rating i:hover{transform:scale(1.2)}
 .w8-rating i.on{color:var(--w8-accent)}
 
-/* 6. 滑桿家族 */
+/* ===== 6. 滑桿家族 =====
+   ::-webkit-slider-* 與 ::-moz-range-* 必須分開寫：合併成同一 selector 清單時，
+   不支援該偽元素的瀏覽器會整條規則失效。--v 為填充比例（JS 注入）。 */
 .w8-range{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
 .w8-range::-webkit-slider-runnable-track{height:4px;background:var(--w8-line)}
 .w8-range::-moz-range-track{height:4px;background:var(--w8-line)}
@@ -378,6 +414,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-vwrap{position:relative;width:28px;height:140px}
 .w8-vwrap .w8-range{position:absolute;left:50%;top:50%;width:140px;transform:translate(-50%,-50%) rotate(-90deg)}
 
+/* Win8.1 音量浮層（橫向／直向） */
 .w81-vol-box{width:100%;box-sizing:border-box;padding:16px 20px;background:#fff;color:#000;border:2px solid #d4d4d4}
 .w81-vol-hd{font-size:13px;color:#555;margin-bottom:10px;display:flex;justify-content:space-between}
 .w81-vol-row{display:flex;align-items:center;gap:14px;width:100%}
@@ -399,7 +436,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w81-vol-v button{width:38px;height:38px;border:0;background:transparent;color:#000;font-size:18px;cursor:pointer;display:grid;place-items:center}
 .w81-vol-v button:hover{background:rgba(0,0,0,.08)}
 
-/* 7. 資料展示、行事曆月曆、人脈與媒體控制 */
+/* ===== 7. 資料展示、行事曆月曆、人脈與媒體控制 ===== */
 .w8-cal{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(220px,1fr);gap:20px;width:100%;box-sizing:border-box}
 @media(max-width:680px){.w8-cal{grid-template-columns:1fr}}
 .w8-cal-main{background:var(--w8-fill);padding:16px;box-sizing:border-box}
@@ -435,6 +472,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-cal-add input{flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 8px;border:2px solid var(--w8-line);background:var(--w8-surface);color:var(--w8-fg)}
 .w8-cal-add input:focus{outline:0;border-color:var(--w8-accent)}
 
+/* 清單（可選取，右上角勾選標記） */
 .w8-list{list-style:none;margin:0;padding:0;width:100%}
 .w8-list li{display:flex;gap:12px;align-items:center;padding:8px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .14s cubic-bezier(.1,.9,.2,1),background .15s,border-color .15s}
 .w8-list li:hover{background:var(--w8-fill)}
@@ -445,6 +483,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-list b{display:block;font-weight:400}
 .w8-list small{color:var(--w8-mute)}
 
+/* 人脈磚（hover 翻面） */
 .w8-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
 .w8-person{height:130px;perspective:700px;cursor:pointer}
 .w8-person-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.1,.9,.2,1)}
@@ -458,6 +497,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-person-back button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px}
 .w8-person-back button:hover{background:var(--w8-accent);border-color:var(--w8-accent)}
 
+/* 媒體播放控制（Kit 版；本站媒體面板在 style.css 第 11 節） */
 .w8-media{width:100%;box-sizing:border-box;padding:16px;background:#111;color:#fff;display:flex;flex-direction:column;gap:12px}
 .w8-media-info{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .w8-media-info b{font:300 18px var(--w8-font)}
@@ -467,6 +507,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-media-ctrl button.play{width:50px;height:50px;font-size:18px}
 .w8-media-ctrl button:hover{background:var(--w8-accent);border-color:var(--w8-accent)}
 
+/* 表格、標籤、分頁、進度條與載入指示 */
 .w8-table{width:100%;border-collapse:collapse}
 .w8-table th{font:300 20px var(--w8-font);text-align:left;color:var(--w8-mute);padding:6px 10px}
 .w8-table td{padding:8px 10px;border-top:1px solid var(--w8-line)}
@@ -493,15 +534,18 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-ring i:nth-child(2){animation-delay:.15s}.w8-ring i:nth-child(3){animation-delay:.3s}
 .w8-ring i:nth-child(4){animation-delay:.45s}.w8-ring i:nth-child(5){animation-delay:.6s}
 @keyframes w8r{to{transform:rotate(360deg)}}
+/* prefers-reduced-motion（Kit 版）：載入指示放慢、即時磚停翻只顯示正面；
+   本站 style.css 第 12 節另有全站動畫停用，兩者並存 */
 @media(prefers-reduced-motion:reduce){.w8-dots i,.w8-ring i{animation-duration:8s}.w8-live>div{animation:none}.w8-live>div+div{display:none}}
 
-/* 8. 浮層、設定側欄、通知佇列、系統工具列與圖示 */
+/* ===== 8. 浮層、設定側欄、通知佇列、系統工具列與圖示 ===== */
 .w8-dialog{border:0;width:100%;max-width:none;box-sizing:border-box;margin:auto 0;inset-inline:0;padding:32px max(24px,10vw);background:var(--w8-fill);color:var(--w8-fg)}
 .w8-dialog[open]{animation:w8-pop .24s cubic-bezier(.1,.9,.2,1) both}
 .w8-dialog::backdrop{background:rgba(0,0,0,.6)}
 .w8-dialog h2{font:200 32px var(--w8-font);margin:0 0 8px}
 .w8-dialog form{display:flex;gap:10px;margin-top:20px}
 
+/* 設定側欄（Flyout） */
 .w8-flyout{position:fixed;top:0;right:0;bottom:42px;width:min(346px,92vw);background:var(--w8-surface);color:var(--w8-fg);border-left:1px solid var(--w8-line);z-index:50;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.1,.9,.2,1);box-shadow:-8px 0 32px rgba(0,0,0,.28)}
 .w8-flyout.open{transform:translateX(0)}
 .w8-flyout-hd{display:flex;align-items:center;gap:14px;padding:24px;background:var(--w8-accent);color:#fff}
@@ -510,6 +554,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-flyout-hd h3{font:200 26px/1 var(--w8-font);margin:0}
 .w8-flyout-body{padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;flex:1}
 
+/* Toast 通知佇列（手機版位置由 style.css 第 10 節覆寫） */
 .w8-toast-stack{position:fixed;top:24px;right:24px;z-index:55;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:calc(100vw - 48px)}
 .w8-toast{width:300px;max-width:100%;box-sizing:border-box;padding:12px 16px;background:var(--w8-accent);color:#fff;position:relative;animation:w8-toast-in .32s cubic-bezier(.1,.9,.2,1) both;transition:transform .2s,opacity .2s;pointer-events:auto;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 .w8-toast:hover{transform:translateX(-4px)}
@@ -518,6 +563,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-toast-x{position:absolute;top:8px;right:8px;border:0;background:transparent;color:#fff;opacity:.75;cursor:pointer;font-size:13px;display:grid;place-items:center}
 .w8-toast-x:hover{opacity:1}
 
+/* 右鍵選單與工具提示 */
 .w8-menu{list-style:none;margin:0;padding:4px 0;min-width:180px;background:var(--w8-fill);border:2px solid var(--w8-line)}
 .w8-menu li{padding:8px 16px;cursor:pointer}
 .w8-menu li:hover{background:var(--w8-accent);color:#fff}
@@ -527,6 +573,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-tip::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);white-space:nowrap;padding:4px 10px;font-size:13px;background:var(--w8-fg);color:var(--w8-surface);opacity:0;pointer-events:none;transition:opacity .15s;z-index:1}
 .w8-tip:hover::after,.w8-tip:focus-visible::after{opacity:1}
 
+/* Charms Bar 與時鐘（本站時鐘樣式由 style.css 第 5 節覆寫） */
 .w8-charms{position:fixed;top:0;right:0;bottom:0;width:88px;background:#111;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:6px;z-index:48;transform:translateX(100%);transition:transform .26s cubic-bezier(.1,.9,.2,1);box-shadow:-6px 0 24px rgba(0,0,0,.4)}
 .w8-charms.open{transform:translateX(0)}
 .w8-charms button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border:0;background:transparent;color:#fff;font:12px var(--w8-font);cursor:pointer;opacity:0}
@@ -540,6 +587,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-charms.open~.w8-charm-clock{display:flex}
 .w8-charm-clock time{font:200 48px/1 var(--w8-font)}
 
+/* 圖示格 */
 .w8-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;width:100%}
 .w8-icons button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:2px solid transparent;background:var(--w8-fill);color:var(--w8-fg);font:inherit;cursor:pointer;transition:transform .12s,border-color .15s}
 .w8-icons button:hover{border-color:var(--w8-accent);background:var(--w8-surface);transform:translateY(-2px)}
@@ -548,7 +596,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-icons small{font-size:11px;color:var(--w8-mute)}
 .w8-icons button:active small{color:#fff}
 
-/* 9. Windows 8 Store 市集與 PWA 應用組件 */
+/* ===== 9. Windows 8 Store 市集與 PWA 應用組件 ===== */
 .w8-store-app{display:flex;flex-wrap:wrap;gap:16px;align-items:center;width:100%;box-sizing:border-box;padding:18px;background:var(--w8-fill);border-left:6px solid #00a300}
 .w8-store-logo{width:76px;height:76px;background:#00a300;color:#fff;display:grid;place-items:center;font-size:36px;flex-shrink:0}
 .w8-store-meta{flex:1;min-width:200px}
@@ -573,7 +621,8 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-pwa-dot{display:inline-block;width:10px;height:10px;background:#00a300;margin-right:8px}
 .w8-pwa-status.offline .w8-pwa-dot{background:#da532c}
 
-/* 10. Windows 8 / 8.1 系統級擴充組件 */
+/* ===== 10. Windows 8 / 8.1 系統級擴充組件 ===== */
+/* 登入（密碼／圖片密碼） */
 .w8-login{width:100%;padding:24px;box-sizing:border-box;background:linear-gradient(135deg,#1b58b8,#008299);color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .w8-login-avatar{width:84px;height:84px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:40px}
 .w8-login-box{display:flex;width:100%;max-width:290px;background:#fff;border:2px solid #fff}
@@ -584,6 +633,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-login.pic .w8-picpass{display:grid}
 .w8-pic-dot{position:absolute;width:24px;height:24px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:w8-pop .2s ease}
 
+/* 桌面工作列 */
 .w8-taskbar{display:flex;align-items:center;justify-content:space-between;width:100%;height:42px;background:#111;color:#fff;user-select:none;box-sizing:border-box}
 .w8-tb-left{display:flex;align-items:center;height:100%}
 .w8-tb-start{width:48px;height:100%;border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
@@ -596,6 +646,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-tb-clock{text-align:right;line-height:1.15;cursor:pointer;padding:2px 6px}
 .w8-tb-clock:hover{background:rgba(255,255,255,.15)}
 
+/* 檔案選擇器 */
 .w8-filepicker{width:100%;border:2px solid var(--w8-line);background:var(--w8-surface);box-sizing:border-box}
 .w8-fp-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#1d1d1d;color:#fff;font-size:14px}
 .w8-fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:14px}
@@ -607,11 +658,13 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-fp-item b{display:block;font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w8-fp-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--w8-fill);border-top:1px solid var(--w8-line)}
 
+/* 網路清單 */
 .w8-net{width:100%;background:#1d1d1d;color:#fff;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
 .w8-net-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,.06);cursor:pointer;transition:background .15s}
 .w8-net-row:hover{background:rgba(255,255,255,.12)}
 .w8-net-row.on{background:var(--w8-accent)}
 
+/* UAC 提示與快捷鍵表 */
 .w8-uac{width:100%;border-top:6px solid #e3a21a;background:var(--w8-fill);padding:16px;box-sizing:border-box}
 .w8-uac-hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .w8-uac-shield{width:38px;height:38px;background:#e3a21a;color:#000;display:grid;place-items:center;font-size:18px;flex-shrink:0}
@@ -619,7 +672,8 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-kbd-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--w8-fill);border-left:3px solid var(--w8-accent);font-size:13px}
 .w8-kbd{padding:2px 6px;background:var(--w8-surface);border:1px solid var(--w8-line);font:12px Consolas,monospace;white-space:nowrap}
 
-/* 11. 多裝置跨平台模擬器 */
+/* ===== 11. 多裝置跨平台模擬器 ===== */
+/* Windows Phone 模擬器 */
 .w8-sim-phone{width:286px;max-width:100%;margin:0 auto;background:#111;border:4px solid #2c2c2c;border-radius:26px;padding:14px 12px 10px;box-sizing:border-box;color:#fff;display:flex;flex-direction:column;gap:8px}
 .w8-wp-ear{width:46px;height:4px;background:#333;border-radius:2px;margin:0 auto 2px}
 .w8-wp-screen{position:relative;height:410px;background:#000;overflow:hidden;display:flex;flex-direction:column}
@@ -646,6 +700,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-wp-hw button{height:34px;border:0;background:transparent;color:#ddd;font-size:15px;cursor:pointer;display:grid;place-items:center}
 .w8-wp-hw button:hover{color:#fff;transform:scale(1.12)}
 
+/* Surface / Windows RT 模擬器 */
 .w8-sim-surface{width:100%;background:#121212;border:12px solid #1c1c1c;border-bottom-width:6px;border-radius:10px;box-sizing:border-box;color:#fff;display:flex;flex-direction:column}
 .w8-rt-screen{position:relative;height:330px;background:linear-gradient(135deg,#0f1f38,#1b4275 55%,#142a4a);overflow:hidden;display:flex;flex-direction:column}
 .w8-rt-top{display:flex;justify-content:space-between;align-items:center;padding:16px 24px 10px}
@@ -666,6 +721,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-rt-winbtn{width:28px;height:28px;border:0;background:transparent;color:#ccc;font-size:15px;cursor:pointer;display:grid;place-items:center}
 .w8-rt-winbtn:hover{color:#fff;transform:scale(1.15)}
 
+/* Windows 8 桌面模擬器 */
 .w8-sim-win8{width:100%;height:370px;border:3px solid #222;background:#0b2447;color:#fff;position:relative;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column}
 .w8-os-start{position:absolute;inset:0;background:linear-gradient(135deg,#003366,#005a9e 55%,#0078d7);padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .34s cubic-bezier(.16,1,.3,1),opacity .26s;z-index:2}
 .w8-sim-win8.desktop .w8-os-start{transform:scale(.92);opacity:0;pointer-events:none}
@@ -677,7 +733,8 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-os-win{position:absolute;top:24px;left:96px;right:48px;bottom:56px;background:var(--w8-surface);color:var(--w8-fg);border:2px solid var(--w8-accent);display:none;flex-direction:column;z-index:1;animation:w8-pop .22s ease}
 .w8-os-win.on{display:flex}
 
-/* 12. Windows 8 / Power View BI 商業智慧分析圖表套件 */
+/* ===== 12. Windows 8 / Power View BI 商業智慧分析圖表套件 ===== */
+/* 篩選器與 KPI 卡 */
 .w8-bi-slicer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
 .w8-bi-slicer button{padding:5px 14px;border:2px solid var(--w8-line);background:var(--w8-fill);color:var(--w8-fg);font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s}
 .w8-bi-slicer button:hover{border-color:var(--w8-mute)}
@@ -693,6 +750,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-spark{width:76px;height:24px;overflow:visible;flex-shrink:0}
 .w8-spark polyline{fill:none;stroke:var(--w8-accent);stroke-width:2.2}
 
+/* 圖表板與甜甜圈圖 */
 .w8-bi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;width:100%}
 .w8-bi-panel{background:var(--w8-fill);padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
 .w8-bi-panel h4{font:300 20px/1.2 var(--w8-font);margin:0;display:flex;justify-content:space-between;align-items:baseline}
@@ -712,6 +770,7 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-bi-leg-item:hover{transform:translateX(3px)}
 .w8-donut-wrap.dim .w8-bi-leg-item:not(.on){opacity:.35}
 
+/* 直條圖、堆疊條與子彈圖（本站技能條用 .w8-stack-*，速度由 style.css 覆寫） */
 .w8-col-chart{display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:160px;padding:12px 8px 0;border-bottom:2px solid var(--w8-line)}
 .w8-col-grp{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;cursor:pointer}
 .w8-col-bars{display:flex;align-items:flex-end;gap:4px;height:125px;width:100%;justify-content:center}
@@ -732,6 +791,8 @@ body,.card,.w8-btn,.w8-tile,.w8-tag,.w8-bar i,.w8-nav-item,.w8-navbar button,.w8
 .w8-bullet-val{height:100%;background:var(--w8-accent);transition:width .38s cubic-bezier(.1,.9,.2,1)}
 .w8-bullet-target{position:absolute;top:-3px;bottom:-3px;width:3px;background:#e81123;z-index:1}
 
-/* 13. Metro 官方主題色盤 */
+/* ===== 13. Metro 官方主題色盤 =====
+   手機版（寬高比 ≤ 3:5）磁貼底色改主題色時，作品／服務磚靠 style.css
+   第 10 節以同色值重新指定保留原色，改色盤時須兩處同步。 */
 .w8-green{background:#00a300}.w8-blue{background:#2d89ef}.w8-orange{background:#da532c}.w8-red{background:#b91d47}
 .w8-purple{background:#7e3878}.w8-teal{background:#00aba9}.w8-magenta{background:#ff0097}.w8-lime{background:#99b433}

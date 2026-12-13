@@ -1,64 +1,109 @@
-/* Windows 8 開始畫面版面（基於 Windows8_UIKIT） */
-:root{--start-bg:#14365e}
+/* ==========================================================================
+   作品集首頁樣式（Windows 8 開始畫面版面，基於 Windows8_UIKIT）
+   載入順序：win8-ui.css（UI Kit 本體）→ 本檔（本站版面 + 對 Kit 的覆寫）。
+   同名 selector / @keyframes 以本檔為準，覆寫處均有註解，勿與 Kit 檔互換順序。
+
+   目錄
+     1  變數與基礎          7  磁貼互動、即時磚與翻磚展開
+     2  鎖定畫面            8  忠實還原加強（選單／縮放／切換器／Snap／字母索引）
+     3  開始畫面            9  窄寬度版面（max-width: 820px）
+     4  應用程式面板與內容 10  Windows Phone 手機版（寬高比 ≤ 3:5）
+     5  搜尋與設定側欄     11  媒體控制
+     6  動畫關鍵影格       12  prefers-reduced-motion
+
+   變數命名：Kit 變數一律 --w8-*（定義於 win8-ui.css）；本站變數亦比照。
+   例外：--start-bg、--px、--py 由 index.html 的 JS 以 setProperty 注入，
+   名稱已與 JS 綁定，CSS 端不可單獨改名（見第 1 節別名說明）。
+   ========================================================================== */
+
+/* ===== 1. 變數與基礎 ===== */
+:root{
+  /* JS 注入點：index.html 以 setProperty('--start-bg', …) 設定主題背景色，
+     此為預設值；--w8-start-bg 為本站統一命名別名，引用處一律用別名。
+     別名在 :root 解析 var(--start-bg)，JS 改注入值時別名同步更新，勿刪。 */
+  --start-bg:#14365e;
+  --w8-start-bg:var(--start-bg);
+}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--start-bg);color:#fff;font-family:var(--w8-font);overflow:hidden}
+body{margin:0;background:var(--w8-start-bg);color:#fff;font-family:var(--w8-font);overflow:hidden}
 a{color:inherit}
 button{font-family:inherit}
 
-/* 鎖定畫面 */
-#lockScreen{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#0b2a4a 0%,#14365e 45%,#1d5c8a 100%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:44px;transition:transform .55s cubic-bezier(.1,.9,.2,1),opacity .4s;cursor:pointer}
-#lockScreen.gone{transform:translateY(-100%);opacity:.4;pointer-events:none}
-#lockScreen .lt{font:200 clamp(64px,14vw,120px)/1 var(--w8-font)}
-#lockScreen .ld{font:300 clamp(20px,4vw,30px)/1.3 var(--w8-font);margin-top:6px}
-#lockScreen .lh{margin-top:26px;font-size:15px;opacity:.85;display:flex;align-items:center;gap:10px}
-#lockScreen .lh i{font-style:normal;font-size:20px;display:inline-flex;animation:w8-pop .5s both}
-#lockScreen .lu{position:absolute;top:34px;right:44px;display:flex;align-items:center;gap:12px}
+/* ===== 2. 鎖定畫面 ===== */
+/* background-position 的 --px/--py 由 JS 滑鼠視差注入（index.html），
+   background-size 由 lock-zoom 動畫 160%→130% 緩放，兩者互不干擾。 */
+#lockScreen{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#0b2a4a 0%,#14365e 45%,#1d5c8a 100%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:44px;transition:transform .55s cubic-bezier(.1,.9,.2,1),opacity .4s;cursor:pointer;background-size:130% 130%;background-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px));animation:lock-zoom 7s ease-out both}
+#lockScreen.gone{transform:translateY(-100%) scale(.97);opacity:.25;pointer-events:none}
+#lockScreen .lt{font:200 clamp(64px,14vw,120px)/1 var(--w8-font);animation:fade-slide .7s cubic-bezier(.1,.9,.2,1) both}
+#lockScreen .ld{font:300 clamp(20px,4vw,30px)/1.3 var(--w8-font);margin-top:6px;animation:fade-slide .7s .12s cubic-bezier(.1,.9,.2,1) both}
+#lockScreen .lh{margin-top:26px;font-size:15px;opacity:.85;display:flex;align-items:center;gap:10px;animation:fade-slide .7s .24s cubic-bezier(.1,.9,.2,1) both}
+#lockScreen .lh i{font-style:normal;font-size:20px;display:inline-flex;animation:hint-bounce 1.5s ease-in-out infinite}
+#lockScreen .lu{position:absolute;top:34px;right:44px;display:flex;align-items:center;gap:12px;animation:fade-slide .7s .18s cubic-bezier(.1,.9,.2,1) both}
 #lockScreen .lu img{width:52px;height:52px}
 #lockScreen .lu .n{font-size:19px;text-align:right}
 #lockScreen .lu .s{font-size:13px;opacity:.85;text-align:right}
+/* 鎖定畫面狀態列（全尺寸適用；手機版原有逐字重複定義，已合併至此） */
+.lock-status{display:flex;gap:22px;margin-top:18px;font-size:17px;align-items:center}
+.lock-status span{display:inline-flex;gap:7px;align-items:center}
+.lock-status i{font-style:normal;font-size:20px;display:inline-flex}
+.lock-detail{margin-top:10px;font-size:15px;opacity:.92}
 
-/* 開始畫面 */
-#startScreen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--start-bg);color:#fff}
-.start-head{display:flex;align-items:flex-start;justify-content:space-between;padding:34px 44px 6px;gap:16px}
-.start-head h1{font:200 clamp(36px,6vw,54px)/1.1 var(--w8-font);margin:0}
-.start-head .sub{font-size:15px;opacity:.88;margin-top:4px;max-width:34em}
-.user-tile{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+/* ===== 3. 開始畫面 ===== */
+/* 背景漸層緩慢漂移；.entered 的 start-zoom 會暫時取代此 animation（權重較高） */
+#startScreen{position:fixed;inset:0;display:flex;flex-direction:column;color:#fff;background:linear-gradient(120deg,var(--w8-start-bg) 0%,#1d5c8a 55%,var(--w8-start-bg) 100%);background-size:220% 220%;animation:bg-drift 26s ease-in-out infinite}
+#startScreen.entered{animation:start-zoom .65s cubic-bezier(.1,.9,.2,1) both}
+.start-head{display:flex;align-items:flex-start;justify-content:space-between;padding:34px 44px 6px;gap:16px;position:relative;z-index:6!important}
+.start-head h1{font:200 clamp(36px,6vw,54px)/1.1 var(--w8-font);margin:0;animation:fade-slide .55s cubic-bezier(.1,.9,.2,1) both}
+.start-head .sub{font-size:15px;opacity:.88;margin-top:4px;max-width:34em;animation:fade-slide .55s .1s cubic-bezier(.1,.9,.2,1) both}
+.user-tile{display:flex;align-items:center;gap:12px;flex:0 0 auto;cursor:pointer;animation:fade-slide .55s .16s cubic-bezier(.1,.9,.2,1) both}
 .user-tile img{width:56px;height:56px}
 .user-tile .n{font-size:19px;text-align:right;line-height:1.2}
 .user-tile .s{font-size:13px;opacity:.85;text-align:right}
-.hub{flex:1;display:flex;gap:44px;overflow-x:auto;overflow-y:hidden;padding:18px 44px 26px;scrollbar-width:thin;align-items:flex-start}
-.hub::-webkit-scrollbar{height:10px}
-.hub::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35)}
-.hub-group{flex:0 0 auto}
-.hub-group>h2{font:300 19px var(--w8-font);margin:0 0 10px;opacity:.92}
+/* Hub 橫向捲動區：捲軸刻意隱藏（原 thin 捲軸與 thumb 樣式已被後定義覆蓋，移除） */
+.hub{flex:1;display:flex;gap:44px;overflow-x:auto;overflow-y:hidden;padding:18px 44px 26px;align-items:flex-start;scrollbar-width:none}
+.hub::-webkit-scrollbar{display:none}
+.hub-group{flex:0 0 auto;overflow-y:auto;max-height:100%;scrollbar-width:none}
+.hub-group::-webkit-scrollbar{display:none}
+.hub-group>h2{font:300 19px var(--w8-font);margin:0 0 10px;opacity:.92;animation:fade-slide .5s cubic-bezier(.1,.9,.2,1) both}
 .hub-group .w8-tiles{width:auto}
 .g4{grid-template-columns:repeat(4,56px)}
 .g6{grid-template-columns:repeat(6,56px)}
 .tile-num{font:200 34px/1 var(--w8-font)}
 .tile-cap{font-size:12px;opacity:.94;margin-top:4px;line-height:1.35}
 .tile-name{position:absolute;left:10px;bottom:8px;font-size:13px;pointer-events:none}
-.tile-price{font:200 24px/1 var(--w8-font);margin-top:2px}
 .start-foot{padding:0 44px 10px;font-size:13px;opacity:.85}
-
-/* 底部 AppBar */
+/* 背景漂浮方塊層，內容須在其上 */
+.float-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.float-layer span{position:absolute;bottom:-60px;background:rgba(255,255,255,.16);animation:float-up linear infinite}
+#startScreen .start-head,#startScreen .hub,#startScreen .start-foot{position:relative;z-index:1}
+/* Hub 捲動進度條：JS 仍建立元素並更新寬度，但樣式刻意隱藏（僅保留 display:none，
+   原高度／背景／margin 與子元素規則在隱藏下無作用，已移除） */
+#hubProgress{display:none}
+/* 底部 AppBar；寬螢幕改為滑鼠靠近才滑出，見第 8 節 min-width:701px */
 #startAppbar{flex:0 0 auto}
 #startAppbar a{color:#fff;text-decoration:none}
+#startScreen.entered #startAppbar{animation:appbar-up .55s .3s cubic-bezier(.2,1.2,.3,1) both}
 
-/* 應用程式面板 */
-.app-panel{position:fixed;inset:0;z-index:45;background:var(--w8-bg);color:var(--w8-fg);overflow-y:auto;transform:translateX(100%);transition:transform .34s cubic-bezier(.1,.9,.2,1);visibility:hidden}
+/* ===== 4. 應用程式面板與內容 ===== */
+/* 進場：非手機（寬高比 > 3:5）縮放淡入，見第 7 節；手機維持右滑入。
+   transition 以此處 .42s 為最終值（原媒體查詢內的 .3s 已被此值覆蓋，移除）。 */
+.app-panel{position:fixed;inset:0;z-index:45;background:var(--w8-bg);color:var(--w8-fg);overflow-y:auto;transform:translateX(100%);transition:transform .42s cubic-bezier(.2,1.05,.3,1),visibility .42s;visibility:hidden}
 .app-panel.open{transform:none;visibility:visible}
 .app-head{position:sticky;top:0;background:var(--w8-bg);display:flex;align-items:center;gap:16px;padding:22px 26px 10px;z-index:2}
+.app-panel.open .app-head{animation:fade-slide .35s cubic-bezier(.1,.9,.2,1) both}
 .app-back{width:44px;height:44px;flex:0 0 auto;border:2px solid var(--w8-fg);border-radius:50%;background:transparent;color:var(--w8-fg);cursor:pointer;display:grid;place-items:center;font-size:18px;transition:background .15s,color .15s,transform .15s}
 .app-back:hover{background:var(--w8-accent);border-color:var(--w8-accent);color:#fff}
 .app-head h2{font:200 clamp(30px,5vw,44px)/1.15 var(--w8-font);margin:0}
 .app-body{max-width:1080px;margin:0 auto;padding:8px 26px 60px}
+.app-panel.open .app-body{animation:fade-slide .45s .08s cubic-bezier(.1,.9,.2,1) both}
 .app-body .sec-sub{color:var(--w8-mute);margin:0 0 20px}
 .panel{background:var(--w8-surface);border-left:5px solid var(--w8-accent);padding:20px 22px}
 .panel p{margin:0 0 12px}
 .panel p:last-child{margin-bottom:0}
 .about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
 .tags-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+/* 作品卡片 */
 .work-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .work-card{color:#fff;padding:18px;display:flex;flex-direction:column}
 .work-card .wh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -76,13 +121,15 @@ button{font-family:inherit}
 .work-go.static{border-color:rgba(255,255,255,.4);cursor:default}
 .work-go.static:hover{background:transparent;color:#fff}
 .works-loading{color:var(--w8-mute)}
+/* GitHub 儲存庫磁貼 */
 .repo-tile i{font-size:26px}
 .repo-tile .repo-meta{font-size:11px;opacity:.94;margin-top:3px;line-height:1.4;pointer-events:none}
 .repo-tile .repo-desc{font-size:12px;opacity:.92;margin-top:4px;line-height:1.4;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:92%}
 .repo-tile .tile-name{max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 證照與服務卡片 */
 .cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cert-card{background:var(--w8-surface);padding:16px 18px;border-left:5px solid #00a300}
-.cert-card.goal{border-left-color:var(--w8-accent)}
+.cert-card.goal{border-left-color:var(--w8-accent);animation:goal-glow 2.6s ease-in-out infinite}
 .cert-card b{font:300 22px/1.25 var(--w8-font);display:block}
 .cert-card .lvl{color:var(--w8-mute);font-size:13px;margin:2px 0 8px}
 .cert-card p{margin:0;color:var(--w8-mute);font-size:14px}
@@ -93,133 +140,109 @@ button{font-family:inherit}
 .svc-card p{margin:0;font-size:13.5px;opacity:.94}
 .svc-price{margin-top:auto;font:200 30px/1 var(--w8-font);padding-top:10px}
 .svc-price small{font-size:13px;opacity:.9}
+/* 聯絡面板 */
 .contact-panel{background:var(--w8-surface);border-top:5px solid var(--w8-accent);padding:30px 24px;text-align:center}
 .contact-btns{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .contact-btns a{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;font-size:13px;color:var(--w8-fg)}
 .contact-btns i{width:52px;height:52px;border:2px solid var(--w8-fg);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;transition:background .15s,border-color .15s,transform .18s}
 .contact-btns a:hover i{background:var(--w8-accent);border-color:var(--w8-accent);color:#fff;transform:scale(1.08)}
+/* 全部應用程式清單與作品詳情 */
 .app-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .app-list button{display:flex;align-items:center;gap:12px;background:var(--w8-surface);border:2px solid transparent;color:var(--w8-fg);padding:10px 12px;cursor:pointer;text-align:left;font-size:15px;transition:border-color .15s,background .15s}
 .app-list button:hover{border-color:var(--w8-accent)}
 .app-list i{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-style:normal;font-size:20px}
 .app-list small{display:block;color:var(--w8-mute);font-size:12px}
-.detail-hero{color:#fff;padding:26px;margin-bottom:16px}
-.detail-hero i{font-size:44px;font-style:normal;display:inline-flex}
+.detail-hero{color:#fff;padding:26px;margin-bottom:16px;background-size:200% 200%;animation:bg-drift 9s ease-in-out infinite}
+.detail-hero i{font-size:44px;font-style:normal;display:inline-flex;animation:float-slow 3.2s ease-in-out infinite,splash-spin .6s cubic-bezier(.2,1.3,.3,1) both}
 .detail-hero h3{font:200 34px/1.2 var(--w8-font);margin:8px 0 4px}
 .detail-body{font-size:16px}
 .detail-body ul{padding-left:20px}
 .detail-body li{margin:4px 0}
 
-/* 搜尋與設定面板 */
+/* ===== 5. 搜尋與設定側欄 ===== */
 .side-panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:#1b1b1b;color:#fff;z-index:90;transform:translateX(105%);transition:transform .3s cubic-bezier(.1,.9,.2,1);padding:24px;overflow-y:auto;box-shadow:-6px 0 24px rgba(0,0,0,.4)}
 .side-panel.open{transform:none}
 .side-panel h3{font:200 28px var(--w8-font);margin:0 0 16px}
 .side-close{position:absolute;top:14px;right:16px;width:38px;height:38px;background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2}
 .side-close:hover{background:rgba(255,255,255,.14)}
-.side-panel .row{margin-bottom:22px}
+.side-panel .row{margin-bottom:22px;animation:fade-slide .35s cubic-bezier(.1,.9,.2,1) both}
+.side-panel .row:nth-child(3){animation-delay:.06s}
+.side-panel .row:nth-child(4){animation-delay:.12s}
+.side-panel .row:nth-child(5){animation-delay:.18s}
 .side-panel .row>span{display:block;font-size:13px;opacity:.8;margin-bottom:8px}
 .dot-row{display:flex;gap:8px;flex-wrap:wrap}
-.accent-dot{width:30px;height:30px;border:2px solid transparent;cursor:pointer;padding:0}
+.accent-dot{width:30px;height:30px;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .18s cubic-bezier(.2,1.6,.3,1)}
 .accent-dot:hover{border-color:#fff}
-.bg-dot{width:44px;height:30px;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.bg-dot{width:44px;height:30px;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;transition:transform .18s cubic-bezier(.2,1.6,.3,1)}
 .bg-dot:hover{border-color:#fff}
+.accent-dot:active,.bg-dot:active{transform:scale(1.35)}
 #searchInput{width:100%;padding:10px 12px;font-size:16px;border:2px solid rgba(255,255,255,.4);background:#262626;color:#fff}
-#searchInput:focus{outline:none;border-color:var(--w8-accent)}
+#searchInput:focus{outline:none;border-color:var(--w8-accent);animation:goal-glow 1.6s ease-in-out infinite}
 .search-results{margin-top:14px;display:flex;flex-direction:column;gap:6px}
-.search-results button{display:flex;align-items:center;gap:10px;background:#262626;border:2px solid transparent;color:#fff;padding:9px 11px;cursor:pointer;text-align:left;font-size:15px}
+.search-results button{display:flex;align-items:center;gap:10px;background:#262626;border:2px solid transparent;color:#fff;padding:9px 11px;cursor:pointer;text-align:left;font-size:15px;animation:tile-in .3s cubic-bezier(.1,.9,.2,1) both}
 .search-results button:hover{border-color:var(--w8-accent)}
 .search-results i{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-style:normal;font-size:17px}
 .search-results small{display:block;opacity:.75;font-size:12px}
+/* Charms 時鐘：覆寫 win8-ui.css 同名規則（本站位置與字級）；
+   顯示仍由 Kit 的 .w8-charms.open~.w8-charm-clock 控制（權重較高） */
 .w8-charm-clock{position:fixed;left:24px;bottom:24px;z-index:49;display:none;flex-direction:column;color:#fff;background:rgba(17,17,17,.88);padding:12px 18px}
 .w8-charm-clock .ct{font:200 44px/1 var(--w8-font)}
 .w8-charm-clock .cd{font-size:14px;opacity:.9}
-@media(max-width:820px){
-  .start-head{padding:24px 20px 4px}
-  .hub{padding:14px 20px 20px;gap:32px}
-  .start-foot{padding:0 20px 8px}
-  #lockScreen{padding:26px}
-  #lockScreen .lu{top:20px;right:20px}
-  .about-grid,.work-cards,.cert-grid,.svc-grid{grid-template-columns:1fr}
-  .app-body{padding:8px 18px 50px}
-  .app-head{padding:18px 18px 8px}
-}
-/* ===== 大量動畫 ===== */
-@keyframes tile-in{from{opacity:0;transform:translateY(28px) scale(.95)}to{opacity:1;transform:none}}
+
+/* ===== 6. 動畫關鍵影格 =====
+   tile-in 僅保留誇張版（原簡版同名定義已被此版覆蓋，移除）；
+   w8s/w8t 覆寫 win8-ui.css 同名即時磚翻轉（本站加 rotateX 與淡出）；
+   wp-toast-down 定義於第 10 節手機媒體查詢內。 */
+@keyframes tile-in{0%{opacity:0;transform:translateY(54px) rotateX(-38deg) scale(.9)}55%{opacity:1;transform:translateY(-6px) rotateX(6deg) scale(1.02)}75%{transform:translateY(2px) rotateX(-2deg) scale(.995)}100%{opacity:1;transform:none}}
 @keyframes fade-slide{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
 @keyframes hint-bounce{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
 @keyframes bg-drift{0%{background-position:0% 40%}50%{background-position:100% 60%}100%{background-position:0% 40%}}
 @keyframes shimmer{to{background-position:-200% 0}}
 @keyframes splash-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes splash-spin{from{transform:rotate(-160deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes btn-bounce{0%{transform:scale(1)}35%{transform:scale(.86)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes clock-tick{0%{transform:scale(1)}12%{transform:scale(1.04)}24%{transform:scale(1)}100%{transform:scale(1)}}
 @keyframes float-slow{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.tile-anim{animation:tile-in .48s cubic-bezier(.1,.9,.2,1) both}
-.stagger-in{animation:tile-in .45s cubic-bezier(.1,.9,.2,1) both}
+@keyframes float-up{from{transform:translateY(12vh) rotate(0deg)}to{transform:translateY(-115vh) rotate(320deg)}}
+@keyframes start-zoom{from{opacity:.4;transform:scale(1.07)}to{opacity:1;transform:none}}
+@keyframes appbar-up{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
+@keyframes lock-zoom{from{background-size:160% 160%}to{background-size:130% 130%}}
+@keyframes ripple-go{to{transform:scale(3.2);opacity:0}}
+@keyframes goal-glow{0%,100%{box-shadow:0 0 0 0 rgba(45,137,239,0)}50%{box-shadow:0 0 0 3px rgba(45,137,239,.35)}}
+@keyframes tile-wiggle{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+/* 即時磚翻轉（Win8 桌機）：兩面輪替，週期由第 7 節 .w8-live>div 設為 4.6s */
+@keyframes w8s{0%,38%{transform:none;opacity:1}50%,88%{transform:translateY(-100%) rotateX(48deg) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+@keyframes w8t{0%,38%{transform:translateY(100%) rotateX(-48deg) scale(.96);opacity:0}50%,88%{transform:none;opacity:1}100%{transform:translateY(100%) rotateX(-48deg) scale(.96);opacity:0}}
+/* 即時磚滑入（WP8 手機，寬高比 ≤ 3:5 時取代翻轉，見第 7 節媒體查詢） */
+@keyframes w8s-slide{0%,38%{transform:none;opacity:1}50%,88%{transform:translateX(-100%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes w8t-slide{0%,38%{transform:translateX(100%);opacity:0}50%,88%{transform:none;opacity:1}100%{transform:translateX(100%);opacity:0}}
+
+/* ===== 7. 磁貼互動、即時磚與翻磚展開 ===== */
+/* 進場動畫工具類（JS 依序加上，animation-delay 由 JS 設定） */
+.tile-anim{animation:tile-in .48s cubic-bezier(.1,.9,.2,1) both;animation-duration:.62s;animation-timing-function:cubic-bezier(.2,1.25,.3,1)}
+.stagger-in{animation:tile-in .45s cubic-bezier(.1,.9,.2,1) both;animation-duration:.58s;animation-timing-function:cubic-bezier(.2,1.25,.3,1)}
 .pre-anim{opacity:0}
-#lockScreen{background-size:130% 130%;background-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px))}
-#lockScreen .lt{animation:fade-slide .7s cubic-bezier(.1,.9,.2,1) both}
-#lockScreen .ld{animation:fade-slide .7s .12s cubic-bezier(.1,.9,.2,1) both}
-#lockScreen .lh{animation:fade-slide .7s .24s cubic-bezier(.1,.9,.2,1) both}
-#lockScreen .lh i{animation:hint-bounce 1.5s ease-in-out infinite}
-#lockScreen .lu{animation:fade-slide .7s .18s cubic-bezier(.1,.9,.2,1) both}
-#startScreen{background:linear-gradient(120deg,var(--start-bg) 0%,#1d5c8a 55%,var(--start-bg) 100%);background-size:220% 220%;animation:bg-drift 26s ease-in-out infinite}
-.start-head h1{animation:fade-slide .55s cubic-bezier(.1,.9,.2,1) both}
-.start-head .sub{animation:fade-slide .55s .1s cubic-bezier(.1,.9,.2,1) both}
-.user-tile{animation:fade-slide .55s .16s cubic-bezier(.1,.9,.2,1) both}
-.hub-group>h2{animation:fade-slide .5s cubic-bezier(.1,.9,.2,1) both}
-#hubProgress{height:3px;background:rgba(255,255,255,.22);margin:0 44px}
-#hubProgress i{display:block;height:100%;width:0;background:#fff;transition:width .15s linear}
 .w8-tile .tile-num.tick{animation:clock-tick .5s ease both}
-.w8-splash-icon{animation:w8-pop .4s .15s cubic-bezier(.1,.9,.2,1) both,splash-pulse 1.1s .6s ease-in-out infinite}
 .w8-appbar button.bounce i{animation:btn-bounce .32s ease both}
+/* 載入骨架 */
 .skel{background:linear-gradient(100deg,rgba(255,255,255,.13) 40%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.13) 60%);background-size:200% 100%;animation:shimmer 1.15s linear infinite}
 .skel-card{height:190px;background:linear-gradient(100deg,var(--w8-fill) 40%,var(--w8-line) 50%,var(--w8-fill) 60%);background-size:200% 100%;animation:shimmer 1.15s linear infinite}
-.app-panel.open .app-head{animation:fade-slide .35s cubic-bezier(.1,.9,.2,1) both}
-.search-results button{animation:tile-in .3s cubic-bezier(.1,.9,.2,1) both}
-.side-panel .row{animation:fade-slide .35s cubic-bezier(.1,.9,.2,1) both}
-.side-panel .row:nth-child(3){animation-delay:.06s}
-.side-panel .row:nth-child(4){animation-delay:.12s}
-.side-panel .row:nth-child(5){animation-delay:.18s}
-.detail-hero i{animation:float-slow 3.2s ease-in-out infinite}
-.w8-stack-bar i{transition:width .9s cubic-bezier(.1,.9,.2,1)}
-@media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-/* ===== 動畫加強（誇張版） ===== */
-@keyframes tile-in{0%{opacity:0;transform:translateY(54px) rotateX(-38deg) scale(.9)}55%{opacity:1;transform:translateY(-6px) rotateX(6deg) scale(1.02)}75%{transform:translateY(2px) rotateX(-2deg) scale(.995)}100%{opacity:1;transform:none}}
-.tile-anim{animation-duration:.62s;animation-timing-function:cubic-bezier(.2,1.25,.3,1)}
-.stagger-in{animation-duration:.58s;animation-timing-function:cubic-bezier(.2,1.25,.3,1)}
-@keyframes start-zoom{from{opacity:.4;transform:scale(1.07)}to{opacity:1;transform:none}}
-#startScreen.entered{animation:start-zoom .65s cubic-bezier(.1,.9,.2,1) both}
-@keyframes appbar-up{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
-#startScreen.entered #startAppbar{animation:appbar-up .55s .3s cubic-bezier(.2,1.2,.3,1) both}
-@keyframes lock-zoom{from{background-size:160% 160%}to{background-size:130% 130%}}
-#lockScreen{animation:lock-zoom 7s ease-out both}
-#lockScreen.gone{transform:translateY(-100%) scale(.97);opacity:.25}
-@keyframes float-up{from{transform:translateY(12vh) rotate(0deg)}to{transform:translateY(-115vh) rotate(320deg)}}
-.float-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.float-layer span{position:absolute;bottom:-60px;background:rgba(255,255,255,.16);animation:float-up linear infinite}
-#startScreen .start-head,#startScreen .hub,#startScreen .start-foot{position:relative;z-index:1}
+/* 磁貼掃光與按壓（覆寫 win8-ui.css 的 hover 圖示位移） */
 .w8-tile{overflow:hidden}
 .w8-tile::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);transition:left .5s ease;pointer-events:none}
 .w8-tile:hover::after{left:130%}
 .w8-tile:hover i{transform:translateZ(22px) scale(1.2)}
 .w8-tile:active{transform:scale(.93)}
 .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple-go .55s ease-out forwards;pointer-events:none;z-index:2}
-@keyframes ripple-go{to{transform:scale(3.2);opacity:0}}
-@keyframes w8s{0%,38%{transform:none;opacity:1}50%,88%{transform:translateY(-100%) rotateX(48deg) scale(.96);opacity:0}100%{transform:none;opacity:1}}
-@keyframes w8t{0%,38%{transform:translateY(100%) rotateX(-48deg) scale(.96);opacity:0}50%,88%{transform:none;opacity:1}100%{transform:translateY(100%) rotateX(-48deg) scale(.96);opacity:0}}
-/* 手機：即時磚不翻轉，改由側邊滑入 */
-@keyframes w8s-slide{0%,38%{transform:none;opacity:1}50%,88%{transform:translateX(-100%);opacity:0}100%{transform:none;opacity:1}}
-@keyframes w8t-slide{0%,38%{transform:translateX(100%);opacity:0}50%,88%{transform:none;opacity:1}100%{transform:translateX(100%);opacity:0}}
+/* 即時磚：本站週期 4.6s（Kit 預設 6s）；手機不翻轉，改側邊滑入 */
+.w8-live>div{animation-duration:4.6s}
 @media(max-aspect-ratio:3/5){
   .w8-live>div{animation-name:w8s-slide}
   .w8-live>div+div{animation-name:w8t-slide}
 }
-.w8-live>div{animation-duration:4.6s}
 .sec-bar{height:4px;background:rgba(255,255,255,.3);margin-top:8px;width:90%}
 .sec-bar i{display:block;height:100%;width:0;background:#fff}
-@keyframes splash-spin{from{transform:rotate(-160deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+/* 啟動畫面（覆寫 Kit 的 w8-pop 進場，改旋轉進場＋脈衝） */
 .w8-splash-icon{animation:splash-spin .55s cubic-bezier(.2,1.3,.3,1) both,splash-pulse 1s .65s ease-in-out infinite}
 .w8-splash-title{animation:fade-slide .5s .18s cubic-bezier(.1,.9,.2,1) both}
 /* Win8 磁貼翻轉展開：磚本身翻面並放大，App 資料顯示在磚內 */
@@ -240,83 +263,18 @@ button{font-family:inherit}
 .tile-veil i{font-size:96px;font-style:normal;display:inline-flex}
 .tile-veil b{font:200 40px var(--w8-font)}
 .tile-veil small{font-size:16px;opacity:.85}
+/* 非手機（寬高比 > 3:5）：App 面板縮放淡入；手機維持第 4 節右滑入 */
 @media not all and (max-aspect-ratio:3/5){
-  .app-panel{transform:scale(.97);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s,visibility .3s}
+  .app-panel{transform:scale(.97);opacity:0}
   .app-panel.open{transform:none;opacity:1}
 }
-.app-panel{transition:transform .42s cubic-bezier(.2,1.05,.3,1),visibility .42s}
-.app-panel.open .app-body{animation:fade-slide .45s .08s cubic-bezier(.1,.9,.2,1) both}
-.w8-pivot input:checked+label{transform:translateX(4px) scale(1.07)}
+/* 對 Kit 元件的本站覆寫（Pivot 彈跳、技能條速度、Toast 進場） */
 .w8-pivot label{transition:color .2s,transform .28s cubic-bezier(.2,1.4,.3,1)}
-.cert-card.goal{animation:goal-glow 2.6s ease-in-out infinite}
-@keyframes goal-glow{0%,100%{box-shadow:0 0 0 0 rgba(45,137,239,0)}50%{box-shadow:0 0 0 3px rgba(45,137,239,.35)}}
-.detail-hero{background-size:200% 200%;animation:bg-drift 9s ease-in-out infinite}
-.detail-hero i{animation:float-slow 3.2s ease-in-out infinite,splash-spin .6s cubic-bezier(.2,1.3,.3,1) both}
-.accent-dot,.bg-dot{transition:transform .18s cubic-bezier(.2,1.6,.3,1)}
-.accent-dot:active,.bg-dot:active{transform:scale(1.35)}
-#searchInput:focus{animation:goal-glow 1.6s ease-in-out infinite}
+.w8-pivot input:checked+label{transform:translateX(4px) scale(1.07)}
+.w8-stack-bar i{transition:width .9s cubic-bezier(.1,.9,.2,1)}
 .w8-toast{animation:w8-toast-in .4s cubic-bezier(.2,1.3,.3,1) both}
-/* ===== Windows Phone 手機版（寬高比 ≤ 3:5） ===== */
-#wpStatusBar{display:none}
-#wpPivot{display:none}
-.phone-only{display:none!important}
-.lock-status{display:flex;gap:22px;margin-top:18px;font-size:17px;align-items:center}
-.lock-status span{display:inline-flex;gap:7px;align-items:center}
-.lock-status i{font-style:normal;font-size:20px;display:inline-flex}
-.lock-detail{margin-top:10px;font-size:15px;opacity:.92}
-@media(max-aspect-ratio:3/5){
-  #wpStatusBar{display:flex;position:fixed;top:0;left:0;right:0;height:30px;z-index:70;background:rgba(0,0,0,.45);color:#fff;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}
-  #wpStatusBar .wp-icons{display:flex;gap:10px;align-items:center}
-  #wpStatusBar i{font-style:normal;font-size:16px;display:inline-flex}
-  .phone-only{display:flex!important}
-  #charmsBtn{display:none!important}
-  .w8-charms,.w8-charm-clock{display:none!important}
-  #startScreen{padding-top:30px}
-  .start-head{padding:14px 16px 2px}
-  .start-head h1{font-size:30px}
-  .start-head .sub{display:none}
-  .user-tile img{width:40px;height:40px}
-  .user-tile .n{font-size:15px}
-  #wpPivot{display:flex;gap:20px;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none;position:relative;z-index:1}
-  #wpPivot::-webkit-scrollbar{display:none}
-  #wpPivot button{background:none;border:0;color:#fff;font:200 27px var(--w8-font);padding:0;cursor:pointer;opacity:.42;white-space:nowrap;transition:opacity .25s,transform .3s cubic-bezier(.2,1.3,.3,1)}
-  #wpPivot button.on{opacity:1;transform:translateX(2px) scale(1.04)}
-  .hub{scroll-snap-type:x mandatory;padding:8px 0 16px;gap:0}
-  .hub-group{flex:0 0 100vw;scroll-snap-align:start;overflow-y:auto;padding:6px 14px 22px;max-height:100%}
-  .hub-group>h2{display:none}
-  .hub-group .w8-tiles{grid-template-columns:repeat(4,1fr)!important;grid-auto-rows:calc((100vw - 52px)/4);width:100%}
-  .hub-group .w8-tile{background:var(--w8-accent);height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center}
-  .hub-group .w8-tile>i{margin:auto}
-  .hub-group .w8-live>div{display:flex;flex-direction:column;justify-content:center}
-  .hub-group .w8-live>div>i{margin:auto}
-  .app-panel{overflow-x:hidden}
-  #startWorks .w8-blue,#svcTiles .w8-blue{background:#2d89ef}
-  #startWorks .w8-purple,#svcTiles .w8-purple{background:#7e3878}
-  #startWorks .w8-teal,#svcTiles .w8-teal{background:#00aba9}
-  #startWorks .w8-magenta,#svcTiles .w8-magenta{background:#ff0097}
-  #startWorks .w8-green,#svcTiles .w8-green{background:#00a300}
-  #startWorks .w8-orange,#svcTiles .w8-orange{background:#da532c}
-  #startWorks .w8-red,#svcTiles .w8-red{background:#b91d47}
-  #startWorks .w8-lime,#svcTiles .w8-lime{background:#99b433}
-  .start-foot{display:none}
-  #hubProgress{margin:0 16px}
-  .app-panel{top:30px;height:calc(100% - 30px)}
-  .app-head{top:0;box-shadow:0 8px 16px rgba(0,0,0,.28)}
-  #mediaTile{background:#b91d47;padding-bottom:32px}
-  .app-head h2{font-size:32px}
-  #lockScreen{padding:26px 22px 54px}
-  .lock-status{display:flex;gap:22px;margin-top:18px;font-size:17px;align-items:center}
-  .lock-status span{display:inline-flex;gap:7px;align-items:center}
-  .lock-status i{font-style:normal;font-size:20px;display:inline-flex}
-  .side-panel{width:100vw}
-  .w8-appbar{padding:8px 6px;flex-wrap:nowrap;gap:2px}
-  .w8-appbar-grp{flex-wrap:nowrap;gap:2px}
-  .w8-appbar button{min-width:46px;font-size:11px;gap:4px}
-  #zoomBtn{display:none!important}
-}
-/* ===== 忠實還原加強：Win8 / WP8 ===== */
-.start-head{position:relative;z-index:6!important}
-.user-tile{cursor:pointer}
+
+/* ===== 8. 忠實還原加強（Win8 / WP8） ===== */
 #userMenu{position:absolute;top:104px;right:44px;background:#1b1b1b;color:#fff;min-width:210px;z-index:60;display:none;box-shadow:0 8px 28px rgba(0,0,0,.45);padding:6px 0}
 #userMenu.open{display:block;animation:fade-slide .25s cubic-bezier(.1,.9,.2,1) both}
 #userMenu button{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:#fff;font:400 15px var(--w8-font);padding:11px 16px;cursor:pointer;text-align:left}
@@ -328,8 +286,7 @@ button{font-family:inherit}
 #tileCmdBar i{font-style:normal;font-size:19px;display:grid;place-items:center;width:38px;height:38px;border:2px solid #fff;border-radius:50%}
 #tileCmdBar button:hover i{background:var(--w8-accent);border-color:var(--w8-accent)}
 .w8-tile.tile-selected{outline:3px solid #fff;outline-offset:-3px;z-index:3}
-@keyframes tile-wiggle{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
-#zoomView{position:fixed;inset:0;z-index:48;background:var(--start-bg);color:#fff;display:none;flex-direction:column;padding:40px 48px}
+#zoomView{position:fixed;inset:0;z-index:48;background:var(--w8-start-bg);color:#fff;display:none;flex-direction:column;padding:40px 48px}
 #zoomView.open{display:flex;animation:start-zoom .35s cubic-bezier(.1,.9,.2,1) both}
 #zoomView h2{font:200 44px var(--w8-font);margin:0 0 22px}
 #zoomGrid{display:flex;gap:14px;flex-wrap:wrap}
@@ -348,27 +305,95 @@ button{font-family:inherit}
 .app-panel.snapped .app-body{padding:18px 16px 50px}
 .app-panel.snapped .app-head h2{font-size:30px}
 .app-panel.snapped [class*="grid"]{grid-template-columns:1fr!important}
-.hub{scrollbar-width:none}
-.hub::-webkit-scrollbar{display:none}
-.hub-group{overflow-y:auto;max-height:100%;scrollbar-width:none}
-.hub-group::-webkit-scrollbar{display:none}
-.letter-head{scroll-margin-top:140px}
-#letterGrid{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--w8-bg);z-index:55;padding:110px 18px 18px;align-content:start;margin:0}
-#hubProgress{display:none}
-.letter-head{display:flex;align-items:center;gap:14px;margin:20px 0 8px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
+/* 全部應用程式字母索引（語意縮放） */
+.letter-head{scroll-margin-top:140px;display:flex;align-items:center;gap:14px;margin:20px 0 8px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
 .letter-head b{display:grid;place-items:center;width:46px;height:46px;background:var(--w8-accent);color:#fff;font:300 22px var(--w8-font)}
 .letter-head span{font:200 24px var(--w8-font)}
-#letterGrid{display:none;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin:16px 0}
+#letterGrid{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--w8-bg);z-index:55;padding:110px 18px 18px;align-content:start;display:none;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin:16px 0}
 #letterGrid.open{display:grid}
 #letterGrid button{height:56px;border:0;background:var(--w8-accent);color:#fff;font:300 22px var(--w8-font);cursor:pointer}
 #wpArrow{display:none}
 #wpMenu{display:none}
+/* 寬螢幕：AppBar 預設收起，滑鼠靠近底部由 JS 加 .show 滑出；
+   須排在第 3 節 entered 動畫之後，animation:none 才生效 */
 @media(min-width:701px){
   #startScreen.entered #startAppbar{animation:none}
   #startAppbar{transform:translateY(106%);transition:transform .3s cubic-bezier(.1,.9,.2,1)}
   #startAppbar.show{transform:none}
 }
+
+/* ===== 9. 窄寬度版面（max-width: 820px） =====
+   須排在第 10 節手機版之前：兩條件同時成立時（窄且直向），
+   手機版的 padding 等定義才會勝出，維持原 cascade。 */
+@media(max-width:820px){
+  .start-head{padding:24px 20px 4px}
+  .hub{padding:14px 20px 20px;gap:32px}
+  .start-foot{padding:0 20px 8px}
+  #lockScreen{padding:26px}
+  #lockScreen .lu{top:20px;right:20px}
+  .about-grid,.work-cards,.cert-grid,.svc-grid{grid-template-columns:1fr}
+  .app-body{padding:8px 18px 50px}
+  .app-head{padding:18px 18px 8px}
+}
+
+/* ===== 10. Windows Phone 手機版（寬高比 ≤ 3:5） =====
+   判定一律用寬高比、不用寬度 px（與 index.html 的 JS 判定一致）。
+   本節合併原兩段 max-aspect-ratio:3/5 媒體查詢，內部順序不變。 */
+#wpStatusBar{display:none}
+#wpPivot{display:none}
+.phone-only{display:none!important}
 @media(max-aspect-ratio:3/5){
+  /* 狀態列與 Pivot 標題列 */
+  #wpStatusBar{display:flex;position:fixed;top:0;left:0;right:0;height:30px;z-index:70;background:rgba(0,0,0,.45);color:#fff;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}
+  #wpStatusBar .wp-icons{display:flex;gap:10px;align-items:center;opacity:0;transition:opacity .3s}
+  #wpStatusBar.show-icons .wp-icons{opacity:1}
+  #wpStatusBar i{font-style:normal;font-size:16px;display:inline-flex}
+  .phone-only{display:flex!important}
+  #charmsBtn{display:none!important}
+  .w8-charms,.w8-charm-clock{display:none!important}
+  /* 開始畫面：每組一頁、橫向 snap，磁貼改 WP8 四欄滿版 */
+  #startScreen{padding-top:30px}
+  .start-head{padding:14px 16px 2px}
+  .start-head h1{font-size:30px}
+  .start-head .sub{display:none}
+  .user-tile img{width:40px;height:40px}
+  .user-tile .n{font-size:15px}
+  #wpPivot{display:flex;gap:20px;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none;position:relative;z-index:1}
+  #wpPivot::-webkit-scrollbar{display:none}
+  #wpPivot button{background:none;border:0;color:#fff;font:200 27px var(--w8-font);padding:0;cursor:pointer;opacity:.42;white-space:nowrap;transition:opacity .25s,transform .3s cubic-bezier(.2,1.3,.3,1)}
+  #wpPivot button.on{opacity:1;transform:translateX(2px) scale(1.04)}
+  .hub{scroll-snap-type:x mandatory;padding:8px 0 16px;gap:0}
+  .hub-group{flex:0 0 100vw;scroll-snap-align:start;overflow-y:auto;padding:6px 14px 22px;max-height:100%}
+  .hub-group>h2{display:none}
+  .hub-group .w8-tiles{grid-template-columns:repeat(4,1fr)!important;grid-auto-rows:calc((100vw - 52px)/4);width:100%}
+  .hub-group .w8-tile{background:var(--w8-accent);height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center}
+  .hub-group .w8-tile>i{margin:auto}
+  .hub-group .w8-live>div{display:flex;flex-direction:column;justify-content:center}
+  .hub-group .w8-live>div>i{margin:auto}
+  /* WP8 磁貼以主題色為底，作品／服務磚保留各自顏色 */
+  #startWorks .w8-blue,#svcTiles .w8-blue{background:#2d89ef}
+  #startWorks .w8-purple,#svcTiles .w8-purple{background:#7e3878}
+  #startWorks .w8-teal,#svcTiles .w8-teal{background:#00aba9}
+  #startWorks .w8-magenta,#svcTiles .w8-magenta{background:#ff0097}
+  #startWorks .w8-green,#svcTiles .w8-green{background:#00a300}
+  #startWorks .w8-orange,#svcTiles .w8-orange{background:#da532c}
+  #startWorks .w8-red,#svcTiles .w8-red{background:#b91d47}
+  #startWorks .w8-lime,#svcTiles .w8-lime{background:#99b433}
+  .start-foot{display:none}
+  /* App 面板避開狀態列；標題列加陰影 */
+  .app-panel{overflow-x:hidden;top:30px;height:calc(100% - 30px)}
+  .app-head{top:0;box-shadow:0 8px 16px rgba(0,0,0,.28)}
+  .app-head h2{font-size:32px}
+  /* 注意：padding-bottom:32px 之後被第 11 節 #mediaTile 的 30px 覆蓋，
+     現行實際值為 30px；整理時保留原 cascade，未擅自修正。 */
+  #mediaTile{background:#b91d47;padding-bottom:32px}
+  #lockScreen{padding:26px 22px 54px}
+  .side-panel{width:100vw}
+  .w8-appbar{padding:8px 6px;flex-wrap:nowrap;gap:2px}
+  .w8-appbar-grp{flex-wrap:nowrap;gap:2px}
+  .w8-appbar button{min-width:46px;font-size:11px;gap:4px}
+  #zoomBtn{display:none!important}
+  /* 忠實還原加強（手機）：選取晃動、箭頭、底部選單、Toast 由上滑入 */
   .w8-tile.tile-selected{animation:tile-wiggle .32s ease-in-out infinite}
   #wpArrow{display:grid;place-items:center;position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:44;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
   #wpArrow i{font-style:normal;display:inline-flex;font-size:17px}
@@ -376,8 +401,6 @@ button{font-family:inherit}
   #wpMenu.open{display:block;animation:appbar-up .28s cubic-bezier(.2,1.2,.3,1) both}
   #wpMenu button{display:block;width:100%;background:none;border:0;color:#fff;font:400 16px var(--w8-font);padding:13px 20px;text-align:left;cursor:pointer}
   #wpMenu button:hover{background:var(--w8-accent)}
-  #wpStatusBar .wp-icons{opacity:0;transition:opacity .3s}
-  #wpStatusBar.show-icons .wp-icons{opacity:1}
   .w8-toast-stack{left:0;right:0;top:30px;max-width:none}
   .w8-toast{width:100%;animation:wp-toast-down .35s cubic-bezier(.2,1.2,.3,1) both}
   @keyframes wp-toast-down{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:none}}
@@ -386,11 +409,14 @@ button{font-family:inherit}
   #zoomGrid button{width:calc(50% - 7px);height:128px;font-size:21px}
   #tileCmdBar button{min-width:64px}
 }
+/* 更窄的直向（寬高比 ≤ 1:2）：Pivot 字級再縮 */
 @media(max-aspect-ratio:1/2){
   #wpPivot{gap:14px}
   #wpPivot button{font-size:23px}
 }
-/* 媒體控制 */
+
+/* ===== 11. 媒體控制 =====
+   排在手機版之後，維持 #mediaTile padding 的原 cascade（見第 10 節註解）。 */
 #mediaTile{padding-bottom:30px}
 .media-mini{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .media-mini button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(0,0,0,.16);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -419,3 +445,10 @@ button{font-family:inherit}
 .media-track small{color:var(--w8-mute)}
 .media-track.on{border-color:var(--w8-accent)}
 .media-note{color:var(--w8-mute);font-size:13px;max-width:460px}
+
+/* ===== 12. prefers-reduced-motion =====
+   全站動畫／過渡近乎停用（!important 確保勝出，位置不影響結果）；
+   win8-ui.css 另有即時磚與載入指示的專屬處理，兩者並存。 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
