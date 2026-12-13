@@ -1,8 +1,10 @@
 ---
 title: Windows8_UIKIT
 tags: UI Kit, 開源
-link: https://github.com/a789a789/Windows8_UIKIT
-link_label: GitHub 儲存庫
+link: https://a789a789.github.io/Windows8_UIKIT/Win8%20UIkit.html
+link_label: 開啟展示頁
+secondary_link: https://github.com/a789a789/Windows8_UIKIT
+secondary_label: GitHub 儲存庫
 icon: win
 order: 2
 ---

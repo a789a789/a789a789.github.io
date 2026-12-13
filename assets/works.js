@@ -1,12 +1,15 @@
 /* ==========================================================================
-   works.js — 作品磚模組（GitHub API 即時讀取 + 靜態 fallback）
+   works.js — 作品磚模組（靜態作品 + GitHub API 即時讀取 + 靜態 fallback）
    --------------------------------------------------------------------------
-   資料來源順序（行為與原內嵌版完全相同）：
+   資料來源順序：
      1. localStorage 快取未過期（1 小時）→ 直接渲染快取的 repos
      2. GitHub API 即時讀取公開 repos（排除本站 repo），成功後寫入快取
      3. API 失敗／離線 → 先用過期快取，再 fallback 到 works/index.json
         靜態清單（逐一讀取 works/*.md 解析 front-matter）
      4. 全部失敗 → 顯示載入失敗訊息與 GitHub 連結
+   API／快取模式下，STATIC_WORKS 兩筆本站展示作品（Win8cryptowall、
+   日系風台灣火車展示）固定排在最前面與 repos 合併顯示，磚上標示
+   「本站展示」；fallback 靜態清單本身已含這兩筆（works/*.md）。
 
    本模組不直接碰 app.js 的內部狀態：所有相依（跳脫、補零、配色、
    磚翻轉啟動、路由、搜尋索引重繪等）都由 app.js 以 deps 注入。
@@ -63,6 +66,13 @@
       }
       return '<span class="'+cls+' static">'+deps.escapeHtml(label)+'</span>';
     }
+    /* 次要連結（例如展示頁為主連結時，GitHub 儲存庫保留為次要按鈕） */
+    function workSecondaryLinkHtml(w, cls){
+      if(!w.meta.secondary_link) return '';
+      let label = w.meta.secondary_label || '次要連結';
+      let ext = /^https?:/.test(w.meta.secondary_link) ? ' target="_blank" rel="noopener"' : '';
+      return '<a class="'+cls+'" href="'+deps.escapeHtml(w.meta.secondary_link)+'"'+ext+'>'+deps.escapeHtml(label)+' <i data-ico="next"></i></a>';
+    }
     function openWork(slug){
       let w = null;
       workList.forEach(function(x){ if(x.slug === slug) w = x; });
@@ -75,7 +85,7 @@
         + '<div style="display:flex;gap:6px;flex-wrap:wrap">'+tags.map(function(t){ return '<span class="w8-tag" style="background:rgba(255,255,255,.22)">'+deps.escapeHtml(t)+'</span>'; }).join('')+'</div>';
       document.getElementById('workDetailBody').innerHTML = markdownToHtml(w.body);
       const act = document.getElementById('workDetailActions');
-      act.innerHTML = workLinkHtml(w, 'w8-btn w8-primary') + '<button class="w8-btn" id="workBackBtn"><i data-ico="back"></i>回作品展示</button>';
+      act.innerHTML = workLinkHtml(w, 'w8-btn w8-primary') + workSecondaryLinkHtml(w, 'w8-btn') + '<button class="w8-btn" id="workBackBtn"><i data-ico="back"></i>回作品展示</button>';
       document.getElementById('workBackBtn').addEventListener('click', function(){ location.hash = 'projects'; });
       deps.hydrateIcons(document.getElementById('app-work'));
       deps.openPanel('app-work');
@@ -91,7 +101,10 @@
           let badge = g.stars > 0 ? '<span class="w8-tile-badge">★ '+g.stars+'</span>' : '';
           return '<a class="w8-tile repo-tile '+size+' '+w.color+'" href="#work-'+deps.escapeHtml(w.slug)+'" data-work="'+deps.escapeHtml(w.slug)+'" data-tid="work-'+deps.escapeHtml(w.slug)+'" data-desc="'+deps.escapeHtml(metaLine)+'"><i data-ico="'+w.icon+'"></i>'+badge+'<div class="repo-meta">'+deps.escapeHtml(metaLine)+'</div>'+descHtml+'<div class="tile-name">'+deps.escapeHtml(g.name)+'</div></a>';
         }
-        return '<a class="w8-tile '+size+' '+w.color+'" href="#work-'+deps.escapeHtml(w.slug)+'" data-work="'+deps.escapeHtml(w.slug)+'" data-tid="work-'+deps.escapeHtml(w.slug)+'"><i data-ico="'+w.icon+'"></i><div class="tile-name">'+deps.escapeHtml(w.meta.title||'未命名作品')+'</div></a>';
+        let staticBadge = w.staticWork ? '<span class="w8-tile-badge">本站展示</span>' : '';
+        let staticMeta = w.staticWork ? '<div class="repo-meta">'+deps.escapeHtml((w.meta.tags||'').split(',').map(function(t){ return t.trim(); }).filter(Boolean).join(' · '))+'</div>' : '';
+        let staticDesc = (w.staticWork && i === 0 && w.meta.desc) ? '<div class="repo-desc">'+deps.escapeHtml(w.meta.desc)+'</div>' : '';
+        return '<a class="w8-tile repo-tile '+size+' '+w.color+'" href="#work-'+deps.escapeHtml(w.slug)+'" data-work="'+deps.escapeHtml(w.slug)+'" data-tid="work-'+deps.escapeHtml(w.slug)+'" data-desc="'+deps.escapeHtml(w.meta.desc||w.meta.title||'')+'"><i data-ico="'+w.icon+'"></i>'+staticBadge+staticMeta+staticDesc+'<div class="tile-name">'+deps.escapeHtml(w.meta.title||'未命名作品')+'</div></a>';
       }).join('');
       const grid = document.getElementById('works-grid');
       grid.innerHTML = workList.map(function(w){
@@ -100,7 +113,7 @@
         return '<article class="work-card '+w.color+'">'
           + '<div class="wh"><i data-ico="'+w.icon+'"></i><h3>'+deps.escapeHtml(w.meta.title||'未命名作品')+'</h3><div class="wt">'+tagsHtml+'</div></div>'
           + '<div class="wb">'+markdownToHtml(w.body)+'</div>'
-          + '<div class="wf"><button class="work-go" data-work="'+deps.escapeHtml(w.slug)+'">詳細介紹 <i data-ico="next"></i></button>'+workLinkHtml(w, 'work-go')+'</div></article>';
+          + '<div class="wf"><button class="work-go" data-work="'+deps.escapeHtml(w.slug)+'">詳細介紹 <i data-ico="next"></i></button>'+workLinkHtml(w, 'work-go')+workSecondaryLinkHtml(w, 'work-go')+'</div></article>';
       }).join('');
       document.querySelectorAll('[data-work]').forEach(function(el){
         el.addEventListener('click', function(e){
@@ -126,6 +139,24 @@
 
     /* 作品來源：GitHub API 即時讀取公開 repos（排除本站），快取 1 小時避開未授權限流 60 次/小時；
        API 失敗/離線時先用過期快取，再 fallback 到 works/index.json 靜態清單 */
+    /* 本站靜態展示作品：不在獨立 repo，API 模式下固定排前面合併顯示。
+       內容與 works/win8cryptowall.md、works/taiwan-trains.md 同步維護。 */
+    const STATIC_WORKS = [
+      {slug: 'win8cryptowall', icon: 'win', staticWork: true,
+       meta: {title: 'Win8cryptowall（NEXUS PULSE）', tags: 'Metro UI, 互動展示',
+              link: 'Win8cryptowall/', link_label: '開啟展示',
+              desc: 'Windows 8.1 Metro UI 量化交易磚河道 × 操作影片輸出工作室'},
+       body: 'NEXUS PULSE：Windows 8.1 Metro UI 風格的量化交易磚河道，結合即時磚面與操作影片輸出工作室。\n\n- Windows 8.1 Metro 磚河道版面\n- 量化交易資訊以即時磚呈現\n- 內建完整操作影片輸出工作室'},
+      {slug: 'taiwan-trains', icon: 'map', staticWork: true,
+       meta: {title: '日系風台灣火車展示', tags: 'Web App, 互動展示',
+              link: 'trains/', link_label: '開啟展示',
+              desc: '13 款台灣列車互動圖鑑，日系雜誌風排版'},
+       body: '13 款台灣列車的互動圖鑑，以日系排版呈現列車造型與規格，手機也能流暢瀏覽。\n\n- 普悠瑪、太魯閣、EMU3000 等 13 款列車圖鑑\n- 日系雜誌風排版與精細列車展示\n- 手機 RWD，點選列車看詳細介紹'}
+    ];
+    /* repo 詳情主連結覆寫：有展示頁的 repo 主按鈕導展示頁，repo 連結保留次要 */
+    const REPO_DEMO_LINKS = {
+      'Windows8_UIKIT': 'https://a789a789.github.io/Windows8_UIKIT/Win8%20UIkit.html'
+    };
     const GITHUB_USER = 'a789a789';
     const CACHE_KEY = 'gh-repos-' + GITHUB_USER + '-v1';
     const CACHE_TTL_MS = 60 * 60 * 1000;
@@ -149,11 +180,16 @@
         '- 星數：★ ' + (r.stargazers_count || 0) + ' · Fork：' + (r.forks_count || 0),
         '- 最近更新：' + dateLabel + '（' + githubUpdatedLabel(r.updated_at) + '）'
       ];
-      if(r.homepage) lines.push('- 展示連結：[開啟展示](' + r.homepage + ')');
+      let demoLink = REPO_DEMO_LINKS[r.name] || '';
+      if(demoLink) lines.push('- 展示頁：[開啟展示頁](' + demoLink + ')');
+      else if(r.homepage) lines.push('- 展示連結：[開啟展示](' + r.homepage + ')');
       let body = (r.description ? r.description + '\n\n' : '') + lines.join('\n');
       return {
         slug: 'gh-' + r.name,
-        meta: {title: r.name, tags: tags.join(', '), link: r.html_url, link_label: '開啟 GitHub 專案', icon: 'globe'},
+        meta: demoLink
+          ? {title: r.name, tags: tags.join(', '), link: demoLink, link_label: '開啟展示頁',
+             secondary_link: r.html_url, secondary_label: 'GitHub 儲存庫', icon: 'globe'}
+          : {title: r.name, tags: tags.join(', '), link: r.html_url, link_label: '開啟 GitHub 專案', icon: 'globe'},
         body: body,
         color: deps.colors[i % deps.colors.length],
         icon: 'globe',
@@ -164,7 +200,12 @@
     function renderRepos(repos){
       let list = repos.filter(function(r){ return r && r.name && r.name !== GITHUB_USER + '.github.io'; });
       if(!list.length) throw new Error('no-repos');
-      workList = list.map(repoToWork);
+      /* 靜態作品排前面，後接 API repos（依最近更新排序）；配色依合併後順序重配 */
+      let statics = STATIC_WORKS.map(function(w){
+        return {slug: w.slug, meta: w.meta, body: w.body, icon: w.icon, staticWork: true};
+      });
+      workList = statics.concat(list.map(repoToWork));
+      workList.forEach(function(w, i){ w.color = deps.colors[i % deps.colors.length]; });
       renderWorks();
     }
     function loadStaticWorks(){
@@ -183,6 +224,8 @@
         works.forEach(function(w, i){
           w.color = deps.colors[i % deps.colors.length];
           w.icon = /^[a-zA-Z]+$/.test(w.meta.icon || '') ? w.meta.icon : 'box';
+          /* fallback 清單中本站展示作品同樣標示，與 API 合併模式一致 */
+          if(STATIC_WORKS.some(function(s){ return s.slug === w.slug; })) w.staticWork = true;
         });
         workList = works;
         renderWorks();
