@@ -2,30 +2,70 @@
 <html lang="zh-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>收據系統 Demo｜熱敏收據機</title>
-<meta name="description" content="日式版式中文收據：尾部先從出紙口吐出、熱敏滋滋聲、超詳細撕紙動畫。純前端 demo，示範資料為虛構。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>記帳本與日記本 Demo｜收據系統</title>
+<meta name="description" content="記帳本與日記本完整 Demo：總覽圓環、記帳、債務、報告、日記、熱敏收據機尾部先吐出與超詳細撕紙。全部為虛構示範資料，不含個人資料。">
+<meta name="theme-color" content="#dff3e8">
 <style>
-*{box-sizing:border-box}
-:root{--mint:#dff3e8;--green:#1f6b4a;--paper:#fffdf4;--ink:#222}
-body{margin:0;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;background:linear-gradient(180deg,#eaf7ef,#f7fbf8);color:var(--ink);min-height:100vh}
-header{text-align:center;padding:28px 16px 8px}
-h1{margin:0;font-size:clamp(24px,5vw,38px);letter-spacing:.08em}
-.sub{color:#4b6b5a;margin-top:8px}
-main{display:flex;flex-direction:column;align-items:center;padding:16px}
-button{font:inherit;border:0;border-radius:999px;padding:12px 22px;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(31,107,74,.25)}
-button:active{transform:translateY(1px)}
-button.ghost{background:#cfe9da;color:var(--green);box-shadow:none}
-.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 28px}
-.note{max-width:560px;text-align:center;color:#5a7266;font-size:14px;line-height:1.7}
-/* loading */
-#loader{position:fixed;inset:0;background:var(--mint);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--mint:#dff3e8;--mint2:#cfe9da;--green:#1f6b4a;--teal:#0f766e;--paper:#fffdf4;--ink:#1e2b24;--muted:#5a7266;--card:#fff;--red:#c0392b;--amber:#b7791f;--line:#e2efe7}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;background:linear-gradient(180deg,#eaf7ef,#f7fbf8);color:var(--ink);min-height:100vh;padding-bottom:92px}
+header{position:sticky;top:0;z-index:20;background:rgba(223,243,232,.92);backdrop-filter:blur(10px);padding:14px 16px 10px;text-align:center;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px;letter-spacing:.12em}
+.demo-badge{display:inline-block;margin-top:6px;background:#fff3cd;color:#7a5a00;border:1px solid #ecd28a;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700}
+main{max-width:720px;margin:0 auto;padding:14px 14px 8px}
+.tab-page{display:none;animation:fade .35s ease}.tab-page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:0 0 14px;box-shadow:0 6px 20px rgba(31,107,74,.07)}
+.card h2{margin:0 0 12px;font-size:17px;letter-spacing:.08em}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+button{font:inherit;border:0;border-radius:999px;padding:11px 20px;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(31,107,74,.22);font-weight:700}
+button:active{transform:translateY(1px) scale(.99)}
+button.ghost{background:var(--mint2);color:var(--green);box-shadow:none}
+button.small{padding:7px 14px;font-size:13px}
+input,select,textarea{font:inherit;width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:14px;background:#fbfefc;margin:5px 0 10px}
+label{font-size:13px;font-weight:700;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}.row .narrow{flex:0 0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;box-shadow:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 12px;border-radius:16px}
+nav button .ic{font-size:21px;line-height:1}
+nav button.active{background:var(--mint);color:var(--green)}
+/* donut */
+.donuts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.donuts{grid-template-columns:1fr}}
+.donut-wrap{text-align:center}
+.donut{width:168px;height:168px;margin:4px auto}
+.legend{text-align:left;font-size:14px;margin-top:6px}
+.legend div{display:flex;justify-content:space-between;padding:4px 2px;border-bottom:1px dashed var(--line)}
+/* list */
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{font-weight:700}.item .s{color:var(--muted);font-size:12px;margin-top:2px}
+.amt{font-weight:800;white-space:nowrap}.amt.out{color:var(--teal)}.amt.in{color:var(--green)}
+.tag{display:inline-block;background:var(--mint);color:var(--green);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;margin-right:5px}
+.tag.red{background:#fdecea;color:var(--red)}.tag.amber{background:#fff3cd;color:var(--amber)}
+.progress{height:9px;background:var(--mint);border-radius:99px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:99px;transition:width .6s}
+.big{font-size:30px;font-weight:900;letter-spacing:.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#f4fbf7;border:1px solid var(--line);border-radius:16px;padding:13px}
+.stat .v{font-size:20px;font-weight:900;margin-top:3px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:12px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.bar i{width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#3aa37c,var(--green));display:block}
+.diary-emoji{font-size:26px}
+.emoji-pick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.emoji-pick button{background:#f4fbf7;box-shadow:none;font-size:20px;padding:7px 10px;border:2px solid transparent}
+.emoji-pick button.sel{border-color:var(--green);background:var(--mint)}
+/* loader */
+#loader{position:fixed;inset:0;background:var(--mint);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
 #loader.hide{opacity:0;pointer-events:none}
 .cup-wrap{position:relative;width:170px;height:230px}
 .cup{position:absolute;left:25px;bottom:0;width:120px;height:180px;border:5px solid rgba(255,255,255,.95);border-top:0;border-radius:8px 8px 26px 26px;background:rgba(255,255,255,.18);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(120,180,150,.25)}
 .soda{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,rgba(190,240,215,.55),rgba(120,210,170,.75));transition:height 1.1s ease}
 .ice{position:absolute;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(190,230,255,.75));box-shadow:inset 0 0 8px rgba(255,255,255,.9),0 2px 5px rgba(0,0,0,.08);opacity:0}
-.ice.drop{animation:drop .55s cubic-bezier(.3,1.6,.5,1) forwards, bob 2.4s ease-in-out .6s infinite alternate}
+.ice.drop{animation:drop .55s cubic-bezier(.3,1.6,.5,1) forwards,bob 2.4s ease-in-out .6s infinite alternate}
 @keyframes drop{from{transform:translateY(-190px) rotate(-30deg);opacity:0}to{transform:translateY(0) rotate(var(--r));opacity:1}}
 @keyframes bob{from{margin-top:0}to{margin-top:4px}}
 .straw{position:absolute;left:104px;top:-8px;width:13px;height:190px;border-radius:7px;background:repeating-linear-gradient(180deg,#ff7b8a 0 14px,#fff 14px 28px);transform:rotate(14deg) translateY(-170px);transform-origin:bottom;transition:transform .6s cubic-bezier(.3,1.4,.5,1);z-index:3}
@@ -38,18 +78,17 @@ button.ghost{background:#cfe9da;color:var(--green);box-shadow:none}
 @keyframes rise{to{transform:translateY(-120px);opacity:0}}
 .drop-cond{position:absolute;width:6px;height:9px;border-radius:50% 50% 60% 60%;background:rgba(255,255,255,.8);opacity:0;animation:cond 1.8s ease-in forwards}
 @keyframes cond{20%{opacity:1}to{transform:translateY(46px);opacity:0}}
-#skip{margin-top:26px}
-.load-label{margin-top:16px;color:var(--green);letter-spacing:.3em;font-weight:700}
-/* printer */
-.printer{width:min(92vw,380px);background:linear-gradient(180deg,#3a3f3d,#222625);border-radius:22px 22px 14px 14px;padding:16px 18px 10px;box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative;z-index:5}
-.printer .row{display:flex;justify-content:space-between;align-items:center;color:#cfe9da;font-size:13px;letter-spacing:.2em}
+#skip{margin-top:26px}.load-label{margin-top:16px;color:var(--green);letter-spacing:.3em;font-weight:700}
+/* printer + receipt */
+.printer{max-width:380px;margin:0 auto;background:linear-gradient(180deg,#3a3f3d,#222625);border-radius:22px 22px 14px 14px;padding:16px 18px 10px;box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative;z-index:5}
+.printer .row{color:#cfe9da;font-size:13px;letter-spacing:.2em;justify-content:space-between}
 .led{width:9px;height:9px;border-radius:50%;background:#57e389;box-shadow:0 0 8px #57e389;display:inline-block;margin-right:6px}
 .led.paper{background:#ffd166;box-shadow:0 0 8px #ffd166}
-.slot{margin-top:12px;height:16px;border-radius:8px;background:#0c0e0d;box-shadow:inset 0 3px 8px #000,0 1px 0 rgba(255,255,255,.15);position:relative;overflow:visible}
+.slot{margin-top:12px;height:16px;border-radius:8px;background:#0c0e0d;box-shadow:inset 0 3px 8px #000,0 1px 0 rgba(255,255,255,.15);position:relative}
 .roller{position:absolute;left:8px;right:8px;top:3px;height:9px;border-radius:5px;background:repeating-linear-gradient(90deg,#555 0 8px,#333 8px 16px)}
-.paper-zone{width:min(92vw,380px);display:flex;justify-content:center;perspective:900px}
-.receipt-clip{width:320px;max-width:88vw;overflow:hidden;height:0;transition:none}
-.receipt{width:100%;background:var(--paper);color:#222;padding:22px 24px 18px;font-family:"Noto Sans TC",monospace;box-shadow:0 10px 28px rgba(0,0,0,.16);position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.paper-zone{display:flex;justify-content:center;perspective:900px}
+.receipt-clip{width:320px;max-width:88vw;overflow:hidden;height:0}
+.receipt{width:100%;background:var(--paper);color:#222;padding:22px 24px 18px;box-shadow:0 10px 28px rgba(0,0,0,.16);position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .receipt:active{cursor:grabbing}
 .receipt h2{text-align:center;margin:0 0 4px;letter-spacing:.35em;font-size:20px}
 .center{text-align:center}.small{font-size:12px;color:#555}
@@ -59,7 +98,7 @@ button.ghost{background:#cfe9da;color:var(--green);box-shadow:none}
 .line .dots{flex:1;border-bottom:2px dotted #bbb;transform:translateY(-3px)}
 .total{border-top:3px double #222;margin-top:12px;padding-top:10px;font-weight:800;font-size:18px;display:flex;justify-content:space-between}
 .barcode{height:46px;margin:14px 8px 4px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 5px,#111 5px 9px,transparent 9px 12px,#111 12px 13px,transparent 13px 17px)}
-.stamp{position:absolute;right:18px;bottom:64px;width:62px;height:62px;border:3px solid #c0392b;border-radius:50%;color:#c0392b;display:flex;align-items:center;justify-content:center;font-weight:800;transform:rotate(-12deg);opacity:.85;letter-spacing:.15em}
+.stamp{position:absolute;right:18px;bottom:64px;width:62px;height:62px;border:3px solid var(--red);border-radius:50%;color:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;transform:rotate(-12deg);opacity:.85;letter-spacing:.15em}
 .tear-edge{height:14px;background:linear-gradient(-45deg,transparent 8px,var(--paper) 0) 0 0/16px 16px,linear-gradient(45deg,transparent 8px,var(--paper) 0) 8px 0/16px 16px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.12))}
 .stub{width:320px;max-width:88vw;height:0;overflow:hidden;background:var(--paper);box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .stub-inner{padding:8px 24px;color:#888;font-size:12px}
@@ -68,9 +107,18 @@ button.ghost{background:#cfe9da;color:var(--green);box-shadow:none}
 @keyframes fall{30%{transform:translateY(30px) rotate(-4deg)}100%{transform:translateY(520px) rotate(16deg);opacity:0}}
 .shake{animation:shake .45s ease}
 @keyframes shake{25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
-.confetti{position:fixed;width:5px;height:8px;background:#fff;border:1px solid #ddd;pointer-events:none;z-index:40;animation:conf 1s ease-out forwards}
+.confetti{position:fixed;width:5px;height:8px;background:#fff;border:1px solid #ddd;pointer-events:none;z-index:55;animation:conf 1s ease-out forwards}
 @keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
-footer{text-align:center;color:#7a9587;font-size:13px;padding:30px 16px 44px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}
+/* modal / IG */
+.modal{position:fixed;inset:0;background:rgba(20,40,30,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#fff;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px;animation:up .35s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ig-preview{margin:12px auto;width:min(300px,80vw);aspect-ratio:4/5;background:linear-gradient(160deg,#dff3e8,#bfe6d2);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:aspect-ratio .3s}
+.ig-preview.story{aspect-ratio:9/16;width:min(240px,70vw)}
+.ig-paper{width:72%;background:var(--paper);padding:16px 14px;box-shadow:0 12px 30px rgba(0,0,0,.2);font-size:12px;transform:rotate(-1deg)}
+footer{text-align:center;color:#7a9587;font-size:13px;padding:18px 16px 30px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -86,158 +134,369 @@ footer{text-align:center;color:#7a9587;font-size:13px;padding:30px 16px 44px}
 </div>
 
 <header>
-  <h1>🧾 收據系統 Demo</h1>
-  <p class="sub">日式版式・全中文・尾部先吐出・超詳細撕紙</p>
+  <h1>記帳本與日記本</h1>
+  <span class="demo-badge">Demo 示範資料・不含個人資料</span>
 </header>
+
 <main>
-  <div class="printer">
-    <div class="row"><span><span class="led"></span>電源</span><span>熱敏收據機</span><span><span class="led paper"></span>用紙</span></div>
-    <div class="slot"><div class="roller"></div></div>
+<!-- 總覽 -->
+<section class="tab-page active" id="page-home">
+  <div class="card">
+    <h2>本月總覽</h2>
+    <div class="donuts">
+      <div class="donut-wrap"><div class="muted">本月收入來源</div><div id="donutIn"></div><div class="legend" id="legendIn"></div></div>
+      <div class="donut-wrap"><div class="muted">本月花在哪</div><div id="donutOut"></div><div class="legend" id="legendOut"></div></div>
+    </div>
+    <p class="center muted" id="balanceLine"></p>
   </div>
-  <div class="paper-zone">
-    <div>
+
+  <div class="card">
+    <h2>今日收據</h2>
+    <div class="printer">
+      <div class="row"><span class="narrow"><span class="led"></span>電源</span><span class="narrow">熱敏收據機</span><span class="narrow"><span class="led paper"></span>用紙</span></div>
+      <div class="slot"><div class="roller"></div></div>
+    </div>
+    <div class="paper-zone"><div>
       <div class="stub" id="stub"><div class="stub-inner">存根聯（已撕下）</div><div class="fringe" id="fringe"></div></div>
       <div class="receipt-clip" id="clip">
-        <article class="receipt" id="receipt" aria-label="示範收據，可拖拉撕下">
-          <h2>今日收據</h2>
-          <p class="center small">布布記帳本（示範）</p>
-          <div class="cut"></div>
-          <div class="line"><span>日期</span><span class="dots"></span><span id="date"></span></div>
-          <div class="line"><span>編號</span><span class="dots"></span><span>R-DEMO-001</span></div>
-          <div class="line"><span>經手</span><span class="dots"></span><span>布布</span></div>
-          <div class="cut"></div>
-          <div class="line"><span>飯糰</span><span class="dots"></span><span>NT$ 45</span></div>
-          <div class="line"><span>飲料 2 罐</span><span class="dots"></span><span>NT$ 29</span></div>
-          <div class="line"><span>麵湯</span><span class="dots"></span><span>NT$ 50</span></div>
-          <div class="line"><span>黑輪</span><span class="dots"></span><span>NT$ 93</span></div>
-          <div class="line"><span>購買件數</span><span class="dots"></span><span>4 件</span></div>
-          <div class="total"><span>合計</span><span>NT$ 217</span></div>
-          <p class="center" style="margin:16px 0 2px;font-weight:700;letter-spacing:.3em">謝謝惠顧</p>
-          <p class="center small">歡迎再次使用</p>
-          <div class="barcode"></div>
-          <p class="center small">R - D E M O - 0 0 1</p>
-          <div class="stamp">已記帳</div>
-          <p class="center small" style="margin-top:12px">⋮⋮ 按住往下拉撕下</p>
-        </article>
+        <article class="receipt" id="receipt" aria-label="今日收據，可拖拉撕下"></article>
         <div class="tear-edge"></div>
       </div>
+    </div></div>
+    <div class="controls">
+      <button id="tearBtn">✂ 撕下收據</button>
+      <button id="printBtn" class="ghost">↺ 重印</button>
+      <button id="igBtn" class="ghost">◎ 發 IG（示範）</button>
+    </div>
+    <p class="muted center">收據尾部先從出紙口吐出，一段段進紙配熱敏滋滋聲；按住往下拉可撕下。聲音第一次點擊後才出聲。</p>
+  </div>
+
+  <div class="card">
+    <h2>還款提醒（示範）</h2>
+    <div id="reminders"></div>
+  </div>
+  <div class="card">
+    <h2>最近日記</h2>
+    <div id="recentDiary"></div>
+  </div>
+</section>
+
+<!-- 記帳 -->
+<section class="tab-page" id="page-ledger">
+  <div class="card">
+    <h2>新增記帳</h2>
+    <div class="row">
+      <div><label>類型</label><select id="fType"><option value="out">支出</option><option value="in">收入</option></select></div>
+      <div><label>分類</label><select id="fCat"></select></div>
+    </div>
+    <div class="row">
+      <div><label>金額（NT$）</label><input id="fAmt" type="number" min="1" inputmode="numeric" placeholder="例如 60"></div>
+      <div><label>備註</label><input id="fNote" type="text" placeholder="例如 飯糰"></div>
+    </div>
+    <button id="addBtn" style="width:100%">記一筆並印收據</button>
+    <p class="muted">資料只存在這台裝置的瀏覽器（localStorage），不會上傳。</p>
+  </div>
+  <div class="card">
+    <h2>記帳列表</h2>
+    <div class="row" style="margin-bottom:8px">
+      <button class="ghost small narrow" data-filter="all">全部</button>
+      <button class="ghost small narrow" data-filter="out">支出</button>
+      <button class="ghost small narrow" data-filter="in">收入</button>
+      <button class="ghost small narrow" id="monthReceiptBtn">印本月收據</button>
+    </div>
+    <div id="ledgerList"></div>
+  </div>
+</section>
+
+<!-- 債務 -->
+<section class="tab-page" id="page-debt">
+  <div class="card">
+    <h2>債務總覽（示範）</h2>
+    <div class="big" id="debtTotal"></div>
+    <p class="muted" id="debtSub"></p>
+    <div class="grid2">
+      <div class="stat"><span class="tag">定期</span><div class="v" id="debtReg"></div></div>
+      <div class="stat"><span class="tag amber">非定期</span><div class="v" id="debtIrreg"></div></div>
     </div>
   </div>
-  <div class="controls">
-    <button id="printBtn">🖨 印收據</button>
-    <button id="tearBtn" class="ghost">✂ 撕下收據</button>
-    <button id="replayBtn" class="ghost">↺ 重播載入動畫</button>
+  <div id="debtList"></div>
+</section>
+
+<!-- 報告 -->
+<section class="tab-page" id="page-report">
+  <div class="card">
+    <h2>本月報告</h2>
+    <div class="grid2">
+      <div class="stat">收入<div class="v" id="rIn"></div></div>
+      <div class="stat">支出<div class="v" id="rOut"></div></div>
+      <div class="stat">結餘<div class="v" id="rBal"></div></div>
+      <div class="stat">儲蓄率<div class="v" id="rSave"></div></div>
+    </div>
+    <h2 style="margin-top:18px">近 6 個月支出（示範）</h2>
+    <div class="bars" id="monthBars"></div>
   </div>
-  <p class="note">示範資料為虛構品項，不含任何個人資料。收據尾部（謝謝惠顧／條碼端）先從出紙口出來，一段段進紙；按住收據往下拉，拉夠了放手就會撕下飄落。聲音由 Web Audio 即時合成，第一次點擊後才會出聲。</p>
+  <div class="card">
+    <h2>分類圓環</h2>
+    <div class="donut-wrap"><div id="donutReport"></div><div class="legend" id="legendReport"></div></div>
+  </div>
+</section>
+
+<!-- 日記 -->
+<section class="tab-page" id="page-diary">
+  <div class="card">
+    <h2>寫日記</h2>
+    <label>心情</label>
+    <div class="emoji-pick" id="emojiPick"></div>
+    <label>標題</label><input id="dTitle" type="text" placeholder="今天的標題">
+    <label>內容</label><textarea id="dBody" rows="3" placeholder="寫下今天的事…"></textarea>
+    <button id="addDiaryBtn" style="width:100%">存日記並印收據</button>
+  </div>
+  <div class="card"><h2>日記時間軸</h2><div id="diaryList"></div></div>
+</section>
 </main>
-<footer>Receipt System Demo · 純前端單一檔案 · zh-TW</footer>
+
+<footer>記帳本與日記本 Demo · 純前端單一檔案 · 全部虛構示範資料<br>
+<button class="ghost small" id="replayBtn" style="margin-top:10px">↺ 重播載入動畫</button>
+<button class="ghost small" id="resetBtn" style="margin-top:10px">重置示範資料</button></footer>
+
+<nav id="tabbar">
+  <button data-tab="home" class="active"><span class="ic">⌂</span>總覽</button>
+  <button data-tab="ledger"><span class="ic">▦</span>記帳</button>
+  <button data-tab="debt"><span class="ic">♡</span>債務</button>
+  <button data-tab="report"><span class="ic">◔</span>報告</button>
+  <button data-tab="diary"><span class="ic">✎</span>日記</button>
+</nav>
+
+<div class="modal" id="igModal" role="dialog" aria-label="發 IG 示範面板">
+  <div class="sheet">
+    <h2 style="margin:0">發 IG（示範預覽）</h2>
+    <p class="muted">正式版可選貼文 4:5／限動 9:16，吐收據動畫停留後自動撕下並輸出有音效的影片；Demo 只做靜態預覽，不會真的分享。</p>
+    <div class="row">
+      <button class="ghost small" id="igPost">貼文 4:5</button>
+      <button class="ghost small" id="igStory">限動 9:16</button>
+    </div>
+    <div class="ig-preview" id="igPreview"><div class="ig-paper" id="igPaper"></div></div>
+    <label>文案</label><textarea id="igCaption" rows="2"></textarea>
+    <div class="row">
+      <button id="igCopy">複製文案</button>
+      <button class="ghost" id="igClose">關閉</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
-$('date').textContent=new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'});
+const fmt=n=>'NT$ '+Math.round(n).toLocaleString('zh-TW');
+const todayStr=new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'});
+const CATS_OUT=['飲食','交通','居住','購物','娛樂','醫療','學習','工作','其他'];
+const CATS_IN=['薪資','獎金','接案','兼職','退款','紅包','投資','其他'];
+const ICONS={'飲食':'🍙','交通':'🚌','居住':'🏠','購物':'🛍','娛樂':'🎵','醫療':'💊','學習':'📚','工作':'💼','其他':'✦','薪資':'💰','獎金':'🎁','接案':'🧑‍💻','兼職':'⏰','退款':'↩','紅包':'🧧','投資':'📈'};
+const COLORS=['#1f6b4a','#0f766e','#3aa37c','#7bc8a4','#2a9d8f','#57b8a2','#95d5b2','#40916c','#74c69d'];
+const SEED={
+ ledger:[
+  {id:1,type:'in',cat:'薪資',amt:36000,note:'示範薪資',date:'本月'},
+  {id:2,type:'in',cat:'接案',amt:3000,note:'示範接案',date:'本月'},
+  {id:3,type:'in',cat:'紅包',amt:1000,note:'示範紅包',date:'本月'},
+  {id:4,type:'out',cat:'居住',amt:6800,note:'示範房租',date:'本月'},
+  {id:5,type:'out',cat:'飲食',amt:45,note:'飯糰',date:'今天'},
+  {id:6,type:'out',cat:'飲食',amt:29,note:'飲料 2 罐',date:'今天'},
+  {id:7,type:'out',cat:'飲食',amt:50,note:'麵湯',date:'今天'},
+  {id:8,type:'out',cat:'飲食',amt:93,note:'黑輪',date:'今天'},
+  {id:9,type:'out',cat:'交通',amt:500,note:'加油（示範）',date:'本月'},
+  {id:10,type:'out',cat:'購物',amt:899,note:'日用品（示範）',date:'本月'},
+  {id:11,type:'out',cat:'娛樂',amt:320,note:'電影（示範）',date:'本月'}
+ ],
+ debts:[
+  {id:1,name:'示範分期 A',kind:'定期',total:12000,paid:4000,per:1000,period:'第 4 期／共 12 期',due:'3 天後到期'},
+  {id:2,name:'示範信用卡',kind:'定期',total:2486,paid:0,per:1608,period:'本期最低應繳',due:'明天到期'},
+  {id:3,name:'示範借款',kind:'非定期',total:5000,paid:1500,per:0,period:'有空再還',due:'無固定到期日'}
+ ],
+ diary:[
+  {id:1,emoji:'🙏',mood:'平靜',title:'去拜拜的一天（示範）',body:'今天慢慢騎去廟裡走一圈，求平安、求順利。回程買了飯糰，心情穩很多。',date:'示範日記'},
+  {id:2,emoji:'🍙',mood:'開心',title:'銅板美食（示範）',body:'麵湯加黑輪，量大管飽。便宜又好吃的一天。',date:'示範日記'},
+  {id:3,emoji:'🧾',mood:'期待',title:'收據機完成（示範）',body:'收據從出紙口尾部先吐出來，撕下來還有紙屑，超療癒。',date:'示範日記'}
+ ]
+};
+let DB;
+try{DB=JSON.parse(localStorage.getItem('receipt-demo-db'))||structuredClone(SEED)}catch(e){DB=structuredClone(SEED)}
+function save(){try{localStorage.setItem('receipt-demo-db',JSON.stringify(DB))}catch(e){}}
+/* audio */
 let AC=null;
 function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
-function noise(dur,filterFreq,gainVal,type='bandpass'){
-  try{const ac=audio(),n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n*.4);
-  const src=ac.createBufferSource();src.buffer=buf;
-  const f=ac.createBiquadFilter();f.type=type;f.frequency.value=filterFreq;f.Q.value=.8;
-  const g=ac.createGain();g.gain.setValueAtTime(gainVal,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
-  src.connect(f).connect(g).connect(ac.destination);src.start();}catch(e){}
-}
-const thermal=()=>noise(.28,3200,.12);
-const motor=()=>noise(.18,220,.05,'lowpass');
+function noise(dur,freq,gain,type='bandpass'){try{const ac=audio(),n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n*.4);
+ const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=.8;
+ const g=ac.createGain();g.gain.setValueAtTime(gain,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+ s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+const thermal=()=>noise(.28,3200,.12),motor=()=>noise(.18,220,.05,'lowpass');
 const cutSound=()=>{noise(.08,5200,.18,'highpass');setTimeout(()=>noise(.12,1800,.1),70)};
 const tearSound=()=>{noise(.55,1400,.22);setTimeout(()=>noise(.4,900,.14),120)};
-
-/* loading animation */
+/* loader */
 let loadTimers=[];
-function playLoader(){
-  loadTimers.forEach(clearTimeout);loadTimers=[];
-  const loader=$('loader'),cup=$('cup'),soda=$('soda');
-  loader.classList.remove('hide');
-  cup.querySelectorAll('.ice,.bubble,.drop-cond').forEach(e=>e.remove());
-  soda.style.height='0';$('straw').classList.remove('in');
-  $('bottle').classList.remove('pour');$('stream').style.height='0';
-  const pos=[[8,118,-12],[48,126,10],[82,112,-6],[14,84,14],[54,90,-14],[84,78,8],[30,50,-8],[66,44,12]];
-  pos.forEach((p,i)=>{const t=setTimeout(()=>{
-    const ice=document.createElement('div');ice.className='ice drop';
-    ice.style.left=p[0]+'px';ice.style.bottom=p[1]+'px';ice.style.setProperty('--r',p[2]+'deg');ice.style.zIndex=2;
-    cup.appendChild(ice);noise(.07,2400,.05,'highpass');
-  },180*i+150);loadTimers.push(t)});
-  loadTimers.push(setTimeout(()=>$('straw').classList.add('in'),1650));
-  loadTimers.push(setTimeout(()=>{$('bottle').classList.add('pour');$('stream').style.height='118px';soda.style.height='78%';
-    for(let i=0;i<26;i++){const b=document.createElement('div');b.className='bubble';
-      const s=3+Math.random()*7;b.style.width=b.style.height=s+'px';b.style.left=(8+Math.random()*100)+'px';
-      b.style.animationDelay=(Math.random()*.9)+'s';cup.appendChild(b)}
-    for(let i=0;i<10;i++){const d=document.createElement('div');d.className='drop-cond';
-      d.style.left=(6+Math.random()*104)+'px';d.style.top=(40+Math.random()*70)+'px';
-      d.style.animationDelay=(.4+Math.random())+'s';cup.appendChild(d)}
-  },2050));
-  loadTimers.push(setTimeout(()=>{$('stream').style.height='0';$('bottle').classList.remove('pour')},3250));
-  loadTimers.push(setTimeout(hideLoader,3550));
-}
+function playLoader(){loadTimers.forEach(clearTimeout);loadTimers=[];
+ const cup=$('cup'),soda=$('soda');$('loader').classList.remove('hide');
+ cup.querySelectorAll('.ice,.bubble,.drop-cond').forEach(e=>e.remove());
+ soda.style.height='0';$('straw').classList.remove('in');$('bottle').classList.remove('pour');$('stream').style.height='0';
+ [[8,118,-12],[48,126,10],[82,112,-6],[14,84,14],[54,90,-14],[84,78,8],[30,50,-8],[66,44,12]].forEach((p,i)=>{
+  loadTimers.push(setTimeout(()=>{const ice=document.createElement('div');ice.className='ice drop';
+   ice.style.left=p[0]+'px';ice.style.bottom=p[1]+'px';ice.style.setProperty('--r',p[2]+'deg');ice.style.zIndex=2;
+   cup.appendChild(ice);noise(.07,2400,.05,'highpass')},180*i+150))});
+ loadTimers.push(setTimeout(()=>$('straw').classList.add('in'),1650));
+ loadTimers.push(setTimeout(()=>{$('bottle').classList.add('pour');$('stream').style.height='118px';soda.style.height='78%';
+  for(let i=0;i<26;i++){const b=document.createElement('div');b.className='bubble';const s=3+Math.random()*7;
+   b.style.width=b.style.height=s+'px';b.style.left=(8+Math.random()*100)+'px';b.style.animationDelay=(Math.random()*.9)+'s';cup.appendChild(b)}
+  for(let i=0;i<10;i++){const d=document.createElement('div');d.className='drop-cond';
+   d.style.left=(6+Math.random()*104)+'px';d.style.top=(40+Math.random()*70)+'px';d.style.animationDelay=(.4+Math.random())+'s';cup.appendChild(d)}},2050));
+ loadTimers.push(setTimeout(()=>{$('stream').style.height='0';$('bottle').classList.remove('pour')},3250));
+ loadTimers.push(setTimeout(hideLoader,3550));}
 function hideLoader(){$('loader').classList.add('hide')}
 $('skip').onclick=()=>{loadTimers.forEach(clearTimeout);hideLoader()};
-$('replayBtn').onclick=()=>{audio();playLoader()};
-
-/* receipt print: tail first */
-const clip=$('clip'),receipt=$('receipt'),stub=$('stub');
-let printing=false,torn=false;
-function printReceipt(){
-  if(printing)return;printing=true;torn=false;audio();
-  stub.style.height='0';$('fringe').style.opacity='0';
-  receipt.classList.remove('falling','shake');
-  receipt.style.transform='';receipt.style.opacity='1';
-  const full=receipt.scrollHeight+16;
-  // tail-first: paper slides down, bottom (謝謝惠顧/barcode) emerges first.
-  // Clip grows while receipt is translated up so its tail is at the slot first.
-  let shown=0;const steps=[.16,.3,.27,.38,.34,.45,.52,.6,.68,.76,.84,.91,.96,1];
-  let i=0;
-  clip.style.height='0';
-  function step(){
-    if(i>=steps.length){clip.style.height=full+'px';receipt.style.transform='translateY(0)';cutSound();printing=false;return}
-    shown=full*steps[i];
-    clip.style.height=shown+'px';
-    receipt.style.transform='translateY('+(-(full-shown))+'px)';
-    thermal();motor();
-    i++;setTimeout(step,150+Math.random()*160);
-  }
-  step();
-}
-function tear(){
-  if(torn||printing)return;torn=true;tearSound();
-  stub.style.height='44px';$('fringe').style.opacity='1';
-  const r=receipt.getBoundingClientRect();
-  for(let i=0;i<22;i++){const c=document.createElement('div');c.className='confetti';
-    c.style.left=(r.left+Math.random()*r.width)+'px';c.style.top=r.top+'px';
-    c.style.setProperty('--x',(Math.random()*160-80)+'px');c.style.setProperty('--y',(60+Math.random()*140)+'px');
-    document.body.appendChild(c);setTimeout(()=>c.remove(),1100)}
-  receipt.classList.add('falling');
-  setTimeout(()=>{clip.style.height='0'},1500);
-}
-$('printBtn').onclick=printReceipt;
+$('replayBtn').onclick=()=>{audio();playLoader();window.scrollTo({top:0,behavior:'smooth'})};
+$('resetBtn').onclick=()=>{DB=structuredClone(SEED);save();renderAll();printReceipt(todayReceipt())};
+/* donut: icon on ring, amount below */
+function donutSVG(groups,total){
+ const R=62,C=84,circ=2*Math.PI*R;let off=0,parts='';
+ groups.forEach((g,i)=>{const frac=total?g.amt/total:0,len=frac*circ;
+  parts+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="none" stroke="'+COLORS[i%COLORS.length]+'" stroke-width="26" stroke-dasharray="'+Math.max(len-3,0)+' '+circ+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+C+' '+C+')"/>';
+  const mid=(off+len/2)/circ*2*Math.PI-Math.PI/2;
+  parts+='<text x="'+(C+Math.cos(mid)*R)+'" y="'+(C+Math.sin(mid)*R+6)+'" text-anchor="middle" font-size="17">'+(ICONS[g.cat]||'✦')+'</text>';
+  off+=len});
+ return '<svg class="donut" viewBox="0 0 168 168" role="img">'+parts+
+  '<text x="84" y="80" text-anchor="middle" font-size="12" fill="#5a7266">合計</text>'+
+  '<text x="84" y="103" text-anchor="middle" font-size="17" font-weight="800">'+fmt(total)+'</text></svg>'}
+function groupsOf(type){const m={};DB.ledger.filter(x=>x.type===type).forEach(x=>m[x.cat]=(m[x.cat]||0)+x.amt);
+ return Object.entries(m).map(([cat,amt])=>({cat,amt})).sort((a,b)=>b.amt-a.amt)}
+function legendHTML(groups,total){return groups.map(g=>'<div><span>'+(ICONS[g.cat]||'')+' '+g.cat+'</span><b>'+fmt(g.amt)+'（'+(total?Math.round(g.amt/total*100):0)+'%）</b></div>').join('')||'<div>尚無資料</div>'}
+/* receipt */
+function receiptHTML(title,lines,totalLabel,total){
+ return '<h2>'+title+'</h2><p class="center small">布布記帳本（Demo 示範）</p><div class="cut"></div>'+
+ '<div class="line"><span>日期</span><span class="dots"></span><span>'+todayStr+'</span></div>'+
+ '<div class="line"><span>編號</span><span class="dots"></span><span>R-DEMO</span></div>'+
+ '<div class="line"><span>經手</span><span class="dots"></span><span>布布</span></div><div class="cut"></div>'+
+ lines.map(l=>'<div class="line"><span>'+l[0]+'</span><span class="dots"></span><span>'+l[1]+'</span></div>').join('')+
+ '<div class="total"><span>'+totalLabel+'</span><span>'+total+'</span></div>'+
+ '<p class="center" style="margin:16px 0 2px;font-weight:700;letter-spacing:.3em">謝謝惠顧</p>'+
+ '<p class="center small">歡迎再次使用</p><div class="barcode"></div><p class="center small">R - D E M O</p>'+
+ '<div class="stamp">已記帳</div><p class="center small" style="margin-top:12px">⋮⋮ 按住往下拉撕下</p>'}
+function todayReceipt(){const items=DB.ledger.filter(x=>x.date==='今天'&&x.type==='out');
+ const total=items.reduce((s,x)=>s+x.amt,0);
+ return receiptHTML('今日收據',items.map(x=>[x.note,fmt(x.amt)]).concat([['購買件數',items.length+' 件']]),'合計',fmt(total))}
+const clip=$('clip'),receipt=$('receipt'),stub=$('stub');let printing=false,torn=false;
+function printReceipt(html){if(printing)return;printing=true;torn=false;
+ receipt.innerHTML=html;stub.style.height='0';$('fringe').style.opacity='0';
+ receipt.classList.remove('falling','shake');receipt.style.opacity='1';receipt.style.transform='';
+ const full=receipt.scrollHeight+16;clip.style.height='0';
+ const steps=[.16,.3,.27,.38,.34,.45,.52,.6,.68,.76,.84,.91,.96,1];let i=0;
+ (function step(){if(i>=steps.length){clip.style.height=full+'px';receipt.style.transform='translateY(0)';cutSound();printing=false;return}
+  const shown=full*steps[i];clip.style.height=shown+'px';
+  receipt.style.transform='translateY('+(-(full-shown))+'px)'; /* tail first */
+  thermal();motor();i++;setTimeout(step,150+Math.random()*160)})()}
+function tear(){if(torn||printing)return;torn=true;tearSound();
+ stub.style.height='44px';$('fringe').style.opacity='1';
+ const r=receipt.getBoundingClientRect();
+ for(let i=0;i<22;i++){const c=document.createElement('div');c.className='confetti';
+  c.style.left=(r.left+Math.random()*r.width)+'px';c.style.top=r.top+'px';
+  c.style.setProperty('--x',(Math.random()*160-80)+'px');c.style.setProperty('--y',(60+Math.random()*140)+'px');
+  document.body.appendChild(c);setTimeout(()=>c.remove(),1100)}
+ receipt.classList.add('falling');setTimeout(()=>{clip.style.height='0'},1500)}
+$('printBtn').onclick=()=>{audio();printReceipt(todayReceipt())};
 $('tearBtn').onclick=()=>{audio();tear()};
-/* drag to tear with resistance */
 let dragY=null;
 receipt.addEventListener('pointerdown',e=>{if(torn||printing)return;dragY=e.clientY;receipt.setPointerCapture(e.pointerId);audio()});
-receipt.addEventListener('pointermove',e=>{
-  if(dragY===null)return;
-  const dy=Math.max(0,e.clientY-dragY);
-  const resist=dy*.55; // resistance
-  receipt.style.transform='translateY('+resist+'px) rotate('+(resist/60)+'deg)';
-  receipt.style.filter='drop-shadow(0 '+(6+resist/4)+'px '+(10+resist/3)+'px rgba(0,0,0,.25))';
-});
-receipt.addEventListener('pointerup',e=>{
-  if(dragY===null)return;
-  const dy=e.clientY-dragY;dragY=null;receipt.style.filter='';
-  if(dy>110){receipt.style.transform='';tear()}
-  else{receipt.style.transform='';receipt.classList.add('shake');setTimeout(()=>receipt.classList.remove('shake'),500)}
-});
+receipt.addEventListener('pointermove',e=>{if(dragY===null)return;
+ const dy=Math.max(0,e.clientY-dragY),resist=dy*.55;
+ receipt.style.transform='translateY('+resist+'px) rotate('+(resist/60)+'deg)';
+ receipt.style.filter='drop-shadow(0 '+(6+resist/4)+'px '+(10+resist/3)+'px rgba(0,0,0,.25))'});
+receipt.addEventListener('pointerup',e=>{if(dragY===null)return;
+ const dy=e.clientY-dragY;dragY=null;receipt.style.filter='';
+ if(dy>110){receipt.style.transform='';tear()}
+ else{receipt.style.transform='';receipt.classList.add('shake');setTimeout(()=>receipt.classList.remove('shake'),500)}});
+/* tabs */
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabbar button').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.tab-page').forEach(p=>p.classList.toggle('active',p.id==='page-'+b.dataset.tab));
+ window.scrollTo({top:0,behavior:'smooth'})});
+function goHome(){document.querySelector('[data-tab="home"]').click()}
+/* render */
+let filter='all';
+function renderAll(){
+ const gIn=groupsOf('in'),gOut=groupsOf('out');
+ const tIn=gIn.reduce((s,g)=>s+g.amt,0),tOut=gOut.reduce((s,g)=>s+g.amt,0);
+ $('donutIn').innerHTML=donutSVG(gIn,tIn);$('legendIn').innerHTML=legendHTML(gIn,tIn);
+ $('donutOut').innerHTML=donutSVG(gOut,tOut);$('legendOut').innerHTML=legendHTML(gOut,tOut);
+ $('balanceLine').textContent='本月結餘 '+fmt(tIn-tOut)+'（示範資料）';
+ $('reminders').innerHTML=DB.debts.map(d=>'<div class="item"><div><div class="t">'+d.name+'</div><div class="s">'+d.due+'・'+d.period+'</div></div><span class="tag '+(d.due.includes('明天')?'red':'amber')+'">'+fmt(d.per||d.total-d.paid)+'</span></div>').join('');
+ $('recentDiary').innerHTML=DB.diary.slice(0,2).map(diaryHTML).join('');
+ $('ledgerList').innerHTML=DB.ledger.filter(x=>filter==='all'||x.type===filter).slice().reverse().map(x=>
+  '<div class="item"><div><div class="t">'+(ICONS[x.cat]||'')+' '+x.note+'</div><div class="s"><span class="tag">'+x.cat+'</span>'+x.date+'</div></div>'+
+  '<div style="text-align:right"><div class="amt '+x.type+'">'+(x.type==='in'?'+':'−')+fmt(x.amt)+'</div>'+
+  '<button class="ghost small" data-print="'+x.id+'">印收據</button></div></div>').join('')||'<p class="muted">尚無紀錄</p>';
+ document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{audio();const x=DB.ledger.find(y=>y.id==b.dataset.print);
+  goHome();printReceipt(receiptHTML(x.type==='in'?'收入收據':'支出收據',[[x.note,(x.type==='in'?'+':'−')+fmt(x.amt)],['分類',x.cat]],'合計',fmt(x.amt)))});
+ const dTotal=DB.debts.reduce((s,d)=>s+(d.total-d.paid),0);
+ $('debtTotal').textContent=fmt(dTotal);
+ $('debtSub').textContent='共 '+DB.debts.length+' 筆示範債務';
+ $('debtReg').textContent=fmt(DB.debts.filter(d=>d.kind==='定期').reduce((s,d)=>s+d.total-d.paid,0));
+ $('debtIrreg').textContent=fmt(DB.debts.filter(d=>d.kind==='非定期').reduce((s,d)=>s+d.total-d.paid,0));
+ $('debtList').innerHTML=DB.debts.map(d=>{const left=d.total-d.paid,pct=d.total?Math.round(d.paid/d.total*100):0;
+  return '<div class="card"><h2>'+d.name+' <span class="tag">'+d.kind+'</span></h2>'+
+  '<div class="row"><span>剩餘 <b>'+fmt(left)+'</b></span><span class="narrow muted">'+d.period+'</span></div>'+
+  '<div class="progress"><i style="width:'+pct+'%"></i></div><p class="muted">已還 '+fmt(d.paid)+'／'+fmt(d.total)+'（'+pct+'%）・'+d.due+'</p>'+
+  '<button class="small" data-pay="'+d.id+'">記一期還款</button></div>'}).join('');
+ document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{audio();const d=DB.debts.find(y=>y.id==b.dataset.pay);
+  const amt=Math.min(d.per||500,d.total-d.paid);if(amt<=0)return;d.paid+=amt;save();renderAll();
+  goHome();printReceipt(receiptHTML('還款收據',[[d.name,fmt(amt)],['剩餘',fmt(d.total-d.paid)]],'合計',fmt(amt)))});
+ $('rIn').textContent=fmt(tIn);$('rOut').textContent=fmt(tOut);$('rBal').textContent=fmt(tIn-tOut);
+ $('rSave').textContent=tIn?Math.round((tIn-tOut)/tIn*100)+'%':'—';
+ const months=[8200,9100,7600,10400,9800,tOut],max=Math.max(...months);
+ $('monthBars').innerHTML=months.map((v,i)=>'<div class="bar"><span>'+Math.round(v/1000)+'k</span><i style="height:'+Math.round(v/max*78)+'px"></i><span>'+(i===5?'本月':'-'+(5-i)+'月')+'</span></div>').join('');
+ $('donutReport').innerHTML=donutSVG(gOut,tOut);$('legendReport').innerHTML=legendHTML(gOut,tOut);
+ $('diaryList').innerHTML=DB.diary.slice().reverse().map(diaryHTML).join('');
+ document.querySelectorAll('[data-diary-print]').forEach(b=>b.onclick=()=>{audio();const d=DB.diary.find(y=>y.id==b.dataset.diaryPrint);
+  goHome();printReceipt(receiptHTML('日記收據',[[d.emoji+' '+d.title,''],['心情',d.mood],['內容',d.body.slice(0,18)+'…']],'日期',todayStr))});
+}
+function diaryHTML(d){return '<div class="item"><div style="display:flex;gap:12px"><span class="diary-emoji">'+d.emoji+'</span><div>'+
+ '<div class="t">'+d.title+'</div><div class="s">'+d.date+'・心情 '+d.mood+'</div><div class="muted">'+d.body+'</div></div></div>'+
+ '<button class="ghost small narrow" data-diary-print="'+d.id+'">收據</button></div>'}
+/* ledger form */
+function fillCats(){$('fCat').innerHTML=($('fType').value==='in'?CATS_IN:CATS_OUT).map(c=>'<option>'+c+'</option>').join('')}
+$('fType').onchange=fillCats;fillCats();
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderAll()});
+$('addBtn').onclick=()=>{audio();const amt=parseInt($('fAmt').value,10);if(!amt||amt<=0){alert('請輸入金額');return}
+ const item={id:Date.now(),type:$('fType').value,cat:$('fCat').value,amt,note:$('fNote').value.trim()||$('fCat').value,date:'今天'};
+ DB.ledger.push(item);save();renderAll();$('fAmt').value='';$('fNote').value='';
+ goHome();printReceipt(receiptHTML(item.type==='in'?'收入收據':'支出收據',[[item.note,(item.type==='in'?'+':'−')+fmt(amt)],['分類',item.cat]],'合計',fmt(amt)))};
+$('monthReceiptBtn').onclick=()=>{audio();const g=groupsOf('out'),t=g.reduce((s,x)=>s+x.amt,0);
+ goHome();printReceipt(receiptHTML('本月收據',g.map(x=>[x.cat,fmt(x.amt)]),'支出合計',fmt(t)))};
+/* diary form */
+const EMOJIS=['😊','😌','🤩','😴','😢','😤','🙏','🍙','🧾','💛'];
+let selEmoji='😊';
+$('emojiPick').innerHTML=EMOJIS.map(e=>'<button data-e="'+e+'"'+(e===selEmoji?' class="sel"':'')+'>'+e+'</button>').join('');
+document.querySelectorAll('#emojiPick button').forEach(b=>b.onclick=()=>{selEmoji=b.dataset.e;
+ document.querySelectorAll('#emojiPick button').forEach(x=>x.classList.toggle('sel',x===b))});
+$('addDiaryBtn').onclick=()=>{audio();const title=$('dTitle').value.trim(),body=$('dBody').value.trim();
+ if(!title&&!body){alert('寫一點再存');return}
+ const d={id:Date.now(),emoji:selEmoji,mood:'平靜',title:title||'無題',body:body||'',date:'今天'};
+ DB.diary.push(d);save();renderAll();$('dTitle').value='';$('dBody').value='';
+ goHome();printReceipt(receiptHTML('日記收據',[[d.emoji+' '+d.title,''],['內容',(d.body||'').slice(0,18)+'…']],'日期',todayStr))};
+/* IG demo */
+$('igBtn').onclick=()=>{audio();
+ const items=DB.ledger.filter(x=>x.date==='今天'&&x.type==='out'),t=items.reduce((s,x)=>s+x.amt,0);
+ $('igPaper').innerHTML='<b style="letter-spacing:.3em">今日收據</b><div class="cut"></div>'+
+  items.map(x=>'<div class="line"><span>'+x.note+'</span><span class="dots"></span><span>'+fmt(x.amt)+'</span></div>').join('')+
+  '<div class="total"><span>合計</span><span>'+fmt(t)+'</span></div><p class="center">謝謝惠顧</p>';
+ $('igCaption').value='今日收據 '+fmt(t)+' 🧾 #記帳 #收據系統 #Demo';
+ $('igModal').classList.add('open')};
+$('igPost').onclick=()=>$('igPreview').classList.remove('story');
+$('igStory').onclick=()=>$('igPreview').classList.add('story');
+$('igClose').onclick=()=>$('igModal').classList.remove('open');
+$('igModal').addEventListener('click',e=>{if(e.target.id==='igModal')$('igModal').classList.remove('open')});
+$('igCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('igCaption').value);$('igCopy').textContent='已複製 ✓';
+ setTimeout(()=>$('igCopy').textContent='複製文案',1600)}catch(e){$('igCaption').select()}};
+renderAll();
+receipt.innerHTML=todayReceipt();
 playLoader();
-setTimeout(()=>{/* print after loader, silent until user interacts for audio policy */ 
-  const full=receipt.scrollHeight+16;clip.style.height=full+'px';receipt.style.transform='translateY(0)';
-},3700);
+setTimeout(()=>{const full=receipt.scrollHeight+16;clip.style.height=full+'px';receipt.style.transform='translateY(0)'},3700);
 </script>
 </body>
 </html>
