@@ -7,9 +7,10 @@
      3. API 失敗／離線 → 先用過期快取，再 fallback 到 works/index.json
         靜態清單（逐一讀取 works/*.md 解析 front-matter）
      4. 全部失敗 → 顯示載入失敗訊息與 GitHub 連結
-   API／快取模式下，STATIC_WORKS 兩筆本站展示作品（Win8cryptowall、
-   日系風台灣火車展示）固定排在最前面與 repos 合併顯示，磚上標示
-   「本站展示」；fallback 靜態清單本身已含這兩筆（works/*.md）。
+   API／快取模式下，STATIC_WORKS 三筆本站展示作品（Win8cryptowall、
+   日系風台灣火車展示、記帳本與日記本 Demo）固定排在最前面與 repos
+   合併顯示，磚上標示「本站展示」；fallback 靜態清單本身已含這三筆
+   （works/*.md）。
 
    本模組不直接碰 app.js 的內部狀態：所有相依（跳脫、補零、配色、
    磚翻轉啟動、路由、搜尋索引重繪等）都由 app.js 以 deps 注入。
@@ -140,7 +141,8 @@
     /* 作品來源：GitHub API 即時讀取公開 repos（排除本站），快取 1 小時避開未授權限流 60 次/小時；
        API 失敗/離線時先用過期快取，再 fallback 到 works/index.json 靜態清單 */
     /* 本站靜態展示作品：不在獨立 repo，API 模式下固定排前面合併顯示。
-       內容與 works/win8cryptowall.md、works/taiwan-trains.md 同步維護。 */
+       內容與 works/win8cryptowall.md、works/taiwan-trains.md、
+       works/receipt-demo.md 同步維護。 */
     const STATIC_WORKS = [
       {slug: 'win8cryptowall', icon: 'win', staticWork: true,
        meta: {title: 'Win8cryptowall（NEXUS PULSE）', tags: 'Metro UI, 互動展示',
@@ -151,7 +153,12 @@
        meta: {title: '日系風台灣火車展示', tags: 'Web App, 互動展示',
               link: 'trains/', link_label: '開啟展示',
               desc: '13 款台灣列車互動圖鑑，日系雜誌風排版'},
-       body: '13 款台灣列車的互動圖鑑，以日系排版呈現列車造型與規格，手機也能流暢瀏覽。\n\n- 普悠瑪、太魯閣、EMU3000 等 13 款列車圖鑑\n- 日系雜誌風排版與精細列車展示\n- 手機 RWD，點選列車看詳細介紹'}
+       body: '13 款台灣列車的互動圖鑑，以日系排版呈現列車造型與規格，手機也能流暢瀏覽。\n\n- 普悠瑪、太魯閣、EMU3000 等 13 款列車圖鑑\n- 日系雜誌風排版與精細列車展示\n- 手機 RWD，點選列車看詳細介紹'},
+      {slug: 'receipt-demo', icon: 'chart', staticWork: true,
+       meta: {title: '記帳本與日記本 Demo', tags: 'Web App, 互動展示',
+              link: 'receipt-demo/', link_label: '開啟展示',
+              desc: '收支圓環、債務報告與日記，加上會吐紙能撕的熱敏收據機'},
+       body: '記帳與日記整合的手機 Web App 展示版：收支圓環、債務與報告、日記時間軸，加上會吐紙、能撕下來的熱敏收據機。Demo 使用虛構示範資料。\n\n- 總覽、記帳、債務、報告、日記五分頁\n- 收據從出紙口尾部先吐出，拖曳撕下有毛邊與紙屑\n- 冰塊蘇打載入動畫與 Material 薄荷綠介面'}
     ];
     /* repo 詳情主連結覆寫：有展示頁的 repo 主按鈕導展示頁，repo 連結保留次要 */
     const REPO_DEMO_LINKS = {
