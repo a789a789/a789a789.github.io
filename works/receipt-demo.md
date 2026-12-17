@@ -4,7 +4,7 @@ tags: Web App, 互動展示
 link: receipt-demo/
 link_label: 開啟展示
 icon: chart
-order: 1
+order: 0
 ---
 
 記帳與日記整合的手機 Web App 展示版：收支圓環、債務與報告、日記時間軸，加上會吐紙、能撕下來的熱敏收據機。Demo 使用虛構示範資料。
