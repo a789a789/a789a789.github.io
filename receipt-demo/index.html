@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>記帳本與日記本 — Demo</title>
-<meta name="description" content="Demo 示範資料・不含個人資料">
+<meta name="description" content="記帳本與日記本 Demo，作者：張廷愷 × 布布。示範資料・不含個人資料">
+<meta name="author" content="張廷愷 × 布布">
 <style>
 :root{--primary:#2e6b4e;--pc:#b9e7cb;--tertiary:#3e6570;--tc:#c1e8f1;--bg:#f6f9f5;--surface:#fff;--sc:#d3e8da;--ink:#17251d;--muted:#66756c;--line:#e1eae3;--red:#ba1a1a;--amber:#b7791f;--shadow:0 8px 28px rgba(46,107,78,.12);--r:20px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -162,7 +163,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
 <main class="app">
   <header class="topbar">
     <div class="logo" id="logoIc"></div>
-    <div><h1>記帳本與日記本</h1><p>Demo 示範資料・不含個人資料</p></div>
+    <div><h1>記帳本與日記本</h1><p>作者：張廷愷 × 布布（Muse AI 助理）</p><p>Demo 示範資料・不含個人資料</p></div>
     <span class="demo-badge">DEMO</span>
     <button class="icon-btn" onclick="openLock()" aria-label="鎖定" id="lockBtn"></button>
   </header>
@@ -171,6 +172,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
   <section id="tab-debt" class="tab"></section>
   <section id="tab-report" class="tab"></section>
   <section id="tab-diary" class="tab"></section>
+<footer style="text-align:center;color:var(--muted);font-size:12px;line-height:1.8;padding:22px 8px 4px">作者：張廷愷 × 布布（Muse AI 助理）<br><a href="HANDOFF.md" style="color:var(--primary);font-weight:700">給 AI 的交接文件 HANDOFF.md</a></footer>
 </main>
 <button class="fab" id="fab" onclick="fabAction()" aria-label="新增"></button>
 <nav class="bottom-nav" id="bottomNav"></nav>
