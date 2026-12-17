@@ -92,6 +92,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
 .receipt{background:linear-gradient(180deg,#fffef7,#fffdf0);color:#222;max-width:330px;margin:0 auto;padding:18px 20px 22px;box-shadow:0 10px 24px rgba(0,0,0,.18);position:relative;touch-action:none;user-select:none;cursor:grab;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),97% 100%,94% calc(100% - 6px),91% 100%,88% calc(100% - 6px),85% 100%,82% calc(100% - 6px),79% 100%,76% calc(100% - 6px),73% 100%,70% calc(100% - 6px),67% 100%,64% calc(100% - 6px),61% 100%,58% calc(100% - 6px),55% 100%,52% calc(100% - 6px),49% 100%,46% calc(100% - 6px),43% 100%,40% calc(100% - 6px),37% 100%,34% calc(100% - 6px),31% 100%,28% calc(100% - 6px),25% 100%,22% calc(100% - 6px),19% 100%,16% calc(100% - 6px),13% 100%,10% calc(100% - 6px),7% 100%,4% calc(100% - 6px),0 100%)}
 .receipt h4{text-align:center;margin:0;font-size:21px;letter-spacing:.28em}.receipt .shop{text-align:center;font-size:12px;color:#555;margin-top:5px;line-height:1.7}
 .receipt hr{border:0;border-top:1.5px dashed #999;margin:12px 0}.receipt .double{border-top:4px double #333}
+.cheer-box{margin:14px 0 4px;padding:10px 12px;border:1.5px dashed #8fbf9f;border-radius:10px;background:#f4fbf2;text-align:center}.cheer-text{font-size:13.5px;line-height:1.75;font-weight:700;color:#26302a}
 .rline{display:flex;align-items:baseline;gap:6px;margin:7px 0;font-size:14px}.rline .dots{flex:1;border-bottom:2px dotted #aaa;transform:translateY(-3px)}.rline b{font-variant-numeric:tabular-nums}
 .stamp{position:absolute;right:18px;bottom:92px;width:72px;height:72px;border:3px solid #c0392b;border-radius:50%;color:#c0392b;display:grid;place-items:center;font-weight:900;transform:rotate(-12deg);opacity:.88;background:rgba(255,255,255,.35);font-size:15px;text-align:center;line-height:1.25}
 .barcode{height:46px;margin:12px 18px 4px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 5px,#222 5px 9px,transparent 9px 12px,#222 12px 13px,transparent 13px 17px)}
@@ -382,7 +383,7 @@ function printerHTML(pid,title,sub){
     <button class="btn ghost" onclick="togglePrinterConn('usb')">${ic("usb",18)}USB ${state.printer.usb?"已連接":"連接"}（demo）</button>
   </div>`;
 }
-function togglePrinterConn(kind){state.printer[kind]=!state.printer[kind];save();renderAll();toast((kind==="bt"?"藍牙":"USB")+(state.printer[kind]?"熱敏印表機已連接（demo 模擬）":"已中斷連接（demo）"))}
+function togglePrinterConn(kind){state.printer[kind]=!state.printer[kind];save();renderAll();const c=dailyCheer();toast((kind==="bt"?"藍牙":"USB")+(state.printer[kind]?"熱敏印表機已連接（demo 模擬），真印會同步今日打氣話":"已中斷連接（demo）"))}
 
 function reminderCard(){
   const list=state.debts.filter(d=>debtRemaining(d)>0&&daysUntil(d.due)<=state.reminderDays).sort((a,b)=>a.due.localeCompare(b.due));
@@ -431,7 +432,7 @@ function widgetCard(){
   const t=monthTotals(thisMonth());
   const mini=(label,cls,inner)=>`<div class="widget-demo ${cls}"><span>${label}</span>${inner}</div>`;
   const ring=`<div class="mini-ring"><i>${ic("wallet",20)}</i></div><b>${fmt(t.bal)}</b><span>本月結餘</span>`;
-  const rec=`<div class="mini-receipt">今日收據<br>收入 ${fmt(todayTotals().inc)}<br>支出 ${fmt(todayTotals().exp)}<br>謝謝惠顧</div>`;
+  const cheer=dailyCheer();const rec=`<div class="mini-receipt">今日收據<br>收入 ${fmt(todayTotals().inc)}<br>支出 ${fmt(todayTotals().exp)}<br>謝謝惠顧<br>${esc(cheer.text)}</div>`;
   return `<div class="card"><h2>${ic("home")}Widget 示意區</h2><p class="sub">記帳 widget 與收據 widget 的各種尺寸縮小示意（圓環＋圖標＋金額）。</p>
   <div class="widget-grid">
     ${mini("記帳 1×1","",ring)}${mini("收據 1×1","",rec)}${mini("記帳 1×2","tall",ring+`<span>收入 ${fmt(t.inc)}</span><span>支出 ${fmt(t.exp)}</span>`)}
@@ -940,6 +941,28 @@ function noiseBurst(dur,freq,gain,type){
 const sfxPrint=()=>noiseBurst(0.32,3200,0.05);
 const sfxCut=()=>{noiseBurst(0.09,5200,0.14,"highpass");setTimeout(()=>noiseBurst(0.16,1800,0.1),70)};
 const sfxTear=()=>{noiseBurst(0.45,900,0.16,"lowpass");setTimeout(()=>noiseBurst(0.3,1400,0.1,"bandpass"),120)};
+
+/* ===== 每日打氣話：1000 句，一天一句、連續 1000 天不重複 =====
+   10 種開頭 × 10 種行動 × 10 種結尾 = 1000 句不重複組合；
+   以固定起算日 2026-12-18 為第 1 句，日期決定句號，
+   同一天所有收據（畫面／發 IG／熱敏列印／widget）都是同一句。 */
+const CHEER_START=["今天不用完美，","先深呼吸，","慢慢來，","就算有點累，","把心放穩，","不用跟別人比，","先照顧好自己，","一步一步來，","今天也值得被肯定，","把煩惱先放旁邊，"];
+const CHEER_CORE=["把眼前這一小步走穩","先完成最重要的一件事","好好吃一餐、好好休息","把錢和生活一點一點整理好","相信自己正在變好","把今天過完就是進步","給自己一個微笑","把困難拆成小塊慢慢解","記下今天的小小好事","勇敢往想要的生活靠近"];
+const CHEER_END=["，布布陪你。","，你已經很努力了。","，明天會更順一點。","，你做得到。","，辛苦了。","，一切都在慢慢變好。","，記得你不是一個人。","，今天的你也很棒。","，休息一下再出發。","，好運正在路上。"];
+const CHEER_EPOCH=Date.UTC(2026,11,18);
+function dailyCheer(now){
+  const d=now?new Date(now):new Date();
+  const localDay=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+  const offset=Math.round((localDay-CHEER_EPOCH)/86400000);
+  const n=((offset%1000)+1000)%1000+1;
+  const idx=((n-1)*373)%1000; // 373 與 1000 互質，1000 天內每句只出現一次且順序有變化
+  const text=CHEER_START[idx%10]+CHEER_CORE[Math.floor(idx/10)%10]+CHEER_END[Math.floor(idx/100)];
+  return{n,text};
+}
+function cheerHTML(){
+  const c=dailyCheer();
+  return `<div class="cheer-box"><div class="cheer-text">${esc(c.text)}</div></div>`;
+}
 function receiptData(){
   const today=dstr(new Date());
   if(lastReceipt.kind==="entry"){const e=state.entries.find(x=>x.id===lastReceipt.id);
@@ -979,6 +1002,7 @@ function receiptHTML(data){
     <div class="rline" style="font-size:17px"><b>合計（結餘）</b><span class="dots"></span><b>${signed(data.inc-data.exp)}</b></div>
     <div class="stamp">已記帳</div>
     <p style="text-align:center;font-weight:900;letter-spacing:.35em;margin:16px 0 4px">謝謝惠顧</p>
+    ${cheerHTML()}
     <p class="small" style="text-align:center;color:#777">印花欄　□　□　□　□　□　集滿換薄荷蘇打一杯（示範）</p>
     <div class="barcode"></div>
     <p class="small" style="text-align:center;color:#888;margin:2px 0 0">${no}</p>
@@ -1068,7 +1092,7 @@ function printDebtReceipt(id){lastReceipt={kind:"debt",id};const c=$("#debtPrint
 let igState={mode:"anim",ratio:"post"};
 function openIGPanel(pid){
   const data=receiptData();
-  const caption=`今日收據出爐 🧾\n收入 ${fmt(data.inc)}・支出 ${fmt(data.exp)}・結餘 ${signed(data.inc-data.exp)}\n記帳也要有儀式感，撕收據的聲音超療癒。\n#記帳日常 #demo #示範資料`;
+  const cheer=dailyCheer();const caption=`今日收據出爐 🧾\n收入 ${fmt(data.inc)}・支出 ${fmt(data.exp)}・結餘 ${signed(data.inc-data.exp)}\n${cheer.text}\n記帳也要有儀式感，撕收據的聲音超療癒。\n#記帳日常 #demo #示範資料`;
   openSheet(`<h2>發 IG（Demo）</h2><p class="sub">標示 demo：不會真的分享到任何平台。可預覽動畫、下載圖片、複製文案。</p>
   <div class="chips">
     <button class="chip ${igState.mode==="anim"?"on":""}" onclick="igState.mode='anim';openIGPanel('${pid}')">動畫預覽</button>
@@ -1082,7 +1106,7 @@ function openIGPanel(pid){
       <div class="ig-printer">收據列印機（demo）</div>
       <div class="ig-paper"><b style="letter-spacing:.3em">${esc(data.title)}</b><br>
       收入 ${fmt(data.inc)}<br>支出 ${fmt(data.exp)}<br><b>合計 ${signed(data.inc-data.exp)}</b><br>
-      <span class="small muted">經手布布・${data.date}</span><br><b style="letter-spacing:.3em">謝謝惠顧</b>
+      <span class="small muted">經手布布・${data.date}</span><br><b style="letter-spacing:.3em">謝謝惠顧</b><br><span class="small">${esc(cheer.text)}</span>
       <div class="barcode" style="height:30px;margin:8px 10px 0"></div></div>
     </div>
   </div>
@@ -1124,9 +1148,16 @@ function downloadReceiptPNG(){
   ctx.font="bold 32px sans-serif";ctx.fillText("合計 "+signed(data.inc-data.exp),W/2,y+112);
   ctx.strokeStyle="#c0392b";ctx.lineWidth=4;ctx.beginPath();ctx.arc(W/2+96,y+84,44,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle="#c0392b";ctx.font="bold 22px sans-serif";ctx.fillText("已記帳",W/2+96,y+92);
-  ctx.fillStyle="#222";ctx.font="bold 28px sans-serif";ctx.fillText("謝 謝 惠 顧",W/2,H-150);
+  const cheer=dailyCheer();
+  ctx.fillStyle="#222";ctx.font="bold 28px sans-serif";ctx.fillText("謝 謝 惠 顧",W/2,H-212);
+  ctx.fillStyle="#2e6b4e";
+  ctx.fillStyle="#26302a";ctx.font="bold 20px sans-serif";
+  const cheerLines=[];let cheerLine="";
+  for(const ch of cheer.text){if(ctx.measureText(cheerLine+ch).width>300){cheerLines.push(cheerLine);cheerLine=ch}else cheerLine+=ch}
+  if(cheerLine)cheerLines.push(cheerLine);
+  cheerLines.slice(0,2).forEach((line,i)=>ctx.fillText(line,W/2,H-148+i*28));
   let bx=W/2-110;ctx.fillStyle="#222";
-  while(bx<W/2+110){const w=2+Math.random()*6;ctx.fillRect(bx,H-128,w,44);bx+=w+3+Math.random()*4;}
+  while(bx<W/2+110){const w=2+Math.random()*6;ctx.fillRect(bx,H-104,w,34);bx+=w+3+Math.random()*4;}
   ctx.font="18px sans-serif";ctx.fillStyle="#66756c";ctx.fillText("Demo 示範資料・不含個人資料",W/2,H-48);
   const a=document.createElement("a");a.download="receipt-demo.png";a.href=cv.toDataURL("image/png");a.click();
   toast("圖片已下載（canvas 產生 PNG）");
