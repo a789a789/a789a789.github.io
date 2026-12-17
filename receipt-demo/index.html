@@ -49,9 +49,22 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
 .progress.warn i{background:#e0a100}.progress.over i{background:var(--red)}
 .pill{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;background:var(--sc);color:var(--primary)}
 .pill.red{background:#fde8e8;color:var(--red)}.pill.amber{background:#fff3cd;color:#8a6500}.pill.blue{background:var(--tc);color:var(--tertiary)}.pill.gray{background:#edf2ee;color:var(--muted)}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:40}
 .bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:12px;font-weight:700;padding:6px 0;border-radius:14px}
 .bottom-nav button.on{color:var(--primary);background:var(--pc)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.cal-dow{text-align:center;font-size:11px;color:var(--muted);font-weight:800;padding:4px 0}
+.cal-cell{min-height:76px;border:1px solid var(--line);border-radius:12px;padding:5px 4px;text-align:left;display:flex;flex-direction:column;gap:2px;background:#fff;overflow:hidden}
+.cal-cell.out{opacity:.38}.cal-cell.today{outline:2px solid var(--primary);outline-offset:-2px}.cal-cell.sel{box-shadow:0 0 0 2px var(--primary) inset}
+.cal-cell .d{font-weight:900;font-size:13px}.cal-cell .bal{font-size:10px;font-weight:800;white-space:nowrap}.cal-cell .marks{font-size:11px;line-height:1.25;word-break:break-all}
+.cal-cell .due{font-size:10px;font-weight:800;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.week-cell{min-height:118px;border:1px solid var(--line);border-radius:12px;padding:6px 4px;text-align:left;background:#fff;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.week-cell.today{outline:2px solid var(--primary);outline-offset:-2px}.week-cell.sel{box-shadow:0 0 0 2px var(--primary) inset}
+.tag{display:block;font-size:10px;font-weight:800;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.due{background:#fde8e8;color:var(--red)}.tag.diary{background:var(--sc);color:var(--primary)}.tag.soc{background:var(--tc);color:var(--tertiary)}
+.day-hero{text-align:center;padding:8px 0 2px}.day-hero .big{font-size:72px;font-weight:900;line-height:1;color:var(--primary)}
+@media(max-width:390px){.cal-cell{min-height:66px}.cal-cell .bal{font-size:9px}}
 .fab{position:fixed;right:max(18px,calc(50% - 222px));bottom:96px;width:58px;height:58px;border-radius:18px;background:var(--primary);color:#fff;display:grid;place-items:center;box-shadow:0 12px 28px rgba(46,107,78,.35);z-index:35}
 .fab svg{width:28px;height:28px}
 .tab{display:none}.tab.on{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
@@ -172,6 +185,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
   <section id="tab-debt" class="tab"></section>
   <section id="tab-report" class="tab"></section>
   <section id="tab-diary" class="tab"></section>
+  <section id="tab-calendar" class="tab"></section>
 <footer style="text-align:center;color:var(--muted);font-size:12px;line-height:1.8;padding:22px 8px 4px">作者：張廷愷 × 布布（Muse AI 助理）<br><a href="HANDOFF.md" style="color:var(--primary);font-weight:700">給 AI 生成的格式 HANDOFF.md</a>（日記本與記帳本格式，內含丟給 Gemini／Claude／ChatGPT／Meta AI／Muse 再生成一份的提示詞）</footer>
 </main>
 <button class="fab" id="fab" onclick="fabAction()" aria-label="新增"></button>
@@ -318,7 +332,7 @@ const LS_KEY="receipt-demo-v3";
 let state;
 try{const raw=localStorage.getItem(LS_KEY);state=raw?JSON.parse(raw):seed();if(!state||state.version!==3)state=seed();}catch(e){state=seed();}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
-let ui={tab:"overview",ledgerMonth:thisMonth(),reportMonth:thisMonth(),ledgerFilter:"全部",ledgerSearch:"",debtFilter:"全部",debtKind:"全部",debtSearch:"",diarySource:"全部",diaryMood:"全部",diarySearch:""};
+let ui={tab:"overview",ledgerMonth:thisMonth(),reportMonth:thisMonth(),ledgerFilter:"全部",ledgerSearch:"",debtFilter:"全部",debtKind:"全部",debtSearch:"",diarySource:"全部",diaryMood:"全部",diarySearch:"",calView:"month",calMonth:thisMonth(),calDate:dstr(new Date())};
 let lastReceipt={kind:"today"};
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2400)}
 function entriesInMonth(mk){return state.entries.filter(e=>monthKey(e.date)===mk)}
@@ -617,10 +631,102 @@ function renderDiary(){
   <div class="card">${items.map(x=>x.kind==="diary"?diaryItem(x.data):socialItem(x.data)).join("")||'<div class="empty">沒有符合的日記或貼文。</div>'}</div>`;
 }
 
+
+/* ===== 日曆 ===== */
+function lunarLabel(ds){try{return new Intl.DateTimeFormat("zh-TW-u-ca-chinese",{month:"long",day:"numeric"}).format(new Date(ds+"T12:00:00"))}catch(e){return""}}
+function dayData(ds){
+  const es=state.entries.filter(e=>e.date===ds);
+  const inc=es.filter(e=>e.type==="income").reduce((a,e)=>a+e.amount,0);
+  const exp=es.filter(e=>e.type==="expense").reduce((a,e)=>a+e.amount,0);
+  return{entries:es,inc,exp,bal:inc-exp,
+    diaries:state.diaries.filter(d=>d.date===ds),
+    social:state.social.filter(x=>x.date===ds),
+    dues:state.debts.filter(d=>d.due===ds&&debtRemaining(d)>0)};
+}
+function calHeat(exp,max){if(!exp||!max)return"";const a=Math.min(.55,.08+exp/max*.47);return`background:rgba(62,101,112,${a.toFixed(2)})`}
+function renderCalendar(){
+  const view=ui.calView,mk=ui.calMonth,sel=ui.calDate,today=dstr(new Date());
+  const[y,m]=mk.split("-").map(Number);
+  const first=new Date(y,m-1,1),startDow=first.getDay(),days=new Date(y,m,0).getDate();
+  const cells=[];for(let i=0;i<startDow;i++)cells.push(dstr(addDays(first,i-startDow)));
+  for(let d=1;d<=days;d++)cells.push(mk+"-"+String(d).padStart(2,"0"));
+  while(cells.length%7)cells.push(dstr(addDays(new Date(y,m,1),cells.length-startDow-days)));
+  const maxExp=Math.max(1,...cells.map(ds=>dayData(ds).exp));
+  const t=monthTotals(mk);
+  const dow="日一二三四五六".split("").map(w=>`<div class="cal-dow">週${w}</div>`).join("");
+  const monthGrid=`<div class="cal-grid">${dow}${cells.map(ds=>{
+    const d=dayData(ds),out=monthKey(ds)!==mk;
+    const marks=[d.inc?`<span class="inc">●</span>`:"",d.exp?`<span class="exp">●</span>`:"",
+      ...d.diaries.map(x=>esc((x.mood||"").split(" ")[0])),
+      d.social.length?`<span title="社群">◉</span>`:""].join("");
+    return `<button class="cal-cell ${out?"out":""} ${ds===today?"today":""} ${ds===sel?"sel":""}" style="${calHeat(d.exp,maxExp)}" onclick="ui.calDate='${ds}';ui.calMonth='${monthKey(ds)}';renderCalendar()">
+      <span class="d">${Number(ds.slice(8))}</span>
+      ${d.entries.length?`<span class="bal ${d.bal>=0?"inc":"exp"}">${signed(d.bal)}</span>`:""}
+      <span class="marks">${marks}</span>
+      ${d.dues.map(x=>`<span class="due">到期 ${esc(x.name.replace("示範",""))}</span>`).join("")}
+    </button>`}).join("")}</div>
+    <p class="sub" style="margin-top:10px"><span class="inc">●</span> 收入　<span class="exp">●</span> 支出　◉ 社群　emoji 日記　底色越深花越多</p>`;
+  // 週曆：含選取日的那一週
+  const selD=new Date(sel+"T12:00:00"),weekStart=addDays(selD,-selD.getDay());
+  const week=`<div class="week-row">${Array.from({length:7},(_,i)=>{
+    const ds=dstr(addDays(weekStart,i)),d=dayData(ds);
+    return `<button class="week-cell ${ds===today?"today":""} ${ds===sel?"sel":""}" style="${calHeat(d.exp,maxExp)}" onclick="ui.calDate='${ds}';renderCalendar()">
+      <span class="small muted">週${"日一二三四五六"[i]}</span><b>${Number(ds.slice(8))}</b>
+      ${d.entries.length?`<span class="small bold ${d.bal>=0?"inc":"exp"}">${signed(d.bal)}</span>`:""}
+      ${d.dues.map(x=>`<span class="tag due">到期 ${esc(x.name)}</span>`).join("")}
+      ${d.diaries.map(x=>`<span class="tag diary">${esc(x.mood)} ${esc(x.title)}</span>`).join("")}
+      ${d.social.map(x=>`<span class="tag soc">${x.source==="threads"?"Threads":x.source==="story"?"限動":"IG"} ${esc(x.title)}</span>`).join("")}
+    </button>`}).join("")}</div>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <button class="btn ghost" onclick="ui.calDate='${dstr(addDays(weekStart,-7))}';renderCalendar()">${ic("chevl",17)}上一週</button>
+      <button class="btn ghost" onclick="ui.calDate='${dstr(addDays(weekStart,7))}';renderCalendar()">下一週${ic("chevr",17)}</button></div>`;
+  const sd=new Date(sel+"T12:00:00");
+  const dayView=`<div class="day-hero"><div class="sub">${sd.getFullYear()} 年 ${sd.getMonth()+1} 月・週${"日一二三四五六"[sd.getDay()]}</div>
+    <div class="big">${sd.getDate()}</div>
+    <div class="sub">民國 ${sd.getFullYear()-1911} 年 ${sd.getMonth()+1} 月 ${sd.getDate()} 日・農曆 ${lunarLabel(sel)}</div></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <button class="btn ghost" onclick="ui.calDate='${dstr(addDays(sd,-1))}';ui.calMonth='${monthKey(dstr(addDays(sd,-1)))}';renderCalendar()">${ic("chevl",17)}前一天</button>
+      <button class="btn ghost" onclick="ui.calDate='${today}';ui.calMonth='${thisMonth()}';renderCalendar()">回到今天</button>
+      <button class="btn ghost" onclick="ui.calDate='${dstr(addDays(sd,1))}';ui.calMonth='${monthKey(dstr(addDays(sd,1)))}';renderCalendar()">後一天${ic("chevr",17)}</button></div>`;
+  const d=dayData(sel);
+  const detail=`<div class="card"><h2>${ic("calendar")}${prettyDate(sel)} 明細</h2>
+    <p class="sub">收入 ${fmt(d.inc)}・支出 ${fmt(d.exp)}・結餘 ${signed(d.bal)}</p>
+    ${d.dues.map(x=>`<div class="list-item"><span class="cat-ic" style="background:var(--red)">${ic("bell")}</span>
+      <div class="grow"><b>${esc(x.name)} 到期</b><div class="small muted">本期 ${fmt(Math.min(x.installment,debtRemaining(x)))}・剩餘 ${fmt(debtRemaining(x))}</div></div>
+      <button class="btn secondary" style="padding:9px 12px" onclick="openRepaySheet('${x.id}')">還款</button></div>`).join("")}
+    ${d.entries.map(entryItem).join("")}
+    ${d.diaries.map(x=>`<div class="diary-card"><div class="row"><b class="grow">${esc(x.mood)} ${esc(x.title)}</b>
+      <button class="icon-btn" onclick="openDiarySheet('${x.id}')" aria-label="編輯日記">${ic("pen",18)}</button></div>
+      <p class="sub">${esc(x.body)}</p></div>`).join("")}
+    ${d.social.map(x=>`<div class="diary-card"><b>${x.source==="threads"?"Threads":x.source==="story"?"限動":"IG"}・${esc(x.title)}</b>
+      <p class="sub">${esc(x.body)}</p></div>`).join("")}
+    ${(!d.entries.length&&!d.diaries.length&&!d.social.length&&!d.dues.length)?'<div class="empty">這天還沒有紀錄，補記一筆吧。</div>':""}
+    <div class="printer-actions">
+      <button class="btn" onclick="openEntrySheet(null,'expense','${sel}')">${ic("plus",17)}補記支出</button>
+      <button class="btn secondary" onclick="openEntrySheet(null,'income','${sel}')">${ic("wallet",17)}補記收入</button>
+      <button class="btn tertiary" onclick="openDiarySheet(null,'${sel}')">${ic("pen",17)}補寫日記</button>
+    </div></div>`;
+  $("#tab-calendar").innerHTML=`
+  <div class="date-head">日曆<span>月曆看結餘、週曆看到期、日曆看單日（示範資料）</span></div>
+  <div class="chips">${[["month","月曆"],["week","週曆"],["day","日曆"]].map(([v,l])=>
+    `<button class="chip ${view===v?"on":""}" onclick="ui.calView='${v}';renderCalendar()">${l}</button>`).join("")}</div>
+  <div class="card">
+    <div class="month-bar"><button class="icon-btn" onclick="ui.calMonth=shiftMonth(ui.calMonth,-1);renderCalendar()" aria-label="上個月">${ic("chevl")}</button>
+    <b>${monthLabel(mk)}</b>
+    <button class="icon-btn" onclick="ui.calMonth=shiftMonth(ui.calMonth,1);renderCalendar()" aria-label="下個月">${ic("chevr")}</button></div>
+    <div class="stats3">
+      <div class="stat"><span>本月收入</span><b class="inc">${fmt(t.inc)}</b></div>
+      <div class="stat"><span>本月支出</span><b class="exp">${fmt(t.exp)}</b></div>
+      <div class="stat"><span>本月結餘</span><b>${signed(t.bal)}</b></div>
+    </div>
+    ${view==="month"?monthGrid:view==="week"?week:dayView}
+  </div>
+  ${detail}`;
+}
 function openSheet(html){$("#sheetContent").innerHTML=html;$("#overlay").classList.add("on")}
 function closeSheet(){$("#overlay").classList.remove("on")}
 function field(label,inner){return `<div class="field"><label>${label}</label>${inner}</div>`}
-function openEntrySheet(id,type){
+function openEntrySheet(id,type,prefillDate){
   const e=id?state.entries.find(x=>x.id===id):null;
   const t=e?e.type:(type||"expense");
   const cats=t==="income"?INC_CATS:EXP_CATS;
@@ -634,7 +740,7 @@ function openEntrySheet(id,type){
     ${field("分類",`<select id="f-cat">${cats.map(c=>`<option ${e&&e.cat===c?"selected":""}>${c}</option>`).join("")}</select>`)}
   </div>
   <div class="form-grid">
-    ${field("日期",`<input id="f-date" type="date" value="${e?e.date:dstr(new Date())}">`)}
+    ${field("日期",`<input id="f-date" type="date" value="${e?e.date:(prefillDate||dstr(new Date()))}">`)}
     ${field("備註",`<input id="f-note" value="${esc(e?e.note||"":"")}" placeholder="可留空">`)}
   </div>
   <div class="sheet-actions">
@@ -651,13 +757,13 @@ function saveEntry(id,type){
   save();closeSheet();renderAll();toast(id?"已更新記帳":"已新增記帳，正在印收據…");
   if(!id){lastReceipt={kind:"entry",id:entry.id};switchTab("overview");setTimeout(()=>printReceipt("today"),120);}
 }
-function openDiarySheet(id){
+function openDiarySheet(id,prefillDate){
   const d=id?state.diaries.find(x=>x.id===id):null;
   const moods=["😊 開心","🌿 平靜","💪 有精神","😴 疲累","🤔 思考中","🎉 慶祝"];
   openSheet(`<h2>${d?"編輯":"新增"}日記</h2><p class="sub">心情 emoji 是日記標記；介面圖示皆為 SVG。</p>
   ${field("標題",`<input id="f-title" value="${esc(d?d.title:"")}" placeholder="今天的標題">`)}
   <div class="form-grid">
-    ${field("日期",`<input id="f-date" type="date" value="${d?d.date:dstr(new Date())}">`)}
+    ${field("日期",`<input id="f-date" type="date" value="${d?d.date:(prefillDate||dstr(new Date()))}">`)}
     ${field("心情",`<select id="f-mood">${moods.map(m=>`<option ${d&&d.mood===m?"selected":""}>${m}</option>`).join("")}</select>`)}
   </div>
   ${field("內容",`<textarea id="f-body" placeholder="寫下今天發生的事…">${esc(d?d.body:"")}</textarea>`)}
@@ -1006,6 +1112,7 @@ const TABS=[
   {id:"debt",label:"債務",icon:"card"},
   {id:"report",label:"報告",icon:"chart"},
   {id:"diary",label:"日記",icon:"book"},
+  {id:"calendar",label:"日曆",icon:"calendar"},
 ];
 function switchTab(id){
   ui.tab=id;
@@ -1015,7 +1122,7 @@ function switchTab(id){
   window.scrollTo({top:0});
 }
 function fabAction(){if(ui.tab==="diary")openDiarySheet();else openEntrySheet(null,"expense")}
-function renderAll(){renderOverview();renderLedger();renderDebt();renderReport();renderDiary();
+function renderAll(){renderOverview();renderLedger();renderDebt();renderReport();renderDiary();renderCalendar();
   TABS.forEach(t=>document.getElementById("tab-"+t.id).classList.toggle("on",t.id===ui.tab));}
 let splashDone=false;
 function skipSplash(){if(splashDone)return;splashDone=true;const s=$("#splash");s.classList.add("hide");setTimeout(()=>s.remove(),520)}
