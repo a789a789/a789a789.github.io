@@ -157,6 +157,8 @@ setInterval(tickClock, 1000);
     var mini = card.querySelector(".stamp-mini");
     mini.textContent = t.stamp; mini.dataset.mini = t.id;
     card.querySelector(".open-btn").addEventListener("click", function(){ openModal(t.id); });
+    card.style.cursor = "pointer";
+    card.addEventListener("click", function(e){ if(!e.target.closest("button")) openModal(t.id); });
     card.querySelector(".view3d-btn").addEventListener("click", function(){
       if(window.showTrain3D) window.showTrain3D(t.id);
       var st = el("stage3d");

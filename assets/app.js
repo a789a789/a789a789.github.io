@@ -257,6 +257,7 @@
     if(Math.abs(dx) > 6){ hubDragged = true; hub.scrollLeft = hubDrag.sl - dx; }
   });
   window.addEventListener('pointerup', function(){ hubDrag = null; });
+  hub.addEventListener('dragstart', function(e){ e.preventDefault(); });
   hub.addEventListener('click', function(e){ if(hubDragged){ e.preventDefault(); e.stopPropagation(); hubDragged = false; } }, true);
 
   /* ==========================================================================
@@ -266,7 +267,7 @@
   const searchPanel = document.getElementById('searchPanel');
   const settingsPanel = document.getElementById('settingsPanel');
   function setCharms(open){ charms.classList.toggle('open', open); }
-  function closeSides(){ searchPanel.classList.remove('open'); settingsPanel.classList.remove('open'); }
+  function closeSides(){ searchPanel.classList.remove('open'); settingsPanel.classList.remove('open'); let si=document.getElementById('searchInput'); if(si && document.activeElement===si) si.blur(); }
   document.getElementById('charmsBtn').addEventListener('click', function(){ setCharms(!charms.classList.contains('open')); });
   document.getElementById('personalizeBtn').addEventListener('click', function(){ closeSides(); settingsPanel.classList.add('open'); });
   charms.querySelectorAll('[data-charm]').forEach(function(b){
@@ -692,7 +693,7 @@
     let t = e.target.closest ? e.target.closest('.w8-tile') : null;
     if(!t) return;
     longPressStart = {x:e.clientX, y:e.clientY};
-    longPressTimer = setTimeout(function(){ suppressClick = true; selectTile(t); }, 550);
+    longPressTimer = setTimeout(function(){ suppressClick = true; selectTile(t); setTimeout(function(){ suppressClick = false; }, 600); }, 550);
   });
   document.getElementById('startScreen').addEventListener('pointermove', function(e){
     if(longPressTimer && longPressStart && Math.hypot(e.clientX-longPressStart.x, e.clientY-longPressStart.y) > 10){ clearTimeout(longPressTimer); longPressTimer = null; }
@@ -819,8 +820,15 @@
   }
   document.getElementById('zoomBtn').addEventListener('click', openZoom);
   zoomView.addEventListener('click', function(e){ if(e.target === zoomView) zoomView.classList.remove('open'); });
+  let zoomWheelAt = 0;
   hub.addEventListener('wheel', function(e){
-    if(e.ctrlKey){ e.preventDefault(); zoomView.classList.contains('open') ? zoomView.classList.remove('open') : openZoom(); }
+    if(e.ctrlKey){
+      e.preventDefault();
+      let now = Date.now();
+      if(now - zoomWheelAt < 450) return;
+      zoomWheelAt = now;
+      zoomView.classList.contains('open') ? zoomView.classList.remove('open') : openZoom();
+    }
   }, {passive:false});
   /* 最近使用的應用程式（左緣切換器） */
   let recentApps = [];

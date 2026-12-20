@@ -69,6 +69,20 @@ button{font-family:inherit}
 .hub-group .w8-tiles{width:auto}
 .g4{grid-template-columns:repeat(4,56px)}
 .g6{grid-template-columns:repeat(6,56px)}
+/* 桌機依視窗高度縮放磚單位，避免第一群組（10 列）超出畫面把媒體磚擠到捲動區外 */
+@media not all and (max-aspect-ratio:3/5){
+  :root{--tile-u:clamp(42px,calc((100dvh - 460px)/10),56px)}
+  .hub .w8-tiles{grid-auto-rows:var(--tile-u)}
+  .hub .g4{grid-template-columns:repeat(4,var(--tile-u))}
+  .hub .g6{grid-template-columns:repeat(6,var(--tile-u))}
+}
+/* Toast 不擋操作（只留關閉鈕可點），避免蓋住使用者磚／Pivot 時點不到 */
+.w8-toast{pointer-events:none}
+.w8-toast-stack{top:118px}
+@media not all and (max-aspect-ratio:3/5){.tile-num{font-size:min(34px,calc(var(--tile-u)*.62))}}
+.w8-toast-x{pointer-events:auto}
+/* 磚與圖片不可原生拖曳，Hub 拖曳捲動才不會被連結拖曳打斷 */
+.w8-tile,.w8-tile img,.user-tile img{-webkit-user-drag:none;user-select:none}
 .tile-num{font:200 34px/1 var(--w8-font)}
 .tile-cap{font-size:12px;opacity:.94;margin-top:4px;line-height:1.35}
 .tile-name{position:absolute;left:10px;bottom:8px;font-size:13px;pointer-events:none}
@@ -401,7 +415,7 @@ button{font-family:inherit}
   #wpMenu.open{display:block;animation:appbar-up .28s cubic-bezier(.2,1.2,.3,1) both}
   #wpMenu button{display:block;width:100%;background:none;border:0;color:#fff;font:400 16px var(--w8-font);padding:13px 20px;text-align:left;cursor:pointer}
   #wpMenu button:hover{background:var(--w8-accent)}
-  .w8-toast-stack{left:0;right:0;top:30px;max-width:none}
+  .w8-toast-stack{left:0;right:0;top:118px;max-width:none}
   .w8-toast{width:100%;animation:wp-toast-down .35s cubic-bezier(.2,1.2,.3,1) both}
   @keyframes wp-toast-down{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:none}}
   #userMenu{right:16px;top:88px}
@@ -452,3 +466,13 @@ button{font-family:inherit}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* 桌機縮小磚單位時媒體磚內容壓縮，避免播放鈕被磚名蓋住 */
+@media not all and (max-aspect-ratio:3/5){
+  #mediaTile{padding:6px 8px 24px}
+  #mediaTile>i{font-size:22px}
+  #mediaTile .tile-cap{font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mediaTile .media-mini{margin-top:3px}
+  #mediaTile .media-mini button{width:27px;height:27px}
+  #mediaTile .media-tileprog{margin-top:4px}
+}
+@media not all and (max-aspect-ratio:3/5){#mediaTile .tile-name{display:none}}
